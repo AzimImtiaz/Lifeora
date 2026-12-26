@@ -28,6 +28,16 @@ export function Select({ label, children, ...select }: ComponentProps<'select'> 
   )
 }
 
+export function TextArea({ label, ...textarea }: ComponentProps<'textarea'> & { label: string }) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <textarea rows={3} {...textarea} id={id} />
+    </div>
+  )
+}
+
 export type Errors = Partial<Record<string, string>>
 
 /** Checks the fields, prevents double submission, and shows one message if the request fails. */

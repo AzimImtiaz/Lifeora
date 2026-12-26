@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router'
 import { Card, PageHeader } from '../components/ui'
 import { CLASSIC_KEY } from '../data/classic'
 import { useClassicData } from '../data/useClassicData'
+import { downloadFile } from '../lib/csv'
 import { dateKey } from '../lib/format'
 import { readStorage } from '../lib/storage'
 import { THEMES, type useTheme } from '../lib/theme'
@@ -12,11 +13,7 @@ const THEME_LABELS = { dark: 'Dark', light: 'Light', system: 'Match device' }
 function downloadBackup() {
   const saved = readStorage(CLASSIC_KEY)
   if (!saved) return
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([saved], { type: 'application/json' }))
-  link.download = `syntra-backup-${dateKey(new Date())}.json`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  downloadFile(`syntra-backup-${dateKey(new Date())}.json`, saved, 'application/json')
 }
 
 export function Settings() {

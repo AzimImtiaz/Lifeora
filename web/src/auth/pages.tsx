@@ -31,11 +31,13 @@ export function AccountsReady() {
 }
 
 export function RequireSignIn() {
-  return useAuth().status === 'signedIn' ? <Outlet /> : <Navigate to="/login" replace />
+  const { pathname, search } = useLocation()
+  return useAuth().status === 'signedIn' ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
 }
 
 export function RequireSignedOut() {
-  return useAuth().status === 'signedIn' ? <Navigate to="/account" replace /> : <Outlet />
+  const from: unknown = useLocation().state?.from
+  return useAuth().status === 'signedIn' ? <Navigate to={typeof from === 'string' ? from : '/account'} replace /> : <Outlet />
 }
 
 /** Email links come back with either an error or a one-time code in the address. */

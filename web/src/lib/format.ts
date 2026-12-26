@@ -13,10 +13,13 @@ export function addDays(key: string, days: number): string {
   return dateKey(date)
 }
 
+export const isDateKey = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value
+
 export const formatDate = (key: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
   new Intl.DateTimeFormat('en-GB', options).format(fromKey(key))
 
-export function formatMoney(amount: number): string {
+export function formatMoney(amount: number, currency = 'BDT'): string {
+  if (currency !== 'BDT') return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(amount)
   const digits = new Intl.NumberFormat('en-BD', { maximumFractionDigits: 2 }).format(Math.abs(amount))
   return `${amount < 0 ? '-' : ''}৳${digits}`
 }

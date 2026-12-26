@@ -353,18 +353,19 @@ h2 {
 .fill.over {
   background: var(--danger);
 }
-.week-chart {
+.bar-chart {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   height: 172px;
 }
-.week-day {
+.bar-column {
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   text-align: center;
 }
-.week-plot {
+.bar-plot {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -372,25 +373,25 @@ h2 {
   padding-top: 22px;
   border-bottom: 1px solid var(--line);
 }
-.week-bar {
+.bar {
   flex: 0 1 auto;
   width: min(22px, 60%);
   border-radius: 4px 4px 0 0;
   background: var(--bar);
 }
-.week-bar.today {
+.bar.highlight {
   background: var(--accent);
 }
-.week-value {
+.bar-value {
   font-size: 13px;
   font-weight: 600;
 }
-.week-label {
+.bar-label {
   padding-top: 8px;
   color: var(--muted);
   font-size: 12px;
 }
-.week-tip {
+.bar-tip {
   position: absolute;
   z-index: 1;
   top: -8px;
@@ -406,15 +407,15 @@ h2 {
   transform: translateX(-50%);
   transition: opacity 0.12s;
 }
-.week-day:hover .week-tip {
+.bar-column:hover .bar-tip {
   opacity: 1;
 }
-.week-day:nth-last-child(-n + 2) .week-tip {
+.bar-column:nth-last-child(-n + 2) .bar-tip {
   right: 0;
   left: auto;
   transform: none;
 }
-.week-day:first-child .week-tip {
+.bar-column:first-child .bar-tip {
   left: 0;
   transform: none;
 }
@@ -663,7 +664,11 @@ h2 {
   font-weight: 550;
 }
 .field input,
-.field select {
+.field select,
+.field textarea,
+.extra-class select,
+.toolbar input,
+.toolbar select {
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
@@ -687,4 +692,332 @@ h2 {
 }
 .notice + .settings {
   margin-top: var(--gap);
+}
+
+.field textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+.field [readonly] {
+  color: var(--muted);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+/* Dialogs */
+.modal {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.modal::backdrop {
+  background: var(--scrim);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px -8px 12px 0;
+}
+.modal-head h2 {
+  font-size: 18px;
+}
+.button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Section pages */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.tabs a {
+  padding: 11px 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tabs a:hover {
+  color: var(--ink);
+}
+.tabs a.active {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.stack {
+  display: grid;
+  gap: var(--gap);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.toolbar label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.toolbar input,
+.toolbar select {
+  color: var(--ink);
+  font-size: 15px;
+}
+.toolbar .push {
+  margin-left: auto;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 24px;
+}
+.summary dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.summary dd {
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.details dd {
+  font-size: 15px;
+  font-weight: 400;
+  white-space: pre-line;
+}
+.records a strong {
+  color: var(--ink);
+}
+.records .amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.records .actions {
+  flex: none;
+  gap: 4px;
+}
+.small-button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 550;
+}
+.small-button:hover {
+  background: var(--raised);
+}
+.status-text {
+  color: var(--muted);
+}
+.status-text.late {
+  color: var(--danger);
+}
+.class-row {
+  flex-wrap: wrap;
+}
+.records .segments {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.segments button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.segments button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.extra-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+.extra-class select {
+  width: auto;
+  color: var(--ink);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: 10px 12px 10px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.data-table thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.data-table tbody th {
+  font-weight: 500;
+}
+.data-table .number {
+  padding-right: 0;
+  padding-left: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table tfoot th,
+.data-table tfoot td {
+  font-weight: 650;
+}
+.load-error {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.section-head h2 {
+  font-size: 22px;
+}
+
+/* Money */
+.alerts {
+  display: grid;
+  gap: 8px;
+}
+.alerts:not(:empty) {
+  margin-bottom: 20px;
+}
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.alert.over {
+  border-color: var(--danger);
+}
+.alert svg {
+  flex: none;
+  color: var(--muted);
+}
+.alert.over svg {
+  color: var(--danger);
+}
+.alert span {
+  flex: 1;
+}
+.after-list {
+  margin-top: 20px;
+  color: var(--muted);
+}
+.segments {
+  display: flex;
+  gap: 4px;
+}
+.period-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.period-head h2 {
+  font-size: 20px;
+}
+.records .amount.income {
+  color: var(--accent);
+}
+.small-link {
+  flex: none;
+  font-size: 14px;
+}
+.budget-row .meter {
+  margin: 0;
+}
+/* A month has too many bars for every label. */
+.dense-chart .bar-column:not(:nth-child(5n + 1)) .bar-label {
+  visibility: hidden;
+}
+.meter + .meter {
+  margin-top: 14px;
+}
+.small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.small-button svg {
+  width: 16px;
+  height: 16px;
+}
+.tabs {
+  scrollbar-width: none;
+}
+
+/* Phone: the text gets the full width, with the amount and buttons below it. */
+@media (max-width: 600px) {
+  .records li:has(> .actions, > .segments, > .small-link) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .records li:has(> .actions, > .segments, > .small-link) > div:first-child {
+    flex: 1 1 100%;
+  }
+  .records li > .actions,
+  .records li > .small-link {
+    margin-left: auto;
+  }
 }

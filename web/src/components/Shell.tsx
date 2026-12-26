@@ -1,4 +1,4 @@
-import { ArrowUpRight, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/context'
@@ -31,6 +31,8 @@ function NavLinks() {
       {MODULE_LINKS.map((link) => (
         <NavItem key={link.to} {...link} />
       ))}
+      {/* Tuition lives only in the account, so it appears once accounts are set up. */}
+      {status !== 'unavailable' && <NavItem to="/tuition" label="Tuition" icon={GraduationCap} />}
       <hr />
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
       {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}

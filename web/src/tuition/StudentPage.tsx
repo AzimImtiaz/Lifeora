@@ -1,0 +1,246 @@
+import { ArrowLeft } from 'lucide-react'
+import { useCallback } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { ConfirmButton, ModalButton } from '../components/Modal'
+import { RemoteView } from '../components/RemoteView'
+import { Card, EmptyState } from '../components/ui'
+import { formatDate, formatMoney } from '../lib/format'
+import { useRemote } from '../lib/useRemote'
+import { useToday } from '../lib/useToday'
+import type { Attendance, Due, Payment, Schedule, Student } from './api'
+import { DueList, PaymentList } from './fees-ui'
+import { DueForm, PaymentForm, ScheduleForm, StudentForm } from './forms'
+import { WEEKDAYS, shortTime } from './shared'
+import { sum } from '../lib/amounts'
+import { useTuition } from './TuitionLayout'
+
+interface StudentData {
+  student: Student
+  schedules: Schedule[]
+  attendance: Attendance[]
+  dues: Due[]
+  payments: Payment[]
+}
+
+export function StudentPage() {
+  const api = useTuition()
+  const { studentId = '' } = useParams()
+  const remote = useRemote(
+    useCallback(async (): Promise<StudentData | null> => {
+      if (!/^[0-9a-f-]{36}$/i.test(studentId)) return null
+      const [student, schedules, attendance, dues, payments] = await Promise.all([
+        api.student(studentId),
+        api.schedules(),
+        api.attendanceOf(studentId),
+        api.duesOf(studentId),
+        api.paymentsOf(studentId),
+      ])
+      return student && { student, schedules: schedules.filter((s) => s.student_id === studentId), attendance, dues, payments }
+    }, [api, studentId]),
+  )
+  return (
+    <div className="stack">
+      <Link to="/tuition/students" className="back-link">
+        <ArrowLeft aria-hidden="true" />
+        All students
+      </Link>
+      <RemoteView remote={remote}>
+        {(data) =>
+          data ? (
+            <Profile {...data} onChange={remote.reload} />
+          ) : (
+            <EmptyState icon={ArrowLeft} title="Student not found">
+              The student may have been deleted.
+            </EmptyState>
+          )
+        }
+      </RemoteView>
+    </div>
+  )
+}
+
+function Profile({ student, schedules, attendance, dues, payments, onChange }: StudentData & { onChange: () => void }) {
+  const api = useTuition()
+  const navigate = useNavigate()
+  const today = useToday()
+  const byId = new Map([[student.id, student]])
+  const balance = sum([...dues.map((d) => d.amount), ...payments.map((p) => -p.amount)])
+  const held = attendance.filter((a) => a.status !== 'cancelled')
+  const present = held.filter((a) => a.status === 'present').length
+  const done = async (work: Promise<unknown>, close?: () => void) => {
+    await work
+    close?.()
+    onChange()
+  }
+  const details: [string, string | null][] = [
+    ['Subject', student.subject],
+    ['Phone', student.phone],
+    ['Email', student.email],
+    ['Guardian', [student.guardian_name, student.guardian_phone].filter(Boolean).join(', ') || null],
+    ['Address', student.address],
+    ['Monthly fee', student.monthly_fee ? `${formatMoney(student.monthly_fee, student.currency)}, due on day ${student.fee_due_day}` : null],
+    ['Joined', student.joined_on && formatDate(student.joined_on)],
+    ['Notes', student.notes || null],
+  ]
+  const filled = details.filter(([, value]) => value)
+
+  return (
+    <>
+      <div className="section-head">
+        <h2>
+          {student.name}
+          {!student.active && <span className="muted"> (archived)</span>}
+        </h2>
+        <div className="actions">
+          <ModalButton label="Edit" title="Edit student">
+            {(close) => (
+              <StudentForm student={student} currency={student.currency} currencyLocked={dues.length + payments.length > 0} onSave={(input) => done(api.updateStudent(student.id, input), close)} />
+            )}
+          </ModalButton>
+          {student.active ? (
+            <ConfirmButton
+              label="Archive"
+              title="Archive student"
+              message={`${student.name} will leave the class list and will not be charged new fees. All history is kept, and you can restore them later.`}
+              onConfirm={() => done(api.updateStudent(student.id, { active: false }))}
+            />
+          ) : (
+            <ConfirmButton
+              label="Restore"
+              title="Restore student"
+              message={`${student.name} will be back on the class list and charged monthly fees again.`}
+              onConfirm={() => done(api.updateStudent(student.id, { active: true }))}
+            />
+          )}
+          <ConfirmButton
+            label="Delete"
+            className="button danger"
+            title="Delete student"
+            message={`This permanently deletes ${student.name} with their schedule, attendance, fees and payments, including the income entries in Money. To keep the history, archive them instead.`}
+            onConfirm={async () => {
+              await api.removeStudent(student.id)
+              await navigate('/tuition/students', { replace: true })
+            }}
+          />
+        </div>
+      </div>
+
+      <Card title="Summary">
+        <dl className="summary">
+          <div>
+            <dt>{balance < 0 ? 'Paid in advance' : 'Unpaid'}</dt>
+            <dd>{formatMoney(Math.abs(balance), student.currency)}</dd>
+          </div>
+          <div>
+            <dt>Received in total</dt>
+            <dd>{formatMoney(sum(payments.map((p) => p.amount)), student.currency)}</dd>
+          </div>
+          <div>
+            <dt>Attendance</dt>
+            <dd>{held.length ? `${Math.round((present / held.length) * 100)}%` : 'None yet'}</dd>
+          </div>
+        </dl>
+      </Card>
+
+      <div className="columns">
+        <Card title="Profile">
+          {filled.length ? (
+            <dl className="summary details">
+              {filled.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="muted">No details yet. Use Edit to add contact information and a monthly fee.</p>
+          )}
+        </Card>
+
+        <Card
+          title="Weekly classes"
+          aside={
+            <ModalButton className="small-button" label="Add class" title="Add weekly class">
+              {(close) => <ScheduleForm onSave={(input) => done(api.addSchedule(student.id, input), close)} />}
+            </ModalButton>
+          }
+        >
+          {schedules.length ? (
+            <ul className="records">
+              {schedules.map((schedule) => {
+                const name = `${WEEKDAYS[schedule.weekday]} at ${shortTime(schedule.starts_at)}`
+                return (
+                  <li key={schedule.id}>
+                    <div>
+                      <strong>{name}</strong>
+                      <span>{schedule.minutes} minutes</span>
+                    </div>
+                    <div className="actions">
+                      <ModalButton className="small-button" label="Edit" ariaLabel={`Edit class: ${name}`} title="Edit weekly class">
+                        {(close) => <ScheduleForm schedule={schedule} onSave={(input) => done(api.updateSchedule(schedule.id, input), close)} />}
+                      </ModalButton>
+                      <ConfirmButton
+                        className="small-button"
+                        label="Delete"
+                        ariaLabel={`Delete class: ${name}`}
+                        title="Delete weekly class"
+                        message={`${name} will no longer be scheduled. Attendance already taken is kept.`}
+                        onConfirm={() => done(api.removeSchedule(schedule.id))}
+                      />
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="muted">No weekly classes yet.</p>
+          )}
+        </Card>
+
+        <Card
+          title="Fees"
+          aside={
+            <ModalButton className="small-button" label="Add fee" title="Add monthly fee">
+              {(close) => <DueForm student={student} today={today} onSave={(input) => done(api.addDue({ ...input, student_id: student.id }), close)} />}
+            </ModalButton>
+          }
+        >
+          {dues.length ? <DueList single dues={dues} byId={byId} today={today} onChange={onChange} /> : <p className="muted">No fees charged yet.</p>}
+        </Card>
+
+        <Card
+          title="Payments"
+          aside={
+            <ModalButton className="small-button" label="Record payment" title={`Payment from ${student.name}`}>
+              {(close) => <PaymentForm students={[student]} amount={balance > 0 ? balance : (student.monthly_fee ?? undefined)} today={today} onSave={(input) => done(api.addPayment(input), close)} />}
+            </ModalButton>
+          }
+        >
+          {payments.length ? <PaymentList single payments={payments} byId={byId} today={today} onChange={onChange} /> : <p className="muted">No payments yet.</p>}
+        </Card>
+
+        <Card title="Attendance history" aside={held.length > 0 && <span className="muted">{`${present} of ${held.length} attended`}</span>}>
+          {attendance.length ? (
+            <ul className="records">
+              {attendance.slice(0, 30).map((record) => (
+                <li key={record.id}>
+                  <div>
+                    <Link to={`/tuition/attendance?day=${record.class_on}`}>
+                      <strong>{formatDate(record.class_on)}</strong>
+                    </Link>
+                    <span>{record.starts_at ? shortTime(record.starts_at) : 'Extra class'}</span>
+                  </div>
+                  <span className={record.status === 'absent' ? 'status-text late' : 'status-text'}>{{ present: 'Present', absent: 'Absent', cancelled: 'Cancelled' }[record.status]}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No attendance taken yet.</p>
+          )}
+          {attendance.length > 30 && <p className="muted">Showing the latest 30 of {attendance.length} classes.</p>}
+        </Card>
+      </div>
+    </>
+  )
+}

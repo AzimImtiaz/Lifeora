@@ -1,4 +1,4 @@
-import { addDays } from '../lib/format'
+import { isDateKey as isDate } from '../lib/format'
 
 /** Read-only view of the data the classic app saves in this browser. */
 export const CLASSIC_KEY = 'lifeos-data-v1'
@@ -64,7 +64,6 @@ const rows = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter(isRaw) : [])
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0)
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const positive = (v: unknown, fallback: number) => (num(v) > 0 ? num(v) : fallback)
-const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && addDays(v, 0) === v
 const joined = (...parts: string[]) => parts.filter(Boolean).join(' · ')
 
 /** Newer data holds a list per section; older data holds one item on the day itself. */
