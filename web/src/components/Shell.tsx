@@ -5,7 +5,7 @@ import { readStorage, writeStorage } from '../lib/storage'
 import { useTheme } from '../lib/theme'
 import { MODULES } from '../modules'
 import { Logo } from './Logo'
-import { CLASSIC_URL } from './ui'
+import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
 const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
@@ -31,7 +31,7 @@ function NavLinks() {
       ))}
       <hr />
       <NavItem to="/settings" label="Settings" icon={Settings} />
-      <a href={CLASSIC_URL} target="_blank" rel="noopener" title="Classic app">
+      <a {...CLASSIC_LINK} title="Classic app">
         <ArrowUpRight aria-hidden="true" />
         <span className="nav-label">
           Classic app<span className="sr-only"> (opens in a new tab)</span>

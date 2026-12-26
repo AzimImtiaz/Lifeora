@@ -3,7 +3,11 @@ import type { ReactNode } from 'react'
 import type { LogRecord } from '../modules'
 import { formatDate } from '../lib/format'
 
-export const CLASSIC_URL = `${import.meta.env.BASE_URL}classic/index.html`
+/**
+ * One named tab, so two copies are not left open. The fragment stops the browser from reloading
+ * a tab that is already open, which would lose anything half-typed there.
+ */
+export const CLASSIC_LINK = { href: `${import.meta.env.BASE_URL}classic/index.html#open`, target: 'syntra-classic' }
 
 export function PageHeader({ title, summary, action }: { title: string; summary: string; action?: ReactNode }) {
   return (
@@ -73,7 +77,7 @@ export function RecordList({ records, icons }: { records: (LogRecord & { icon?: 
 
 export function ClassicLink({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
   return (
-    <a className={primary ? 'button primary' : 'button'} href={CLASSIC_URL} target="_blank" rel="noopener">
+    <a className={primary ? 'button primary' : 'button'} {...CLASSIC_LINK}>
       {children}
       <ArrowUpRight aria-hidden="true" />
       <span className="sr-only">(opens in a new tab)</span>

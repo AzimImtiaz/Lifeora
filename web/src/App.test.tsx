@@ -124,3 +124,31 @@ it('handles an unknown address', () => {
   open('/nowhere')
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })
+
+it('is not crowded out by future-dated entries in recent activity', () => {
+  const t = (note: string, days: number) => ({ date: addDays(today, days), type: 'Expense', category: 'x', amount: 1, note })
+  save({ transactions: [t('Todays lunch', 0), ...Array.from({ length: 8 }, (_, i) => t(`Planned ${i}`, i + 1))] })
+  open()
+  const activity = within(screen.getByRole('region', { name: 'Recent activity' }))
+  expect(activity.getByText('Todays lunch')).toBeVisible()
+  expect(activity.queryByText(/Planned/)).not.toBeInTheDocument()
+})
+
+it('moves on to the new day when left open overnight', () => {
+  vi.useFakeTimers({ now: new Date(2026, 11, 27, 23, 59, 30) })
+  try {
+    open()
+    expect(screen.getByText('Sunday, 27 December 2026')).toBeVisible()
+    act(() => void vi.advanceTimersByTime(60_000))
+    expect(screen.getByText('Monday, 28 December 2026')).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('reuses one classic app tab', () => {
+  open()
+  const links = screen.getAllByRole('link', { name: /classic app/i })
+  expect(links.length).toBeGreaterThan(1)
+  for (const link of links) expect(link).toHaveAttribute('target', 'syntra-classic')
+})

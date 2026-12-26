@@ -4,12 +4,13 @@ import { Card, ClassicLink, EmptyState, Meter, PageHeader, RecordList } from '..
 import { WeekChart } from '../components/WeekChart'
 import { HABITS, dayScore, monthTotals, nutritionScore, openTasks, percent, type ClassicData } from '../data/classic'
 import { useClassicData } from '../data/useClassicData'
-import { addDays, dateKey, formatDate, formatMoney, formatNumber } from '../lib/format'
+import { addDays, formatDate, formatMoney, formatNumber } from '../lib/format'
+import { useToday } from '../lib/useToday'
 import { MODULES } from '../modules'
 
 export function Dashboard() {
   const result = useClassicData()
-  const today = dateKey(new Date())
+  const today = useToday()
   return (
     <>
       <PageHeader
@@ -46,8 +47,13 @@ function Overview({ data, today }: { data: ClassicData; today: string }) {
   const tasks = openTasks(data)
   const habits = day?.habits ?? []
   const activity = MODULES.filter((module) => module.id !== 'tasks')
-    .flatMap((module) => module.records(data).slice(0, 6).map((record) => ({ ...record, icon: module.icon })))
-    .filter((record) => record.date <= today)
+    .flatMap((module) => 
+      module
+        .records(data)
+        .filter((record) => record.date <= today)
+        .slice(0, 6)
+        .map((record) => ({ ...record, icon: module.icon })),
+    )
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 6)
 

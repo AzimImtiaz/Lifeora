@@ -208,3 +208,48 @@ describe('cloud backup with a stand-in for Firebase', () => {
     expect(app.saved()).toBeNull()
   })
 })
+
+describe('several tabs and storage problems', () => {
+  it('picks up data saved in another tab instead of overwriting it', () => {
+    const app = start()
+    const other = { entries: [{ date: app.today, subject: 'Other tab', studyHours: 1, habits: [2] }], transactions: [], monthlyBudget: 4321 }
+    app.window.localStorage.setItem(KEY, JSON.stringify(other))
+    app.window.dispatchEvent(new app.window.StorageEvent('storage', { key: KEY }))
+    app.fill({ subject: 'This tab', studyHours: '2' })
+    app.click('saveStudy')
+    const saved = app.saved()
+    expect(saved.entries[0].studySessions.map((s: { subject: string }) => s.subject)).toEqual(['Other tab', 'This tab'])
+    expect(saved.entries[0].habits).toEqual([2])
+    expect(saved.monthlyBudget).toBe(4321)
+  })
+
+  it('keeps an unsaved reflection when another tab saves', () => {
+    const app = start()
+    app.get('reviewNotes').value = 'Half-written'
+    app.window.localStorage.setItem(KEY, JSON.stringify({ entries: [], transactions: [], tasks: [{ title: 'New' }] }))
+    app.window.dispatchEvent(new app.window.StorageEvent('storage', { key: KEY }))
+    expect(app.get('reviewNotes').value).toBe('Half-written')
+    expect(app.get('taskList').textContent).toContain('New')
+  })
+
+  it('says so when the browser cannot save, and still shows the entry', () => {
+    const app = start()
+    app.window.Storage.prototype.setItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    app.fill({ subject: 'Unsaved', studyHours: '1' })
+    app.click('saveStudy')
+    expect(app.answers.alerts.join()).toContain('could not be saved')
+    expect(app.get('studyLog').textContent).toContain('Unsaved')
+  })
+
+  it('does not link a cleared device to an account when a slow backup finishes', async () => {
+    const app = start({ entries: [], transactions: [], tasks: [{ title: 'A' }] })
+    app.run(`cloudApi={auth:{},db:{},fsM:{doc:()=>'x',setDoc:()=>new Promise(done=>{window.finish=done}),serverTimestamp:()=>0}};cloudUser={uid:'A'}`)
+    const backup = app.run('uploadBackup()')
+    await new Promise((resolve) => setTimeout(resolve))
+    app.run('state=defaultState();window.finish()')
+    await backup
+    expect(app.window.localStorage.getItem('lifeos-data-owner-v1')).toBeNull()
+  })
+})
