@@ -8,6 +8,7 @@ FEATURES
 - Gym, food, study, research and daily expense tracking
 - Manually typed workout/session name, course/subject name, research project name and expense category (no preselected course names)
 - Task planner with due dates, priority, completion checkboxes and delete/clear-completed controls
+- Several workouts, meals, study and research sessions per day, each editable; amounts add up to the day's totals
 - Editable targets and budgets, charts and review history
 - Local browser saving
 - Export/import all LifeOS data as JSON; expense CSV export
@@ -26,6 +27,7 @@ LOCAL + FILE BACKUP
 - Saved tracker data is kept in localStorage on this browser/device.
 - Review > Export all data downloads a JSON snapshot including daily entries (gym, food, study, research, sleep, habits), transactions, tasks, reviews, goals and budgets.
 - Import backup restores a JSON snapshot to this device. Keep a copy somewhere safe, e.g. Google Drive.
+- Damaged records in a backup are left out, and you are told how many before importing. If saved data on the device is damaged, the app keeps a copy of the original you can download.
 - Browser/site-data clearing can erase local data. Export backups regularly.
 
 OPTIONAL FIREBASE CLOUD BACKUP SETUP
@@ -39,14 +41,15 @@ A Firebase project is required; cloud backup will not work until you configure i
 6. In LifeOS, open Review > Cloud backup & sync. Paste the Firebase config JSON and tap Save config & connect.
 7. Create an account with an email/password, or sign in to the same account on another device.
 8. Tap Back up to cloud now to upload a snapshot. To move to a new phone, open the same LifeOS URL, configure the same Firebase project, sign in with the same account, then tap Restore from cloud.
-9. Optional: enable “Automatically upload saved changes while signed in”. This schedules an upload after LifeOS changes are saved. Keep JSON exports as an independent backup too.
+9. Optional: enable “Automatically upload saved changes while signed in”. This schedules an upload after LifeOS changes are saved. It starts after your first manual backup or restore on that device. Keep JSON exports as an independent backup too.
 
 DATA SAFETY
 - A cloud restore REPLACES the local LifeOS data after confirmation. Export current data first if needed.
 - Cloud restore does not merge records. Use one primary device at a time if automatic cloud backup is enabled, to avoid one device overwriting another device's newer snapshot.
+- The device remembers which account its data belongs to. Automatic backup pauses if a different account signs in. On a shared device, use "Sign out & clear this device".
 - The cloud config is stored in browser localStorage. Passwords are not stored by LifeOS; Firebase Authentication handles credentials.
 - Keep the Firebase project's Firestore Rules restricted as supplied. Cloud data is only as private as your Firebase rules and account security.
-- If the site is installed before an update, the service worker cache version is bumped so it can fetch the new app files. If an old version persists, close the app and reload the website once while online.
+- If the site is installed before an update, the app loads the newest version whenever it is online and uses its saved copy offline. When moving from an older version, reload once while online.
 
 RUN LOCALLY
 Open index.html in a modern browser. Firebase modules and PWA features require HTTPS (GitHub Pages is HTTPS by default).
