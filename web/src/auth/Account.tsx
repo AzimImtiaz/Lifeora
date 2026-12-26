@@ -1,0 +1,159 @@
+import type { SupabaseClient, User } from '@supabase/supabase-js'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { Field, Form, Select } from '../components/form'
+import { Card, PageHeader } from '../components/ui'
+import { useAuth } from './context'
+import { authMessage } from './messages'
+
+interface Profile {
+  display_name: string | null
+  currency: string
+  timezone: string
+  week_starts_on: number
+}
+const COLUMNS = 'display_name, currency, timezone, week_starts_on'
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const currencyNames = new Intl.DisplayNames('en', { type: 'currency' })
+const CURRENCIES = Intl.supportedValuesOf('currency')
+const TIMEZONES = Intl.supportedValuesOf('timeZone')
+/** Keeps a saved value selectable even if this browser does not list it. */
+const including = (list: string[], value: string) => (list.includes(value) ? list : [value, ...list])
+
+export function Account() {
+  const auth = useAuth()
+  // Keyed by user, so nothing from one account can linger on screen for the next.
+  return auth.status === 'signedIn' ? <AccountPage key={auth.user.id} client={auth.client} user={auth.user} /> : null
+}
+
+function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
+  const saved: unknown = useLocation().state?.saved
+  const [signOutError, setSignOutError] = useState<string>()
+  const signOut = async () => {
+    const { error } = await client.auth.signOut({ scope: 'local' })
+    setSignOutError(error ? authMessage(error) : undefined)
+  }
+  return (
+    <>
+      <PageHeader title="Account" summary={user.email ?? ''} />
+      {typeof saved === 'string' && (
+        <p className="notice" role="status">
+          {saved}
+        </p>
+      )}
+      <div className="settings">
+        <Card title="Profile">
+          <ProfileForm client={client} userId={user.id} />
+        </Card>
+        <Card title="Security">
+          <div className="actions">
+            <Link className="button" to="/reset-password">
+              Change password
+            </Link>
+            <button className="button" type="button" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
+          {signOutError && (
+            <p className="error" role="alert">
+              {signOutError}
+            </p>
+          )}
+        </Card>
+        <Card title="Entries on this device">
+          <p className="muted">Entries from the classic app are not linked to your account yet. They stay in this browser after you sign out.</p>
+        </Card>
+      </div>
+    </>
+  )
+}
+
+function ProfileForm({ client, userId }: { client: SupabaseClient; userId: string }) {
+  const [profile, setProfile] = useState<Profile | 'loading' | 'failed'>('loading')
+  const [attempt, setAttempt] = useState(0)
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    let current = true
+    void client
+      .from('profiles')
+      .select(COLUMNS)
+      .eq('user_id', userId)
+      .single<Profile>()
+      .then(({ data }) => {
+        if (current) setProfile(data ?? 'failed')
+      })
+    return () => {
+      current = false
+    }
+  }, [client, userId, attempt])
+
+  if (profile === 'loading') return <p role="status">Loading your profile</p>
+  if (profile === 'failed') {
+    return (
+      <div role="alert">
+        <p>Your profile could not be loaded.</p>
+        <button
+          className="button"
+          type="button"
+          onClick={() => {
+            setProfile('loading')
+            setAttempt(attempt + 1)
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    )
+  }
+  return (
+    <div onChange={() => setSaved(false)}>
+      <Form
+        submitLabel="Save profile"
+        onSubmit={async (values) => {
+          setSaved(false)
+          const { data, error } = await client
+            .from('profiles')
+            .update({
+              display_name: values.display_name?.trim() || null,
+              currency: values.currency,
+              timezone: values.timezone,
+              week_starts_on: Number(values.week_starts_on),
+            })
+            .eq('user_id', userId)
+            .select(COLUMNS)
+            .single<Profile>()
+          if (error) return 'Your profile could not be saved. Try again in a moment.'
+          setProfile(data)
+          setSaved(true)
+        }}
+      >
+        {() => (
+          <>
+            <Field label="Name" name="display_name" autoComplete="name" maxLength={80} defaultValue={profile.display_name ?? ''} />
+            <Select label="Currency" name="currency" defaultValue={profile.currency}>
+              {including(CURRENCIES, profile.currency).map((code) => (
+                <option key={code} value={code}>
+                  {code} - {currencyNames.of(code)}
+                </option>
+              ))}
+            </Select>
+            <Select label="Time zone" name="timezone" defaultValue={profile.timezone}>
+              {including(TIMEZONES, profile.timezone).map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </Select>
+            <Select label="Week starts on" name="week_starts_on" defaultValue={profile.week_starts_on}>
+              {DAYS.map((day, index) => (
+                <option key={day} value={index}>
+                  {day}
+                </option>
+              ))}
+            </Select>
+          </>
+        )}
+      </Form>
+      {saved && <p role="status">Profile saved.</p>}
+    </div>
+  )
+}

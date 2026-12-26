@@ -1,6 +1,7 @@
-import { ArrowUpRight, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { useTheme } from '../lib/theme'
 import { MODULES } from '../modules'
@@ -22,6 +23,7 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: L
 }
 
 function NavLinks() {
+  const { status } = useAuth()
   return (
     <>
       <NavItem {...DASHBOARD} />
@@ -30,6 +32,8 @@ function NavLinks() {
         <NavItem key={link.to} {...link} />
       ))}
       <hr />
+      {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
+      {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}
       <NavItem to="/settings" label="Settings" icon={Settings} />
       <a {...CLASSIC_LINK} title="Classic app">
         <ArrowUpRight aria-hidden="true" />

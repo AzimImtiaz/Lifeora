@@ -2,7 +2,9 @@ import { cpSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
+import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { readSupabaseConfig } from './src/lib/supabaseConfig.ts'
 
 const repoRoot = resolve(import.meta.dirname, '..')
 const CLASSIC_FILES: Record<string, string> = {
@@ -40,11 +42,15 @@ function classicApp(): Plugin {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), classicApp()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
-    restoreMocks: true,
-  },
+export default defineConfig(({ mode }) => {
+  // Stops the build if a secret key was put where the public one belongs.
+  readSupabaseConfig(loadEnv(mode, import.meta.dirname, 'VITE_SUPABASE_'))
+  return {
+    plugins: [react(), classicApp()],
+    test: {
+      environment: 'jsdom',
+      setupFiles: './src/test/setup.ts',
+      restoreMocks: true,
+    },
+  }
 })
