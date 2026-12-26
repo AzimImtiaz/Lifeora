@@ -48,7 +48,7 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   dashboard_widgets: () => ({ widget: 'tasks' }),
 }
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['daily_metrics', 'monthly_money', 'student_balances']
+const VIEWS = ['daily_metrics', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = {}
@@ -112,7 +112,8 @@ describe('the whole schema', () => {
 
 describe.each(TABLES)('%s', (table) => {
   it('shows each user only their own rows', async () => {
-    expect(await count(ALICE, table)).toBe(1)
+    expect(await count(ALICE, table, `id = '${alice[table]}'`)).toBe(1)
+    expect(await count(ALICE, table, `user_id <> '${ALICE}'`)).toBe(0)
     expect(await count(ALICE, table, `id = '${bob[table]}'`)).toBe(0)
   })
 
@@ -121,7 +122,7 @@ describe.each(TABLES)('%s', (table) => {
       expect((await tx.query(`update public.${table} set updated_at = now() where id = $1`, [bob[table]])).affectedRows).toBe(0)
       expect((await tx.query(`delete from public.${table} where id = $1`, [bob[table]])).affectedRows).toBe(0)
     })
-    expect(await count(BOB, table)).toBe(1)
+    expect(await count(BOB, table, `id = '${bob[table]}'`)).toBe(1)
   })
 
   it('blocks creating a row for, or giving a row to, another user', async () => {
@@ -173,10 +174,19 @@ it.each(VIEWS)('%s shows only your own totals and is closed to visitors', async 
   await expect(count(null, view)).rejects.toThrow(/permission denied/)
 })
 
+it('charges monthly fees only for the signed-in user', async () => {
+  const charge = (user: string | null) => database.as(user, async (tx) => (await tx.query<{ n: number }>("select public.charge_monthly_fees('2027-01-15') as n")).rows[0]?.n)
+  expect(await charge(ALICE)).toBe(1)
+  expect(await charge(ALICE)).toBe(0)
+  const { rows } = await database.db.query("select user_id, due_on::text from public.tuition_dues where month = '2027-01-01'")
+  expect(rows).toEqual([{ user_id: ALICE, due_on: '2027-01-10' }])
+  await expect(charge(null)).rejects.toThrow(/permission denied/)
+})
+
 it("removes everything a user owns with their account, and nobody else's data", async () => {
   await database.db.query('delete from auth.users where id = $1', [ALICE])
   for (const table of [...TABLES, 'profiles']) {
-    const { rows } = await database.db.query(`select user_id from public.${table}`)
+    const { rows } = await database.db.query(`select distinct user_id from public.${table}`)
     expect(rows, table).toEqual([{ user_id: BOB }])
   }
 })

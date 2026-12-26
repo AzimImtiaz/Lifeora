@@ -104,11 +104,31 @@ describe('money', () => {
     await add('tuition_dues', { student_id: student, month: '2026-11-01', amount: 3000 })
     await add('tuition_dues', { student_id: student, month: '2026-12-01', amount: 3000 })
     const payment = await add('tuition_payments', { student_id: student, amount: 4000, paid_on: day })
-    const income = { type: 'income', amount: 4000, occurred_on: day, tuition_payment_id: payment }
-    await add('transactions', income)
-    await expect(add('transactions', income)).rejects.toThrow(/duplicate key/)
+    const income = () => query('select type, amount, occurred_on::text, notes from public.transactions where tuition_payment_id = $1', [payment])
+    expect(await income()).toEqual([{ type: 'income', amount: '4000.00', occurred_on: day, notes: 'Tuition: Student' }])
+    await expect(add('transactions', { type: 'income', amount: 4000, occurred_on: day, tuition_payment_id: payment })).rejects.toThrow(/duplicate key/)
+    expect(await query('select month::text, paid, outstanding from public.tuition_due_status order by month')).toEqual([
+      { month: '2026-11-01', paid: '3000.00', outstanding: '0.00' },
+      { month: '2026-12-01', paid: '1000.00', outstanding: '2000.00' },
+    ])
+    expect(await query('select month::text, received, payments::int from public.tuition_income')).toEqual([{ month: '2026-12-01', received: '4000.00', payments: 1 }])
     expect(await query('select charged, paid, outstanding from public.student_balances')).toEqual([{ charged: '6000.00', paid: '4000.00', outstanding: '2000.00' }])
     await expect(add('tuition_dues', { student_id: student, month: '2026-12-15', amount: 1 })).rejects.toThrow(/check constraint/)
+    await expect(query("update public.students set currency = 'USD' where id = $1", [student])).rejects.toThrow(/currency cannot change/)
+    await query("update public.tuition_payments set amount = 4500, paid_on = '2026-12-28' where id = $1", [payment])
+    expect(await income()).toMatchObject([{ amount: '4500.00', occurred_on: '2026-12-28' }])
+    await query('delete from public.tuition_payments where id = $1', [payment])
+    expect(await income()).toEqual([])
+  })
+
+  it('charges only active students who have a fee and have joined', async () => {
+    const base = { monthly_fee: 100, currency: 'USD' }
+    await add('students', { ...base, name: 'Yes', joined_on: '2026-03-31', fee_due_day: 5 })
+    await add('students', { ...base, name: 'Left', active: false })
+    await add('students', { ...base, name: 'Later', joined_on: '2026-04-01' })
+    await add('students', { name: 'No fee' })
+    expect(await query("select public.charge_monthly_fees('2026-03-20') as added")).toEqual([{ added: 1 }])
+    expect(await query("select due_on::text, amount from public.tuition_dues where month = '2026-03-01'")).toEqual([{ due_on: '2026-03-05', amount: '100.00' }])
   })
 })
 

@@ -27,6 +27,8 @@
 - Each table has a `user_id`, and row-level security lets signed-in users read and change only their own rows. Visitors have no access.
 - References between tables include `user_id`, so a row cannot point at someone else's data.
 - Views use `security_invoker`, so they follow the same rules.
+- Functions run with the caller's own rights, so the same rules apply inside them.
+- Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
 - Deleting an account deletes everything it owns.
 
 ## Adding a table
@@ -45,7 +47,8 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `tasks` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
-| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances` |
+| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status` |
+| Functions | `charge_monthly_fees`, `money_totals`, `budget_status` |
 
 ## Tests
 
