@@ -1,0 +1,116 @@
+import { ArrowUpRight, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { readStorage, writeStorage } from '../lib/storage'
+import { useTheme } from '../lib/theme'
+import { MODULES } from '../modules'
+import { Logo } from './Logo'
+import { CLASSIC_URL } from './ui'
+
+const SIDEBAR_KEY = 'syntra-sidebar'
+const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
+const MODULE_LINKS = MODULES.map(({ id, label, icon }) => ({ to: `/${id}`, label, icon }))
+const BOTTOM_BAR = [DASHBOARD, ...MODULE_LINKS.filter((link) => ['/tasks', '/money', '/study'].includes(link.to))]
+
+function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) {
+  return (
+    <NavLink to={to} end={to === '/'} title={label}>
+      <Icon aria-hidden="true" />
+      <span className="nav-label">{label}</span>
+    </NavLink>
+  )
+}
+
+function NavLinks() {
+  return (
+    <>
+      <NavItem {...DASHBOARD} />
+      <hr />
+      {MODULE_LINKS.map((link) => (
+        <NavItem key={link.to} {...link} />
+      ))}
+      <hr />
+      <NavItem to="/settings" label="Settings" icon={Settings} />
+      <a href={CLASSIC_URL} target="_blank" rel="noopener" title="Classic app">
+        <ArrowUpRight aria-hidden="true" />
+        <span className="nav-label">
+          Classic app<span className="sr-only"> (opens in a new tab)</span>
+        </span>
+      </a>
+    </>
+  )
+}
+
+export function Shell() {
+  const theme = useTheme()
+  const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
+  const menu = useRef<HTMLDialogElement>(null)
+  const main = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    menu.current?.close()
+    window.scrollTo(0, 0)
+    main.current?.focus({ preventScroll: true })
+  }, [pathname])
+
+  const toggleSidebar = () => {
+    setCollapsed(!collapsed)
+    writeStorage(SIDEBAR_KEY, collapsed ? 'open' : 'collapsed')
+  }
+
+  return (
+    <div className={collapsed ? 'shell collapsed' : 'shell'}>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
+        <Link className="brand" to="/" aria-label="SYNTRA home">
+          <Logo />
+          <span className="nav-label">SYNTRA</span>
+        </Link>
+        <nav aria-label="Main">
+          <NavLinks />
+        </nav>
+        <button className="collapse" type="button" onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+          {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+          <span className="nav-label">Collapse</span>
+        </button>
+      </aside>
+
+      <main id="main" ref={main} tabIndex={-1}>
+        <Outlet context={theme} />
+      </main>
+
+      <nav className="bottom-bar" aria-label="Quick">
+        {BOTTOM_BAR.map((link) => (
+          <NavItem key={link.to} {...link} />
+        ))}
+        <button type="button" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
+          <Menu aria-hidden="true" />
+          <span className="nav-label">More</span>
+        </button>
+      </nav>
+
+      <dialog className="menu" ref={menu} aria-label="Menu" onClick={(event) => event.target === menu.current && menu.current.close()}>
+        <div className="menu-panel">
+          <div className="menu-head">
+            <span className="brand">
+              <Logo />
+              SYNTRA
+            </span>
+            <button className="icon-button" type="button" onClick={() => menu.current?.close()} aria-label="Close menu">
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="All pages">
+            <NavLinks />
+          </nav>
+        </div>
+      </dialog>
+    </div>
+  )
+}

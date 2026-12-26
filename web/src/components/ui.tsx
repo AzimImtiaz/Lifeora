@@ -1,0 +1,82 @@
+import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { LogRecord } from '../modules'
+import { formatDate } from '../lib/format'
+
+export const CLASSIC_URL = `${import.meta.env.BASE_URL}classic/index.html`
+
+export function PageHeader({ title, summary, action }: { title: string; summary: string; action?: ReactNode }) {
+  return (
+    <header className="page-header">
+      <title>{`${title} · SYNTRA`}</title>
+      <div>
+        <h1>{title}</h1>
+        <p>{summary}</p>
+      </div>
+      {action}
+    </header>
+  )
+}
+
+export function Card({ title, aside, className = '', children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <section className={`card ${className}`} aria-label={title}>
+      <div className="card-head">
+        <h2>{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export function Meter({ label, value, percent, over = false }: { label: string; value: string; percent: number; over?: boolean }) {
+  return (
+    <div className="meter">
+      <div className="meter-head">
+        <span>{label}</span>
+        <span className="meter-value">{value}</span>
+      </div>
+      <div className="track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={value}>
+        <div className={over ? 'fill over' : 'fill'} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
+}
+
+export function EmptyState({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+  return (
+    <div className="empty">
+      <Icon aria-hidden="true" />
+      <h2>{title}</h2>
+      <p>{children}</p>
+    </div>
+  )
+}
+
+export function RecordList({ records, icons }: { records: (LogRecord & { icon?: LucideIcon })[]; icons?: boolean }) {
+  return (
+    <ul className="records">
+      {records.map(({ id, title, detail, date, icon: Icon }) => (
+        <li key={id}>
+          {icons && Icon && <Icon aria-hidden="true" />}
+          <div>
+            <strong>{title}</strong>
+            <span>{detail}</span>
+          </div>
+          {date && <time dateTime={date}>{formatDate(date, { day: 'numeric', month: 'short' })}</time>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function ClassicLink({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
+  return (
+    <a className={primary ? 'button primary' : 'button'} href={CLASSIC_URL} target="_blank" rel="noopener">
+      {children}
+      <ArrowUpRight aria-hidden="true" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  )
+}

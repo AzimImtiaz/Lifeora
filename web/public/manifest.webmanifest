@@ -1,0 +1,11 @@
+{
+  "name": "SYNTRA",
+  "short_name": "SYNTRA",
+  "description": "One Platform. Every Part of Your Life.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1522",
+  "theme_color": "#0d1522",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

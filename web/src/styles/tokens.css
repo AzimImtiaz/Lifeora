@@ -1,0 +1,40 @@
+/* Dark is the default; light overrides the same names. Components use only these. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1522;
+  --surface: #142033;
+  --raised: #1c2b42;
+  --line: #263750;
+  --control-line: #5b7090;
+  --ink: #e8eef6;
+  --muted: #9aabc1;
+  --accent: #7fd6a6;
+  --on-accent: #0b2418;
+  --accent-soft: #1b3a3a;
+  --bar: #5b779c;
+  --danger: #ff9a94;
+  --scrim: rgb(4 8 14 / 0.65);
+
+  --font: 'Hanken Grotesk Variable', 'Noto Sans Bengali', system-ui, sans-serif;
+  --radius: 14px;
+  --radius-small: 9px;
+  --gap: 16px;
+  --sidebar: 232px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f6f9;
+  --surface: #ffffff;
+  --raised: #e9eff5;
+  --line: #dbe3ec;
+  --control-line: #7888a0;
+  --ink: #131f31;
+  --muted: #55657b;
+  --accent: #1a7549;
+  --on-accent: #ffffff;
+  --accent-soft: #dff2e7;
+  --bar: #7a90ae;
+  --danger: #b3322c;
+  --scrim: rgb(19 31 49 / 0.45);
+}

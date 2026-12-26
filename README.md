@@ -1,2 +1,6 @@
-# Syntra
-Your all in one tracker for fitness, study, research, expenses and personal growth.
+# SYNTRA
+
+One Platform. Every Part of Your Life.
+
+- **Classic app** (`index.html`): the current tracker for fitness, food, study, research, tasks and money. See `README.txt`.
+- **New app** (`web/`): the React version being built beside it. See `web/README.md`.
