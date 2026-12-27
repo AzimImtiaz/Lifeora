@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. The first test account passed the data, backup and restore checks. The checks with a second account are still open, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. Two test accounts passed the checks of data, backup, restore and privacy. Nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
@@ -25,7 +25,7 @@
 | Sofia Sans in all three widths without it | Pass, imitated on the same computer | Look at it once on a real phone |
 | Background image: upload, show, remove | Pass, with a 12-megapixel photo | Waiting |
 | Location and camera details removed from images | Pass | Happens in the browser |
-| One user cannot reach another's rows or files | Pass, for every table | Waiting |
+| One user cannot reach another's rows or files, or restore their backup | Pass, for every table | Pass, for 53 tables; `profiles` is waiting |
 
 ## Before the public can use it
 
