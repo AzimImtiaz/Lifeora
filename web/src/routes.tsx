@@ -24,6 +24,15 @@ import { StudyLayout } from './study/StudyLayout'
 import { SubjectPage } from './study/SubjectPage'
 import { Subjects } from './study/Subjects'
 import { TimerPage } from './study/TimerPage'
+import { BoardPage } from './tasks/BoardPage'
+import { CalendarPage } from './tasks/CalendarPage'
+import { TaskListPage } from './tasks/ListPage'
+import { ProjectPage } from './tasks/ProjectPage'
+import { Projects } from './tasks/Projects'
+import { RemindersPage } from './tasks/RemindersPage'
+import { ReportsPage } from './tasks/ReportsPage'
+import { TaskPage } from './tasks/TaskPage'
+import { TasksLayout } from './tasks/TasksLayout'
 import { AttendancePage } from './tuition/AttendancePage'
 import { Fees } from './tuition/Fees'
 import { TuitionOverview } from './tuition/Overview'
@@ -42,8 +51,8 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, element: <Dashboard /> },
-          ...MODULES.filter((module) => !['money', 'study'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
-          // With an account Study and Money are fully editable; without one they list the classic app's entries.
+          ...MODULES.filter((module) => !['money', 'study', 'tasks'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
+          // With an account Study, Money and Tasks are fully editable; without one they list the classic app's entries.
           {
             path: 'study',
             element: <StudyLayout />,
@@ -71,6 +80,21 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'money/classic', element: <ClassicEntries id="money" /> },
+          {
+            path: 'tasks',
+            element: <TasksLayout />,
+            children: [
+              { index: true, element: <TaskListPage /> },
+              { path: 'board', element: <BoardPage /> },
+              { path: 'calendar', element: <CalendarPage /> },
+              { path: 'item/:taskId', element: <TaskPage /> },
+              { path: 'projects', element: <Projects /> },
+              { path: 'projects/:projectId', element: <ProjectPage /> },
+              { path: 'reports', element: <ReportsPage /> },
+              { path: 'reminders', element: <RemindersPage /> },
+            ],
+          },
+          { path: 'tasks/classic', element: <ClassicEntries id="tasks" /> },
           { path: 'settings', element: <Settings /> },
           {
             element: <AccountsReady />,

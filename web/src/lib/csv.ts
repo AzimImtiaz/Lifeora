@@ -7,7 +7,7 @@ export function toCsv(rows: (string | number)[][]): string {
   return rows.map((row) => row.map(cell).join(',')).join('\r\n')
 }
 
-export function downloadFile(name: string, content: string, type: string) {
+export function downloadFile(name: string, content: string | Blob, type: string) {
   const link = document.createElement('a')
   // The byte order mark makes Excel read names in Bangla and other scripts correctly.
   link.href = URL.createObjectURL(new Blob([type === 'text/csv' ? `\uFEFF${content}` : content], { type }))

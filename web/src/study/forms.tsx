@@ -201,7 +201,7 @@ export function PlanForm({
               </div>
               {repeat === 'weekly' && first && (
                 // Starts with the weekday of the chosen date.
-                <fieldset className="choices" key={fromKey(first).getDay()}>
+                <fieldset className="check-list" key={fromKey(first).getDay()}>
                   <legend>On</legend>
                   {WEEKDAYS.map((name, index) => (
                     <label key={name}>
@@ -282,7 +282,7 @@ export function SessionForm({
             <Field label="Break minutes" name="break_minutes" inputMode="numeric" defaultValue={session?.break_minutes ?? 0} error={errors.break_minutes} />
           </div>
           {topics.length > 0 && (
-            <fieldset className="choices" key={picked.chapter}>
+            <fieldset className="check-list" key={picked.chapter}>
               <legend>Topics completed in this session</legend>
               {topics.map((topic) => (
                 <label key={topic.id}>
@@ -345,7 +345,7 @@ export function ExamForm({ exam, library, onSave }: { exam?: Exam; library: Libr
             <Field label="Result" name="result" maxLength={200} defaultValue={exam?.result ?? ''} />
           </div>
           {chapters.length > 0 && (
-            <fieldset className="choices" key={subject}>
+            <fieldset className="check-list" key={subject}>
               <legend>Chapters covered (none means all)</legend>
               {chapters.map((chapter) => (
                 <label key={chapter.id}>

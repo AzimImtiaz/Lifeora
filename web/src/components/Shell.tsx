@@ -5,6 +5,7 @@ import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { useTheme } from '../lib/theme'
 import { MODULES } from '../modules'
+import { useTaskReminders } from '../tasks/reminders'
 import { Logo } from './Logo'
 import { CLASSIC_LINK } from './ui'
 
@@ -13,23 +14,28 @@ const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
 const MODULE_LINKS = MODULES.map(({ id, label, icon }) => ({ to: `/${id}`, label, icon }))
 const BOTTOM_BAR = [DASHBOARD, ...MODULE_LINKS.filter((link) => ['/tasks', '/money', '/study'].includes(link.to))]
 
-function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) {
+function NavItem({ to, label, icon: Icon, count = 0 }: { to: string; label: string; icon: LucideIcon; count?: number }) {
   return (
     <NavLink to={to} end={to === '/'} title={label}>
       <Icon aria-hidden="true" />
-      <span className="nav-label">{label}</span>
+      <span className="nav-label">{label}</span>{' '}
+      {count > 0 && (
+        <span className="badge">
+          {count > 99 ? '99+' : count} <span className="sr-only">need attention</span>
+        </span>
+      )}
     </NavLink>
   )
 }
 
-function NavLinks() {
+function NavLinks({ taskCount }: { taskCount: number }) {
   const { status } = useAuth()
   return (
     <>
       <NavItem {...DASHBOARD} />
       <hr />
       {MODULE_LINKS.map((link) => (
-        <NavItem key={link.to} {...link} />
+        <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
       ))}
       {/* Tuition lives only in the account, so it appears once accounts are set up. */}
       {status !== 'unavailable' && <NavItem to="/tuition" label="Tuition" icon={GraduationCap} />}
@@ -49,6 +55,7 @@ function NavLinks() {
 
 export function Shell() {
   const theme = useTheme()
+  const taskCount = useTaskReminders()?.total ?? 0
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
   const menu = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
@@ -79,7 +86,7 @@ export function Shell() {
           <span className="nav-label">SYNTRA</span>
         </Link>
         <nav aria-label="Main">
-          <NavLinks />
+          <NavLinks taskCount={taskCount} />
         </nav>
         <button className="collapse" type="button" onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
           {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
@@ -93,7 +100,7 @@ export function Shell() {
 
       <nav className="bottom-bar" aria-label="Quick">
         {BOTTOM_BAR.map((link) => (
-          <NavItem key={link.to} {...link} />
+          <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
         ))}
         <button type="button" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
           <Menu aria-hidden="true" />
@@ -113,7 +120,7 @@ export function Shell() {
             </button>
           </div>
           <nav aria-label="All pages">
-            <NavLinks />
+            <NavLinks taskCount={taskCount} />
           </nav>
         </div>
       </dialog>

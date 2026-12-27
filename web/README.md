@@ -21,7 +21,7 @@ npm run dev
 ## How it fits together
 
 - **Data:** for now the new app only *reads* what the classic app saves in the browser (`lifeos-data-v1`). It never writes to it. Both must be served from the same address to share data. `src/data/classic.ts` validates everything it reads.
-- **Accounts:** `src/auth/` has sign-up, sign-in, password reset and the profile page. They appear only when `.env.local` names a Supabase project; see `supabase/README.md`. **Study** (`src/study/`), **Money** (`src/money/`) and **Tuition** (`src/tuition/`) store their data there; the other modules still show classic entries. `tests/db/` runs these screens against the real migrations.
+- **Accounts:** `src/auth/` has sign-up, sign-in, password reset and the profile page. They appear only when `.env.local` names a Supabase project; see `supabase/README.md`. **Study** (`src/study/`), **Money** (`src/money/`), **Tasks** (`src/tasks/`) and **Tuition** (`src/tuition/`) store their data there; the other modules still show classic entries. `tests/db/` runs these screens against the real migrations.
 - **Modules:** `src/modules.ts` is the single list behind the navigation, routes and history pages.
 - **Design:** `src/styles/tokens.css` holds every colour. Dark is the default; light overrides the same names. Icons come from Lucide. A test keeps emojis out.
 - **Classic app:** the plugin in `vite.config.ts` serves and copies it from the repository root, so there is only one copy to maintain.
