@@ -7,6 +7,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   backgroundColor: '#0d1522',
   android: { allowMixedContent: false },
-  plugins: { SystemBars: { insetsHandling: 'native', initialViewportFitValueHint: 'cover' } },
+  // 'css' also hands the phone's own measures of its bars to the page; styles/app.css uses them.
+  plugins: { SystemBars: { insetsHandling: 'css', initialViewportFitValueHint: 'cover' } },
 }
 export default config
