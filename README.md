@@ -2,9 +2,26 @@
 
 Your Life. Your System.
 
-LIFEORA is one private place for study, money, tasks, fitness, food, tuition and anything else you want to track. It runs in the browser and as an Android app, and each account can reach only its own data.
+LIFEORA is one private place for study, money, tasks, fitness, food, tuition and anything else you want to track. It is an Android app that also runs in a browser, and each account can reach only its own data.
 
-**Status:** version 1.0.0, release candidate. Not published yet. See [limitations and status](#limitations-and-status).
+**[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
+
+<p>
+  <img src="docs/screenshots/1-dashboard.png" width="200" alt="Dashboard with today’s agenda" />
+  <img src="docs/screenshots/2-money.png" width="200" alt="Money overview" />
+  <img src="docs/screenshots/3-study.png" width="200" alt="Study overview" />
+  <img src="docs/screenshots/7-trackers.png" width="200" alt="Custom trackers" />
+</p>
+
+The pictures show sample data.
+
+## Install on Android
+
+1. On the phone, open [the latest release](https://github.com/AzimImtiaz/Lifeora/releases/latest) and download `LIFEORA-release.apk`.
+2. Open the file. Android asks once to allow installs from your browser or file manager; allow it, and turn it off again afterwards if you like.
+3. Tap **Install**, then open LIFEORA and create an account.
+
+Google Play is not needed, so there are also no automatic updates: new versions appear on the same page and install over the old one without losing anything. Google Play Protect may show a notice because it does not know the app. Download LIFEORA only from this repository. Each release lists the SHA-256 checksum of its file.
 
 ## Features
 
@@ -35,8 +52,8 @@ Also: search across all modules (Ctrl+K), account deletion, and full use by keyb
 Needs [Node.js](https://nodejs.org) 22 or newer.
 
 ```
-git clone <address of this repository>
-cd LIFEORA/web
+git clone https://github.com/AzimImtiaz/Lifeora.git
+cd Lifeora/web
 npm install
 npm run dev -- --host 127.0.0.1
 ```
@@ -59,10 +76,12 @@ Copy `web/.env.example` to `web/.env.local` and fill it in. Git ignores that fil
 |---|---|---|
 | `VITE_SUPABASE_URL` | Yes | Project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | Publishable key |
-| `VITE_CONTACT_EMAIL` | For a release | Address shown in the privacy policy |
+| `VITE_CONTACT_EMAIL` | No | Address shown in the privacy policy; without it, the policy names this project |
 | `VITE_GOOGLE_CLIENT_ID` | No | Google Drive backups on the website |
 
 All four end up inside the app and are public. **Never put a secret key, `service_role` key or database password there.** The build stops if it finds a secret key.
+
+The published APK contains the project URL and publishable key of the official LIFEORA database. That is how Supabase is meant to work: the key only identifies the project, and row-level security decides what each signed-in account can reach. For your own copy of the app, use your own Supabase project.
 
 ## Supabase and migrations
 
@@ -83,11 +102,7 @@ All four end up inside the app and are public. **Never put a secret key, `servic
 
 ## Android
 
-[docs/android.md](docs/android.md) explains the tools, the debug APK, the signed release and the signing key. `npm run android -- release` makes the bundle for Google Play. Play Store texts, pictures and the declaration answers are in [docs/store/](docs/store/).
-
-## Public website
-
-[docs/website.md](docs/website.md) explains the hosting. Every change to `main` is tested, built and published automatically once the hosting account is connected.
+[docs/android.md](docs/android.md) explains the tools, the debug APK, the signed release and the signing key. 
 
 ## Backup and restore
 
@@ -102,9 +117,8 @@ This does not replace backups of the Supabase database by whoever runs it.
 
 ## Limitations and status
 
-- The website is not hosted yet, so the privacy policy has no public address, which Google Play requires.
-- Sign-up emails need an SMTP provider before the public can register.
-- Google Drive backup is tested only against an imitation. It is not available in the Android app.
+- **Registration is limited for now.** Confirmation emails still use Supabase’s built-in service, which reaches only the project’s own team. An email service has to be connected before everyone can sign up.
+- Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
 - Daily backups are reminders, because the backup password is never stored.
 - Entries of the classic app cannot be imported into an account yet.
 - The interface is in English only.
@@ -115,9 +129,9 @@ The full list with test results: [docs/production-readiness.md](docs/production-
 
 - `web/`: the app, its tests and the Android project. See [web/README.md](web/README.md).
 - `supabase/`: schema, security rules and sign-in settings.
-- `docs/`: guides and store material.
+- `docs/`: guides and pictures.
 - `index.html`, `sw.js`, `README.txt`: the original single-file app ("classic app"), served at `/classic/` on the website.
 
 ## License
 
-No license is granted. All rights reserved by the owner.
+The source code is public so that everyone can read and check it. No license is granted: all rights stay with the owner, and reusing or redistributing the code needs permission.
