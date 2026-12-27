@@ -8,9 +8,13 @@ type Ids = Record<string, string>
 const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   subjects: () => ({ name: 'Circuits' }),
   chapters: (id) => ({ subject_id: id.subjects, title: 'Chapter 1' }),
-  study_plans: (id) => ({ subject_id: id.subjects, chapter_id: id.chapters, planned_on: day, minutes: 60 }),
-  study_sessions: (id) => ({ subject_id: id.subjects, chapter_id: id.chapters, studied_on: day, minutes: 90 }),
+  study_topics: (id) => ({ chapter_id: id.chapters, title: 'Topic 1' }),
   exams: (id) => ({ subject_id: id.subjects, title: 'Final', exam_at: `${day}T09:00:00Z` }),
+  exam_chapters: (id) => ({ exam_id: id.exams, chapter_id: id.chapters }),
+  study_plans: (id) => ({ subject_id: id.subjects, chapter_id: id.chapters, exam_id: id.exams, planned_on: day, minutes: 60 }),
+  study_sessions: (id) => ({ subject_id: id.subjects, chapter_id: id.chapters, plan_id: id.study_plans, studied_on: day, minutes: 90 }),
+  study_session_topics: (id) => ({ session_id: id.study_sessions, topic_id: id.study_topics }),
+  study_timers: (id) => ({ subject_id: id.subjects, chapter_id: id.chapters, plan_id: id.study_plans, mode: 'stopwatch', started_at: `${day}T09:00:00Z` }),
   assignments: (id) => ({ subject_id: id.subjects, title: 'Lab report' }),
   research_sessions: () => ({ title: 'Review', worked_on: day, minutes: 30 }),
   students: () => ({ name: 'Student', monthly_fee: 5000 }),
@@ -48,7 +52,7 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   dashboard_widgets: () => ({ widget: 'tasks' }),
 }
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['daily_metrics', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = {}
@@ -143,6 +147,8 @@ describe.each(TABLES)('%s', (table) => {
     const parent = String(reference).slice(4)
     // Trackers check their record's fields first, so an empty record isolates the reference itself.
     const row = { ...ROWS[table]?.(alice), ...(table === 'tracker_records' && { data: {} }), [column]: bob[parent] }
+    // A user has one timer, so a second one would be refused before its references are checked.
+    if (table === 'study_timers') await database.db.query('delete from public.study_timers where user_id = $1', [ALICE])
     await expect(database.insert(ALICE, table, row)).rejects.toThrow(/foreign key/)
   })
 })
@@ -181,6 +187,23 @@ it('charges monthly fees only for the signed-in user', async () => {
   const { rows } = await database.db.query("select user_id, due_on::text from public.tuition_dues where month = '2027-01-01'")
   expect(rows).toEqual([{ user_id: ALICE, due_on: '2027-01-10' }])
   await expect(charge(null)).rejects.toThrow(/permission denied/)
+})
+
+it('has functions that never save to, or read from, another account', async () => {
+  const call = (user: string | null, sql: string) => database.as(user, async (tx) => (await tx.query<Record<string, unknown>>(sql)).rows)
+  const session = JSON.stringify({ studied_on: day, minutes: 5 })
+  await expect(call(ALICE, `select public.save_study_session('${session}', array['${bob.study_topics}']::uuid[], false)`)).rejects.toThrow(/foreign key/)
+  await expect(call(ALICE, `select public.save_study_session('${JSON.stringify({ id: bob.study_sessions, studied_on: day, minutes: 5 })}', '{}', false)`)).rejects.toThrow(/no longer exists/)
+  await expect(call(ALICE, `select public.save_exam('${JSON.stringify({ id: bob.exams, title: 'Mine', exam_at: day })}', '{}')`)).rejects.toThrow(/no longer exists/)
+  await database.db.query('delete from public.study_timers where user_id = $1', [ALICE])
+  await database.insert(ALICE, 'study_timers', { mode: 'stopwatch', started_at: `${day}T09:00:00Z` })
+  await call(ALICE, `select public.save_study_session('${session}', '{}', true)`)
+  await expect(call(ALICE, `select public.save_study_session('${session}', '{}', true)`)).rejects.toThrow(/already saved/)
+  expect(await count(BOB, 'study_timers')).toBe(1)
+  expect(await call(ALICE, `select subject_id from public.study_totals('${day}', '${day}') where subject_id = '${bob.subjects}'`)).toEqual([])
+  for (const sql of [`select public.save_study_session('{}', '{}', false)`, `select public.save_exam('{}', '{}')`, `select * from public.study_totals('${day}', '${day}')`]) {
+    await expect(call(null, sql)).rejects.toThrow(/permission denied/)
+  }
 })
 
 it("removes everything a user owns with their account, and nobody else's data", async () => {

@@ -24,13 +24,15 @@ const SUPABASE = `
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `
 
-export async function createDatabase() {
+/** `before` runs SQL just before the migration with that name, to check that it keeps existing data. */
+export async function createDatabase(before: Record<string, string> = {}) {
   const db = new PGlite()
   await db.exec(SUPABASE)
   // Exists before the migrations run, like an account created while setting up the project.
   await db.query(`insert into auth.users (id, email) values ($1, 'alice@example.test')`, [ALICE])
   for (const file of readdirSync(MIGRATIONS).sort()) {
     try {
+      await db.exec(before[file] ?? '')
       await db.exec(readFileSync(resolve(MIGRATIONS, file), 'utf8'))
     } catch (error) {
       throw new Error(`${file}: ${String(error)}`, { cause: error })
