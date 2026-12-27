@@ -84,13 +84,39 @@ export async function createTestServer() {
     return id
   }
 
+  /** Private file storage: the bytes stay in memory, the access rules are the real ones. */
+  const files = new Map<string, { bytes: ArrayBuffer; type: string }>()
+  async function storage(request: Request, path: string, user: string | null, reply: (body: string | null, status: number) => Response) {
+    const [bucket = '', ...rest] = path.split('/')
+    const denied = () => reply('{"statusCode":"404","error":"not_found","message":"Object not found"}', 400)
+    try {
+      if (request.method === 'POST') {
+        await database.as(user, (tx) => tx.query('insert into storage.objects (bucket_id, name) values ($1, $2)', [bucket, rest.join('/')]))
+        files.set(path, { bytes: await request.arrayBuffer(), type: request.headers.get('content-type') ?? '' })
+        return reply(JSON.stringify({ Key: path, Id: crypto.randomUUID() }), 200)
+      }
+      if (request.method === 'DELETE') {
+        const { prefixes } = (await request.json()) as { prefixes: string[] }
+        const { rows } = await database.as(user, (tx) => tx.query<{ name: string }>('delete from storage.objects where bucket_id = $1 and name = any ($2) returning name', [bucket, prefixes]))
+        for (const { name: file } of rows) files.delete(`${bucket}/${file}`)
+        return reply(JSON.stringify(rows), 200)
+      }
+      const { rows } = await database.as(user, (tx) => tx.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, rest.join('/')]))
+      const file = files.get(path)
+      return rows.length && file ? new Response(file.bytes, { headers: { 'content-type': file.type } }) : denied()
+    } catch {
+      return denied()
+    }
+  }
+
   async function handle(request: Request): Promise<Response> {
     const url = new URL(request.url)
-    if (!url.pathname.startsWith('/rest/v1/')) return auth.handle(request)
+    if (!/^\/(rest|storage)\/v1\//.test(url.pathname)) return auth.handle(request)
     if (auth.state.offline) throw new TypeError('Failed to fetch')
     const reply = (body: string | null, status: number) => new Response(body, { status, headers: { 'content-type': 'application/json' } })
     const claims = request.headers.get('authorization')?.split('.')[1]
     const user = claims ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { sub: string }).sub : null
+    if (url.pathname.startsWith('/storage/')) return storage(request, decodeURIComponent(url.pathname.replace('/storage/v1/object/', '')), user, reply)
     const body = await request.text()
     try {
       const result = await database.as(user, (tx) => run(tx, request.method, url, body, request.headers.get('prefer') ?? ''))
@@ -104,7 +130,7 @@ export async function createTestServer() {
       return reply(JSON.stringify({ code, message, details: null, hint: null }), code === '23505' ? 409 : code === '42501' ? 403 : 400)
     }
   }
-  return { handle, addUser, auth, database }
+  return { handle, addUser, auth, database, files }
 }
 
 export type TestServer = Awaited<ReturnType<typeof createTestServer>>

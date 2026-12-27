@@ -43,6 +43,9 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   daily_checkins: () => ({ day, sleep_hours: 7.5 }),
   projects: () => ({ name: 'Thesis' }),
   tasks: (id) => ({ project_id: id.projects, title: 'Draft', status: 'done', completed_on: day }),
+  subtasks: (id) => ({ task_id: id.tasks, title: 'Outline' }),
+  project_milestones: (id) => ({ project_id: id.projects, title: 'First draft', due_on: day }),
+  task_attachments: (id) => ({ task_id: id.tasks, name: 'notes.pdf', path: `${id.user}/${crypto.randomUUID()}`, size_bytes: 10 }),
   tracker_categories: () => ({ name: 'Books' }),
   trackers: (id) => ({ category_id: id.tracker_categories, name: 'Reading' }),
   tracker_fields: (id) => ({ tracker_id: id.trackers, label: 'Pages', type: 'number' }),
@@ -55,8 +58,8 @@ const TABLES = Object.keys(ROWS)
 const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
 
 let database: Database
-const alice: Ids = {}
-const bob: Ids = {}
+const alice: Ids = { user: ALICE }
+const bob: Ids = { user: BOB }
 beforeAll(async () => {
   database = await createDatabase()
   for (const [table, row] of Object.entries(ROWS)) {
@@ -204,6 +207,23 @@ it('has functions that never save to, or read from, another account', async () =
   for (const sql of [`select public.save_study_session('{}', '{}', false)`, `select public.save_exam('{}', '{}')`, `select * from public.study_totals('${day}', '${day}')`]) {
     await expect(call(null, sql)).rejects.toThrow(/permission denied/)
   }
+})
+
+it("keeps each user's files in their own private folder", async () => {
+  const add = (user: string | null, name: string, bucket = 'attachments') => database.as(user, (tx) => tx.query('insert into storage.objects (bucket_id, name) values ($1, $2)', [bucket, name]))
+  const names = async (user: string) => (await database.as(user, (tx) => tx.query('select name from storage.objects'))).rows
+  await add(ALICE, `${ALICE}/a.pdf`)
+  await add(BOB, `${BOB}/b.pdf`)
+  expect(await names(ALICE)).toEqual([{ name: `${ALICE}/a.pdf` }])
+  for (const name of [`${BOB}/x.pdf`, 'x.pdf', `x/${ALICE}/x.pdf`]) await expect(add(ALICE, name)).rejects.toThrow(/row-level security/)
+  await expect(add(null, `${ALICE}/x.pdf`)).rejects.toThrow(/row-level security/)
+  await database.as(ALICE, async (tx) => {
+    expect((await tx.query(`delete from storage.objects where name = '${BOB}/b.pdf'`)).affectedRows).toBe(0)
+    expect((await tx.query('update storage.objects set name = name')).affectedRows).toBe(0)
+  })
+  expect((await database.db.query('select public, file_size_limit::int from storage.buckets')).rows).toEqual([{ public: false, file_size_limit: 10485760 }])
+  // A record cannot point into someone else's folder.
+  await expect(database.insert(ALICE, 'task_attachments', { task_id: alice.tasks, name: 'x', path: `${BOB}/b.pdf`, size_bytes: 1 })).rejects.toThrow(/check constraint/)
 })
 
 it("removes everything a user owns with their account, and nobody else's data", async () => {
