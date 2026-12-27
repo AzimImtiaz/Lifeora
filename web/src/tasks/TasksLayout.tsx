@@ -37,6 +37,8 @@ interface TasksContext {
   data: TaskData
   /** Call after every change. */
   refresh: () => void
+  /** Newer data is loading, so a new entry may not be here yet. */
+  pending: boolean
   /** Kept while moving between the list, board and calendar. */
   filters: Filters
   setFilters: (filters: Filters) => void
@@ -64,7 +66,7 @@ function Tasks({ client, userId }: { client: SupabaseClient; userId: string }) {
         {(data) => (
           <>
             <Reminder data={data} />
-            <Outlet context={{ api, userId, data, refresh, filters, setFilters } satisfies TasksContext} />
+            <Outlet context={{ api, userId, data, refresh, pending: remote.pending ?? false, filters, setFilters } satisfies TasksContext} />
           </>
         )}
       </RemoteView>

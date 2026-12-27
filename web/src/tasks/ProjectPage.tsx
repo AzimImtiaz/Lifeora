@@ -13,7 +13,7 @@ import { AddTaskButton, Failure, TaskList } from './task-ui'
 import { useTasks } from './TasksLayout'
 
 export function ProjectPage() {
-  const { data } = useTasks()
+  const { data, pending } = useTasks()
   const { projectId } = useParams()
   const project = data.projects.find((item) => item.id === projectId)
   return (
@@ -24,6 +24,8 @@ export function ProjectPage() {
       </Link>
       {project ? (
         <Details key={project.id} project={project} />
+      ) : pending ? (
+        <p role="status">Loading</p>
       ) : (
         <EmptyState icon={ArrowLeft} title="Project not found">
           The project may have been deleted.

@@ -1489,3 +1489,348 @@ h2 {
     margin-left: auto;
   }
 }
+
+/* Fitness */
+.records .button svg {
+  color: inherit;
+}
+.plain-list {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.tag.record {
+  width: fit-content;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.week-strip li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.week-strip li > span {
+  color: var(--muted);
+}
+.week-strip .current {
+  border-color: var(--accent);
+}
+.week-strip li > .trained {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+.trained svg {
+  width: 16px;
+  height: 16px;
+}
+.set-list {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+.set-list li::marker {
+  color: var(--muted);
+}
+.set-rows,
+.plan-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.set-number {
+  width: 18px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.unit-input {
+  display: flex;
+  flex: 0 1 130px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.unit-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.unit-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 16px;
+}
+.set-row.done .unit-input {
+  border-color: var(--accent);
+}
+.set-row .check {
+  margin-left: auto;
+}
+.set-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.rest-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.rest-field .unit-input {
+  width: 90px;
+}
+.workout-clock {
+  align-self: center;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rest-bar {
+  position: sticky;
+  z-index: 4;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-variant-numeric: tabular-nums;
+}
+.rest-bar.over {
+  border-color: var(--accent);
+}
+.rest-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-rows li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.plan-row-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.plan-row-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 160px));
+  gap: 8px;
+}
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.weekdays legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 550;
+}
+.weekdays button {
+  min-width: 48px;
+  min-height: 42px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+}
+.weekdays button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.photo-grid li {
+  display: grid;
+  gap: 2px;
+}
+.photo {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  place-items: center;
+  margin-bottom: 6px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--bg);
+  color: var(--muted);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.modal > img {
+  display: block;
+  max-width: 100%;
+  max-height: 70dvh;
+  margin: 0 auto;
+  border-radius: var(--radius-small);
+}
+
+/* Line chart */
+.line-chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+}
+.line-axis {
+  position: relative;
+  min-width: 34px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.line-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+.line-plot {
+  position: relative;
+  height: 200px;
+  margin: 10px 8px 0 4px;
+}
+.line-axis {
+  margin-top: 10px;
+}
+.line-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.line-plot polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linejoin: round;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.line-grid,
+.line-target {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line);
+}
+.line-target {
+  border-top: 1px dashed var(--muted);
+}
+.line-target span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.line-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  transform: translate(-50%, -50%);
+}
+.line-dot.active {
+  width: 12px;
+  height: 12px;
+}
+.line-cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--control-line);
+}
+.line-tip {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  margin: 0 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--raised);
+  font-size: 13px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.line-days {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .week-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .week-strip li {
+    grid-template-columns: 70px minmax(0, 1fr) auto;
+  }
+  .rest-bar {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

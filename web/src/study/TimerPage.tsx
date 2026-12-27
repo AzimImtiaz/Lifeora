@@ -10,7 +10,7 @@ import type { Timer } from './api'
 import { SessionForm, SubjectPicker } from './forms'
 import { useStudy } from './StudyLayout'
 import { clock, pauseTimer, readTimer, resumeTimer, startTimer, switchPhase, type TimerState } from './timer'
-import { useNow } from './useNow'
+import { useNow } from '../lib/useNow'
 
 const MODES: Record<TimerState['mode'], string> = { stopwatch: 'Stopwatch', pomodoro: 'Pomodoro' }
 

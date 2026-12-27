@@ -3,6 +3,18 @@ import { ClassicEntries } from './components/AccountModule'
 import { Account } from './auth/Account'
 import { AccountsReady, ForgotPassword, LogIn, RequireSignedOut, RequireSignIn, ResetPassword, SignUp } from './auth/pages'
 import { Shell } from './components/Shell'
+import { Body } from './fitness/Body'
+import { ExercisePage } from './fitness/ExercisePage'
+import { Exercises } from './fitness/Exercises'
+import { FitnessLayout } from './fitness/FitnessLayout'
+import { Goals } from './fitness/Goals'
+import { FitnessOverview } from './fitness/Overview'
+import { PlanPage } from './fitness/PlanPage'
+import { Plans } from './fitness/Plans'
+import { FitnessReports } from './fitness/Reports'
+import { EditWorkoutPage, LogPage } from './fitness/WorkoutEditor'
+import { WorkoutPage } from './fitness/WorkoutPage'
+import { Workouts } from './fitness/Workouts'
 import { MODULES } from './modules'
 import { Budgets } from './money/Budgets'
 import { Categories } from './money/Categories'
@@ -51,8 +63,8 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, element: <Dashboard /> },
-          ...MODULES.filter((module) => !['money', 'study', 'tasks'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
-          // With an account Study, Money and Tasks are fully editable; without one they list the classic app's entries.
+          ...MODULES.filter((module) => !['money', 'study', 'tasks', 'fitness'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
+          // With an account Study, Money, Tasks and Fitness are fully editable; without one they list the classic app's entries.
           {
             path: 'study',
             element: <StudyLayout />,
@@ -80,6 +92,26 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'money/classic', element: <ClassicEntries id="money" /> },
+          {
+            path: 'fitness',
+            element: <FitnessLayout />,
+            children: [
+              { index: true, element: <FitnessOverview /> },
+              { path: 'log', element: <LogPage /> },
+              { path: 'workouts', element: <Workouts /> },
+              { path: 'workouts/:workoutId', element: <WorkoutPage /> },
+              { path: 'workouts/:workoutId/edit', element: <EditWorkoutPage /> },
+              { path: 'plans', element: <Plans /> },
+              { path: 'plans/new', element: <PlanPage /> },
+              { path: 'plans/:planId', element: <PlanPage /> },
+              { path: 'exercises', element: <Exercises /> },
+              { path: 'exercises/:exerciseId', element: <ExercisePage /> },
+              { path: 'body', element: <Body /> },
+              { path: 'goals', element: <Goals /> },
+              { path: 'reports', element: <FitnessReports /> },
+            ],
+          },
+          { path: 'fitness/classic', element: <ClassicEntries id="fitness" /> },
           {
             path: 'tasks',
             element: <TasksLayout />,

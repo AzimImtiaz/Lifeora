@@ -10,7 +10,7 @@ import { useRemote } from '../lib/useRemote'
 import { createStudyApi, type StudyApi, type Timer } from './api'
 import type { Library } from './shared'
 import { clock, readTimer } from './timer'
-import { useNow } from './useNow'
+import { useNow } from '../lib/useNow'
 
 const TABS = [
   { to: '/study', label: 'Overview' },

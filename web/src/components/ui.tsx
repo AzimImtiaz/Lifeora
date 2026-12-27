@@ -84,3 +84,17 @@ export function ClassicLink({ children, primary = false }: { children: ReactNode
     </a>
   )
 }
+
+/** Short numbers with their names, side by side. */
+export function Figures({ figures }: { figures: [string, string | number][] }) {
+  return (
+    <dl className="summary compact">
+      {figures.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}

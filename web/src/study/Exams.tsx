@@ -14,7 +14,7 @@ import { ASSIGNMENT_STATUSES, AssignmentForm, ExamForm } from './forms'
 import { AddPlanButton } from './plan-ui'
 import { progressOf, type Library } from './shared'
 import { useStudy } from './StudyLayout'
-import { useNow } from './useNow'
+import { useNow } from '../lib/useNow'
 
 /** "In 12 days", "Tomorrow" or "Today at 10:00". */
 export function countdown(moment: string, today: string, now: number): string {

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { PairChart } from '../components/BarChart'
 import { PeriodNav } from '../components/PeriodNav'
 import { Segments } from '../components/Tabs'
-import { Card } from '../components/ui'
+import { Card, Figures } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
 import { formatDate, localDay } from '../lib/format'
 import { bucketsOf, rangeOf } from '../lib/period'
@@ -163,18 +163,5 @@ export function ReportsPage() {
         )}
       </Card>
     </div>
-  )
-}
-
-function Figures({ figures }: { figures: [string, string | number][] }) {
-  return (
-    <dl className="summary compact">
-      {figures.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }

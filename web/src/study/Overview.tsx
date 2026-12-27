@@ -12,7 +12,7 @@ import { countdown } from './Exams'
 import { AddPlanButton, PlanList } from './plan-ui'
 import { progressOf, streaks, totalOf } from './shared'
 import { useStudy } from './StudyLayout'
-import { useNow } from './useNow'
+import { useNow } from '../lib/useNow'
 
 export function StudyOverview() {
   const { api, library, timer } = useStudy()
