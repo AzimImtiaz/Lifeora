@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:live": "node tests/live/start.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",

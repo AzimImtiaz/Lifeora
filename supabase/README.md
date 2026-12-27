@@ -4,23 +4,47 @@
 
 ## Set up your project
 
-1. Create a project at [supabase.com](https://supabase.com). Keep the database password in your password manager.
-2. From the repository root, apply the schema. The commands ask you to sign in and for the database password; type it only there.
+Use a new, empty project. If you already have one with data in it, stop and make a backup first.
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard). Choose the region closest to your users, and keep the database password in your password manager.
+2. From the repository root, sign in and choose the project. Type passwords only where these commands ask for them.
 
    ```
    npx supabase login
    npx supabase link
-   npx supabase db push
    ```
 
-3. In the dashboard, open **Authentication > URL Configuration**. Set the Site URL to `http://127.0.0.1:5173` for now, and add these redirect URLs: `http://127.0.0.1:5173/login` and `http://127.0.0.1:5173/reset-password`. Add the same three with your real address when the app is hosted.
-4. In the email sign-in settings, keep **Confirm email** on, set the minimum password length to **10**, and turn on the setting that requires a recent sign-in to change a password.
-5. Copy `web/.env.example` to `web/.env.local`. Fill in the Project URL and the **publishable** key from **Settings > API Keys**. Git ignores this file.
-6. Run `npm run dev -- --host 127.0.0.1` in `web/` and open `http://127.0.0.1:5173`.
+3. See which migrations would run, then run them. `--remote` matters: without it, current versions of the command use a database on your own computer.
+
+   ```
+   npx supabase db push --remote --dry-run
+   npx supabase db push --remote
+   ```
+
+4. Apply the sign-in settings in `config.toml`: confirmed email, passwords of at least 10 characters, a recent sign-in before a password change, and the addresses of the local app. The command shows every change and asks first.
+
+   ```
+   npx supabase config push
+   ```
+
+   When the app is hosted, add its address and the same two paths there and run this again.
+5. Copy `web/.env.example` to `web/.env.local`. Fill in the Project URL and the **publishable** key, both in the project's **Connect** window. Git ignores this file.
+6. In `web/`, check the setup. This changes nothing.
+
+   ```
+   npm run check:live
+   ```
+
+7. Run `npm run dev -- --host 127.0.0.1` in `web/`, open `http://127.0.0.1:5173` and create two test accounts.
+8. Check accounts, syncing, privacy and file storage with them. The passwords are not shown or stored. The first account's look is put back and the test file is removed.
+
+   ```
+   npm run check:live -- --accounts
+   ```
 
 **Never put the secret key, `service_role` key or database password in the app, the repository or a chat.** The build stops if it finds a secret key in the public setting.
 
-**Email:** Supabase's built-in email is for trying things out. It sends only to members of your Supabase organisation, and only a couple of messages an hour. Connect your own SMTP provider under **Authentication** before inviting other people.
+**Email:** Supabase's built-in email is for trying things out. It sends only to members of your project's team, and at most two messages an hour, so both test accounts need team addresses. Connect your own SMTP provider under **Authentication** before inviting other people.
 
 ## How data is kept apart
 
@@ -61,4 +85,4 @@ The app no longer has Research or Habits screens. `research_sessions`, `routines
 
 ## Tests
 
-`npm test` in `web/` runs these exact files in an embedded PostgreSQL with a small imitation of Supabase's `auth` schema. That checks the schema, rules and isolation, but not a live Supabase project.
+`npm test` in `web/` runs these exact files in an embedded PostgreSQL with a small imitation of Supabase's `auth` schema. That checks the schema, rules and isolation, but not a live Supabase project. `npm run check:live` is for that.
