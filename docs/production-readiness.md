@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. The first test account passed the data, backup and restore checks. The checks with a second account are still open, and nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
@@ -11,11 +11,12 @@
 | Check | Locally | Live project |
 |---|---|---|
 | Migrations up to appearance | Pass | Applied without errors |
-| Backup migration (`restore_backup`) | Pass | Applied without errors, not tried yet |
-| Backup to a device and restore | Pass | Waiting |
+| Backup migration (`restore_backup`) | Pass | Pass |
+| Entries in every table, summaries, trackers, recurring payments, search | Pass | Pass |
+| Encrypted backup, loss and restore | Pass | Pass; saving the file through the screen is waiting |
 | Backup to Google Drive | Imitated | Waiting, needs a Google client ID |
-| Sign-up with a real confirmation email | Imitated | Waiting, by hand |
-| Sign-in, sign-out, wrong password | Pass | Waiting |
+| Sign-up with a real confirmation email | Imitated | Pass |
+| Sign-in, sign-out, wrong password | Pass | Sign-in passes, the rest is waiting |
 | Password reset with a real email | Imitated | Waiting, by hand |
 | Look and saved themes on a second device | Pass | Waiting |
 | Look kept after signing out and in | Pass | Waiting |

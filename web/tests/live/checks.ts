@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULTS, type Preferences } from '../../src/appearance/preferences.ts'
 import { createAppearanceApi } from '../../src/appearance/store.ts'
-import { checkData, checkIntruder, removeData } from './data.ts'
+import { checkData, checkFeatures, checkIntruder, removeData } from './data.ts'
 
 const MIGRATIONS = resolve(import.meta.dirname, '../../../supabase/migrations')
 const BUCKET = 'attachments'
@@ -180,6 +180,7 @@ export async function checkAccounts({ url, connect }: Target, [first, second]: [
     const made = await checkData(desktop, report)
     if (made) {
       try {
+        await checkFeatures(desktop, made, report)
         await checkIntruder(other, made, report)
       } finally {
         await removeData(desktop, made, report)

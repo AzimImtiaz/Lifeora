@@ -39,7 +39,7 @@ it('passes a project that is set up as described, and leaves it as it was', asyn
   expect(not(await outcomes((report) => checkSetup(target, report)), 'pass')).toEqual([])
   const found = await outcomes((report) => checkAccounts(target, LOGINS, report))
   expect(not(found, 'pass')).toEqual([])
-  expect(Object.keys(found)).toHaveLength(44)
+  expect(Object.keys(found)).toHaveLength(49)
   expect((await server.database.db.query('select appearance, saved_themes from public.profiles where user_id = $1', [amina])).rows).toEqual([{ appearance: { theme: 'warm' }, saved_themes: [] }])
   expect(server.files.size).toBe(0)
 })

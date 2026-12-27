@@ -154,6 +154,44 @@ export async function checkData(session: Session, report: Report): Promise<Made 
   return made
 }
 
+/** Recurring payments, search, tracker summaries and the list of files. Removes the entries it adds itself. */
+export async function checkFeatures({ client, id }: Session, { ids, paths }: Made, report: Report) {
+  const step = stepper(report)
+  await step('Trackers: the summary counts the record', async () => {
+    const row = need(await client.from('tracker_status').select('records, last_on').eq('id', ids.trackers ?? '').single()) as { records: number; last_on: string }
+    return (row.records === 1 && row.last_on === day) || JSON.stringify(row)
+  })
+  const name = `${TEXT} ${crypto.randomUUID()}`
+  const item = await client.from('subscriptions').insert({ name, amount: 50, billing_period: 'monthly', billing_day: 31, next_due_on: '2026-01-31' }).select('id').single()
+  const recurring = (item.data as { id: string } | null)?.id
+  try {
+    await step('Recurring: a payment is recorded once and moves to the end of a short month', async () => {
+      if (!recurring) return said(item.error)
+      const pay = { item: recurring, expected: '2026-01-31', paid_on: '2026-01-31' }
+      const next = need(await client.rpc('record_recurring', pay)) as unknown
+      if (next !== '2026-02-28') return `The next date is ${String(next)}.`
+      if ((await client.rpc('record_recurring', pay)).error?.code !== '23514') return 'The same payment was recorded twice.'
+      const after = need(await client.rpc('record_recurring', { ...pay, expected: next, paid_on: next })) as unknown
+      const made = need(await client.from('transactions').select('id').eq('subscription_id', recurring)).length
+      return (after === '2026-03-31' && made === 2) || JSON.stringify({ after, made })
+    })
+    await step('Search: finds an entry by its words, and nothing for other words', async () => {
+      const found = need(await client.rpc('search_everything', { words: name })) as { id: string }[]
+      const none = need(await client.rpc('search_everything', { words: crypto.randomUUID() })) as unknown[]
+      return (found.some((entry) => entry.id === recurring) && none.length === 0) || JSON.stringify({ found: found.length, none: none.length })
+    })
+  } finally {
+    if (recurring) {
+      need(await client.from('transactions').delete().eq('subscription_id', recurring))
+      need(await client.from('subscriptions').delete().eq('id', recurring))
+    }
+  }
+  await step('Account: the list of files names exactly this account’s files', async () => {
+    const listed = (need(await client.rpc('my_files')) as { path: string }[]).map((entry) => entry.path)
+    return (listed.length === paths.length && listed.every((path) => path.startsWith(`${id}/`) && paths.includes(path))) || `${listed.length} files`
+  })
+}
+
 /** Tries to reach the first account's entries as the second one. Every attempt has to fail. */
 export async function checkIntruder(session: Session, { owner, ids, paths, backup }: Made, report: Report) {
   const { client, id } = session
@@ -164,6 +202,13 @@ export async function checkIntruder(session: Session, { owner, ids, paths, backu
   await step('The other account cannot read any of these entries', () => each(async (table, row) => need(await client.from(table).select('id').eq('id', row)).length === 0))
   await step('The other account cannot change them', () => each(async (table, row) => need(await client.from(table).update({ updated_at: new Date().toISOString() }).eq('id', row).select('id')).length === 0))
   await step('The other account cannot delete them', () => each(async (table, row) => need(await client.from(table).delete().eq('id', row).select('id')).length === 0))
+  await step('The other account cannot find them, list the files or record the payment', async () => {
+    const found = need(await client.rpc('search_everything', { words: TEXT })) as { id: string }[]
+    const listed = need(await client.rpc('my_files')) as { path: string }[]
+    const summary = need(await client.from('tracker_status').select('id').eq('id', ids.trackers ?? ''))
+    const { error } = await client.rpc('record_recurring', { item: ids.subscriptions, expected: day, paid_on: day })
+    return (!found.some((entry) => Object.values(ids).includes(entry.id)) && !listed.some((entry) => paths.includes(entry.path)) && summary.length === 0 && error?.code === '23514') || said(error)
+  })
   await step('The other account cannot write in the first one’s name', async () => (await client.from('tasks').insert({ title: 'x', user_id: owner })).error?.code === '42501')
   await step('The other account cannot attach entries to them', async () => (await client.from('subtasks').insert({ task_id: ids.tasks, title: 'x' })).error?.code === '23503')
   await step('The other account cannot restore in the first one’s name', async () => (await client.rpc('restore_backup', { owner, entries: {}, dry_run: true })).error?.code === '23514')
