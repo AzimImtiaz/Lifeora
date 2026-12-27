@@ -50,7 +50,9 @@ export async function submit(title: string | RegExp, values: Record<string, stri
   const box = await dialog(title)
   for (const [label, value] of Object.entries(values)) {
     const field = within(box).getByLabelText(label)
-    if (field instanceof HTMLSelectElement) await userEvent.selectOptions(field, value)
+    if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+      if (field.checked !== (value === 'yes')) await userEvent.click(field)
+    } else if (field instanceof HTMLSelectElement) await userEvent.selectOptions(field, value)
     else {
       await userEvent.clear(field)
       if (value) await userEvent.type(field, value)

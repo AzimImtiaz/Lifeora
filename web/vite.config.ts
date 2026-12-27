@@ -51,6 +51,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
       restoreMocks: true,
+      // Screen tests type through whole forms against a real database, which is slow on a busy computer.
+      testTimeout: 30_000,
     },
   }
 })

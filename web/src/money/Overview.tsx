@@ -13,7 +13,7 @@ import { useToday } from '../lib/useToday'
 import type { Category, EntryType, Settings, Total } from './api'
 import { AddEntryButton, EntryList } from './EntryList'
 import { useMoney } from './MoneyLayout'
-import { PERIODS, bucketsOf, rangeOf, titleOf, type Period } from './period'
+import { PERIODS, bucketsOf, rangeOf, titleOf, type Period } from '../lib/period'
 
 const LATEST = 5
 
@@ -146,17 +146,19 @@ function PeriodReport({ settings, categories }: { settings: Settings; categories
                       <div className={period === 'month' ? 'dense-chart' : undefined}>
                         <BarChart bars={bars} max={Math.max(...bars.map((bar) => bar.value))} highlight={period === 'year' ? `${today.slice(0, 7)}-01` : today} />
                       </div>
-                      <table className="sr-only">
-                        <caption>{type === 'expense' ? 'Expenses over time' : 'Income over time'}</caption>
-                        <tbody>
-                          {bars.map((bar) => (
-                            <tr key={bar.key}>
-                              <th scope="row">{formatDate(bar.key, period === 'year' ? { month: 'long' } : undefined)}</th>
-                              <td>{bar.text}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <div className="sr-only">
+                        <table>
+                          <caption>{type === 'expense' ? 'Expenses over time' : 'Income over time'}</caption>
+                          <tbody>
+                            {bars.map((bar) => (
+                              <tr key={bar.key}>
+                                <th scope="row">{formatDate(bar.key, period === 'year' ? { month: 'long' } : undefined)}</th>
+                                <td>{bar.text}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </Card>
                   )}
                   <div className="columns">

@@ -29,6 +29,7 @@
 - Views use `security_invoker`, so they follow the same rules.
 - Functions run with the caller's own rights, so the same rules apply inside them.
 - Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
+- Deleting a subject, plan or exam keeps the study sessions that used it.
 - Deleting an account deletes everything it owns.
 
 ## Adding a table
@@ -40,15 +41,15 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Area | Tables |
 |---|---|
 | Accounts | `profiles` |
-| Study | `subjects`, `chapters`, `study_plans`, `study_sessions`, `exams`, `assignments`, `research_sessions` |
+| Study | `subjects`, `chapters`, `study_topics`, `study_plans`, `study_sessions`, `study_session_topics`, `study_timers`, `exams`, `exam_chapters`, `assignments`, `research_sessions` |
 | Money | `money_categories`, `transactions`, `budgets`, `subscriptions`, `savings_goals`, `savings_entries`, `debts`, `debt_payments` |
 | Fitness and food | `exercises`, `workout_plans`, `workout_plan_exercises`, `workouts`, `workout_sets`, `body_measurements`, `meals` |
 | Tuition | `students`, `class_schedules`, `attendance`, `tuition_dues`, `tuition_payments` |
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `tasks` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
-| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status` |
-| Functions | `charge_monthly_fees`, `money_totals`, `budget_status` |
+| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history` |
+| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals` |
 
 ## Tests
 

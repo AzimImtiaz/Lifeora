@@ -1,11 +1,12 @@
 import type { RouteObject } from 'react-router'
+import { ClassicEntries } from './components/AccountModule'
 import { Account } from './auth/Account'
 import { AccountsReady, ForgotPassword, LogIn, RequireSignedOut, RequireSignIn, ResetPassword, SignUp } from './auth/pages'
 import { Shell } from './components/Shell'
 import { MODULES } from './modules'
 import { Budgets } from './money/Budgets'
 import { Categories } from './money/Categories'
-import { ClassicMoney, MoneyLayout } from './money/MoneyLayout'
+import { MoneyLayout } from './money/MoneyLayout'
 import { MoneyOverview } from './money/Overview'
 import { Savings } from './money/Savings'
 import { Transactions } from './money/Transactions'
@@ -14,6 +15,15 @@ import { ModulePage } from './pages/ModulePage'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
 import { Settings } from './pages/Settings'
+import { Analytics } from './study/Analytics'
+import { Exams } from './study/Exams'
+import { StudyOverview } from './study/Overview'
+import { Planner } from './study/Planner'
+import { Sessions } from './study/Sessions'
+import { StudyLayout } from './study/StudyLayout'
+import { SubjectPage } from './study/SubjectPage'
+import { Subjects } from './study/Subjects'
+import { TimerPage } from './study/TimerPage'
 import { AttendancePage } from './tuition/AttendancePage'
 import { Fees } from './tuition/Fees'
 import { TuitionOverview } from './tuition/Overview'
@@ -32,8 +42,23 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, element: <Dashboard /> },
-          ...MODULES.filter((module) => module.id !== 'money').map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
-          // With an account Money is fully editable; without one it lists the classic app's entries.
+          ...MODULES.filter((module) => !['money', 'study'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
+          // With an account Study and Money are fully editable; without one they list the classic app's entries.
+          {
+            path: 'study',
+            element: <StudyLayout />,
+            children: [
+              { index: true, element: <StudyOverview /> },
+              { path: 'planner', element: <Planner /> },
+              { path: 'timer', element: <TimerPage /> },
+              { path: 'subjects', element: <Subjects /> },
+              { path: 'subjects/:subjectId', element: <SubjectPage /> },
+              { path: 'exams', element: <Exams /> },
+              { path: 'sessions', element: <Sessions /> },
+              { path: 'analytics', element: <Analytics /> },
+            ],
+          },
+          { path: 'study/classic', element: <ClassicEntries id="study" /> },
           {
             path: 'money',
             element: <MoneyLayout />,
@@ -45,7 +70,7 @@ export const routes: RouteObject[] = [
               { path: 'categories', element: <Categories /> },
             ],
           },
-          { path: 'money/classic', element: <ClassicMoney /> },
+          { path: 'money/classic', element: <ClassicEntries id="money" /> },
           { path: 'settings', element: <Settings /> },
           {
             element: <AccountsReady />,

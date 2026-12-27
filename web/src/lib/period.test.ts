@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bucketsOf, rangeOf } from './period'
+import { bucketsOf, dayCount, monthGrid, rangeOf } from './period'
 
 describe('periods', () => {
   it.each([
@@ -17,5 +17,16 @@ describe('periods', () => {
     expect(bucketsOf('month', { from: '2028-02-01', to: '2028-02-29' })).toHaveLength(29)
     expect(bucketsOf('week', { from: '2026-12-27', to: '2027-01-02' }).map((b) => b.label)).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])
     expect(bucketsOf('year', { from: '2026-01-01', to: '2026-12-31' }).at(-1)).toEqual({ key: '2026-12-01', label: 'Dec' })
+  })
+})
+
+describe('calendar', () => {
+  it('covers whole weeks around a month', () => {
+    expect(monthGrid('2026-12-15', 0)).toEqual({ from: '2026-11-29', to: '2027-01-02' })
+    expect(monthGrid('2027-02-10', 1)).toEqual({ from: '2027-02-01', to: '2027-02-28' })
+  })
+  it('counts days across a year end and backwards', () => {
+    expect(dayCount('2026-12-27', '2027-01-08')).toBe(12)
+    expect(dayCount('2026-12-27', '2026-12-26')).toBe(-1)
   })
 })

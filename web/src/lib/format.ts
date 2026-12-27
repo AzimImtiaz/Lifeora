@@ -25,3 +25,17 @@ export function formatMoney(amount: number, currency = 'BDT'): string {
 }
 
 export const formatNumber = (value: number) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }).format(value)
+
+/** 95 becomes "1 h 35 min". */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = Math.round(minutes % 60)
+  return [hours && `${hours} h`, (rest || !hours) && `${rest} min`].filter(Boolean).join(' ')
+}
+
+/** Date and time of a saved moment, on this device's clock. */
+export const localDay = (moment: string) => dateKey(new Date(moment))
+export const localTime = (moment: string) => {
+  const date = new Date(moment)
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+}

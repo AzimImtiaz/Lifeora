@@ -1021,3 +1021,366 @@ h2 {
     margin-left: auto;
   }
 }
+
+/* Study */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--gap);
+}
+.card-line {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.meter + .card-line,
+.heatmap + .card-line {
+  margin-top: 12px;
+}
+.spaced {
+  margin-top: 18px;
+}
+.spaced-below {
+  margin-bottom: 18px;
+}
+.card-head .actions,
+.card > .actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.countdown {
+  color: var(--accent);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.status-select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+}
+.status-select.done {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  margin-bottom: 8px;
+  font-weight: 550;
+}
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.choices input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  background: none;
+}
+.check svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+}
+.check:hover svg {
+  opacity: 0.6;
+}
+.check[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.check[aria-pressed='true'] svg {
+  color: var(--on-accent);
+  opacity: 1;
+}
+.finished strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.tag {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tag.high {
+  border-color: var(--control-line);
+  color: var(--ink);
+  font-weight: 600;
+}
+.running {
+  margin-bottom: 20px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--line);
+  gap: 1px;
+}
+.calendar .weekday {
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 6px;
+  background: var(--surface);
+}
+.calendar.week .calendar-day {
+  min-height: 320px;
+}
+.calendar-day.outside {
+  background: var(--bg);
+}
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calendar-head a {
+  min-width: 28px;
+  padding: 3px 6px;
+  border-radius: var(--radius-small);
+  color: var(--ink);
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+}
+.calendar-head a:hover {
+  background: var(--raised);
+}
+.calendar-day.outside .calendar-head a {
+  color: var(--muted);
+}
+.calendar-day.today .calendar-head a {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.chip {
+  display: block;
+  width: 100%;
+  padding: 4px 7px;
+  overflow: hidden;
+  border: 0;
+  border-left: 3px solid var(--bar);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip.high {
+  border-left-color: var(--accent);
+}
+.chip.low {
+  border-left-color: var(--line);
+}
+.chip.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.chip.deadline {
+  border-left-color: var(--danger);
+}
+.chip time {
+  margin-right: 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.calendar .more,
+.calendar .count {
+  padding: 0 7px;
+  font-size: 13px;
+}
+.calendar .count {
+  display: none;
+}
+
+.timer {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px 0;
+  text-align: center;
+}
+.timer-phase {
+  font-size: 18px;
+  font-weight: 550;
+}
+.timer-clock {
+  font-size: clamp(64px, 14vw, 112px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.timer .actions {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--bar);
+}
+.key.highlight {
+  margin-left: 12px;
+  background: var(--accent);
+}
+.bar-plot.pair {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.pair .bar {
+  width: min(14px, 38%);
+}
+.heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 16px);
+  grid-auto-columns: minmax(0, 24px);
+  gap: 3px;
+}
+.heatmap span {
+  border-radius: 3px;
+  background: var(--raised);
+}
+.heatmap .level-1 {
+  background: color-mix(in oklab, var(--accent) 30%, var(--surface));
+}
+.heatmap .level-2 {
+  background: color-mix(in oklab, var(--accent) 55%, var(--surface));
+}
+.heatmap .level-3 {
+  background: color-mix(in oklab, var(--accent) 78%, var(--surface));
+}
+.heatmap .level-4 {
+  background: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .calendar.week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendar.week .calendar-day {
+    min-height: 0;
+    padding: 8px 10px;
+  }
+  .calendar.week .chip {
+    padding: 9px 10px;
+    font-size: 15px;
+  }
+  .calendar.month .weekday {
+    padding: 6px 0;
+    text-align: center;
+  }
+  .calendar.month .calendar-day {
+    min-height: 60px;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .calendar.month .chip,
+  .calendar.month .more {
+    display: none;
+  }
+  .calendar.month .count {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+.calendar.week .chip {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.toolbar h2 {
+  align-self: center;
+}
+@media (max-width: 760px) {
+  .summary.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar.month .count {
+    width: 24px;
+    border-radius: 12px;
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 22px;
+    text-decoration: none;
+  }
+  /* A deadline is a red bar here. The day view names it. */
+  .calendar.month .chip.deadline {
+    display: block;
+    flex: none;
+    width: 24px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    background: var(--danger);
+    font-size: 0;
+    pointer-events: none;
+  }
+}

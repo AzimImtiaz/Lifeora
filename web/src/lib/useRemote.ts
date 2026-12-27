@@ -7,6 +7,7 @@ export const userMessage = (error: unknown) => (error instanceof UserError ? err
 
 export interface Remote<T> {
   data?: T
+  /** With data, the last refresh failed and the data may be old. */
   error?: string
   /** Loads again, keeping the current data on screen meanwhile. */
   reload: () => void
@@ -20,7 +21,8 @@ export function useRemote<T>(load: () => Promise<T>): Remote<T> {
     let current = true
     load().then(
       (data) => current && setResult({ load, data }),
-      (error: unknown) => current && setResult({ load, error: userMessage(error) }),
+      // A failed refresh keeps what is on screen, so an open form is not lost.
+      (error: unknown) => current && setResult((last) => ({ load, data: last?.load === load ? last.data : undefined, error: userMessage(error) })),
     )
     return () => {
       current = false
@@ -29,3 +31,6 @@ export function useRemote<T>(load: () => Promise<T>): Remote<T> {
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   return result?.load === load ? { data: result.data, error: result.error, reload } : { reload }
 }
+
+/** Runs a save and turns a failure into the message a form shows. */
+export const attempt = async (work: () => Promise<void>) => work().then(() => undefined, userMessage)

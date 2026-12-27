@@ -10,6 +10,9 @@ const NOT_FILTERS = ['select', 'order', 'limit', 'offset', 'on_conflict', 'colum
 /** Supabase returns at most this many rows at once unless a project changes it. */
 const MAX_ROWS = 1000
 
+/** Arrays and objects are passed the way the data API passes them. */
+const literal = (value: unknown) => (Array.isArray(value) ? `{${value.join()}}` : typeof value === 'object' ? JSON.stringify(value) : String(value))
+
 function where(params: URLSearchParams) {
   const conditions = [...params]
     .filter(([key]) => !NOT_FILTERS.includes(key))
@@ -38,7 +41,7 @@ async function run(tx: Transaction, method: string, url: URL, body: string, pref
   const params = url.searchParams
   const json = async (sql: string, values: unknown[] = []) => (await tx.query<{ body: string }>(sql, values)).rows[0]?.body ?? 'null'
   if (path.startsWith('rpc/')) {
-    const args = Object.entries(JSON.parse(body || '{}') as Record<string, unknown>).map(([key, value]) => `${name(key)} => ${value === null ? 'null' : text(String(value))}`)
+    const args = Object.entries(JSON.parse(body || '{}') as Record<string, unknown>).map(([key, value]) => `${name(key)} => ${value === null ? 'null' : text(literal(value))}`)
     const call = `public.${name(path.slice(4))}(${args.join()})`
     const { rows } = await tx.query<{ proretset: boolean }>('select proretset from pg_proc where proname = $1', [path.slice(4)])
     return json(rows[0]?.proretset ? `select coalesce(json_agg(r), '[]')::text as body from (select * from ${call} ${paging(params)}) r` : `select to_json(${call})::text as body`)

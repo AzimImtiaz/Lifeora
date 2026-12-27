@@ -1,13 +1,11 @@
 import { Field, Form, Select, TextArea } from '../components/form'
 import { PaymentMethodSelect } from '../money/forms'
-import { userMessage } from '../lib/useRemote'
+import { attempt } from '../lib/useRemote'
 import type { Due, Payment, PaymentInput, Schedule, ScheduleInput, Student, StudentInput } from './api'
 import { WEEKDAYS, shortTime } from './shared'
 import { MONEY_ERROR, money, monthOf, CURRENCIES, type PaymentMethod } from '../lib/amounts'
 
 const orNull = (value: string | undefined) => value?.trim() || null
-/** Runs a save and turns a failure into the message the form shows. */
-const attempt = async (work: () => Promise<void>) => work().then(() => undefined, userMessage)
 
 export function StudentForm({ student, currency, currencyLocked, onSave }: { student?: Student; currency: string; currencyLocked?: boolean; onSave: (input: StudentInput) => Promise<void> }) {
   return (

@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { Field, Form, Select } from '../components/form'
 import { CURRENCIES, MONEY_ERROR, PAYMENT_METHODS, money, type PaymentMethod } from '../lib/amounts'
-import { userMessage } from '../lib/useRemote'
+import { attempt } from '../lib/useRemote'
 import type { Budget, BudgetInput, BudgetPeriod, Category, Entry, EntryInput, EntryType, Goal, GoalInput } from './api'
 
-/** Runs a save and turns a failure into the message the form shows. */
-const attempt = async (work: () => Promise<void>) => work().then(() => undefined, userMessage)
 const amountError = (value: string | undefined) => (money(value) ? undefined : MONEY_ERROR)
 
 export function CurrencySelect({ value }: { value: string }) {

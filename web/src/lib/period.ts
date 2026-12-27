@@ -1,4 +1,4 @@
-import { addDays, dateKey, formatDate, fromKey } from '../lib/format'
+import { addDays, dateKey, formatDate, fromKey } from './format'
 
 export type Period = 'day' | 'week' | 'month' | 'year'
 export const PERIODS: Record<Period, string> = { day: 'Day', week: 'Week', month: 'Month', year: 'Year' }
@@ -45,3 +45,18 @@ export function bucketsOf(period: Period, { from, to }: { from: string; to: stri
   }
   return buckets
 }
+
+/** Whole weeks covering the month that contains `day`, for a calendar page. */
+export const monthGrid = (day: string, weekStartsOn: number) => {
+  const month = rangeOf('month', day, weekStartsOn)
+  return { from: rangeOf('week', month.from, weekStartsOn).from, to: rangeOf('week', month.to, weekStartsOn).to }
+}
+
+export function daysBetween(from: string, to: string): string[] {
+  const days = []
+  for (let day = from; day <= to; day = addDays(day, 1)) days.push(day)
+  return days
+}
+
+/** Whole days from one date to another; negative when `to` is earlier. */
+export const dayCount = (from: string, to: string) => Math.round((fromKey(to).getTime() - fromKey(from).getTime()) / 86_400_000)

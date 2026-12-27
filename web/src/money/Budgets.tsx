@@ -10,7 +10,7 @@ import { useToday } from '../lib/useToday'
 import type { Budget, BudgetPeriod } from './api'
 import { BUDGET_PERIODS, BudgetForm } from './forms'
 import { useMoney } from './MoneyLayout'
-import { rangeOf } from './period'
+import { rangeOf } from '../lib/period'
 
 const HEADINGS: Record<BudgetPeriod, string> = { daily: 'Day', weekly: 'Week', monthly: 'Month', yearly: 'Year' }
 

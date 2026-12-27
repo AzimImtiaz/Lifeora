@@ -32,7 +32,7 @@ export function createFakeSupabase() {
   const session = (account: Account) => {
     const expires_at = Math.floor(Date.now() / 1000) + 3600
     const access_token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: account.id, exp: expires_at, role: 'authenticated' })}.c2ln`
-    return { access_token, refresh_token: 'refresh', token_type: 'bearer', expires_in: 3600, expires_at, user: user(account) }
+    return { access_token, refresh_token: `refresh ${account.id}`, token_type: 'bearer', expires_in: 3600, expires_at, user: user(account) }
   }
   const signedIn = (request: Request) => {
     const payload = request.headers.get('authorization')?.split('.')[1]
@@ -64,6 +64,10 @@ export function createFakeSupabase() {
           if (!code || ![challenge, body.code_verifier].includes(code.challenge)) return failure('bad_code_verifier')
           code.account.confirmed = true
           return json(session(code.account))
+        }
+        if (url.searchParams.get('grant_type') === 'refresh_token') {
+          const owner = accounts.find((account) => `refresh ${account.id}` === body.refresh_token)
+          return owner ? json(session(owner)) : failure('refresh_token_not_found')
         }
         const account = find()
         if (!account || account.password !== body.password) return failure('invalid_credentials')
