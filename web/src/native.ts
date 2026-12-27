@@ -44,11 +44,17 @@ export async function shareFile(name: string, blob: Blob) {
 
 /** The back button and links from emails. `open` shows an address inside the app. */
 export async function connectPhone(open: (address: string) => void, back: () => boolean) {
-  const { App } = await import('@capacitor/app')
+  const [{ App }, { SystemBars, SystemBarsStyle }] = await Promise.all([import('@capacitor/app'), import('@capacitor/core')])
+  // The clock and battery of the phone stay readable on light and dark looks.
+  const page = document.documentElement
+  const bars = () => void SystemBars.setStyle({ style: page.dataset.theme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark })
+  bars()
+  new MutationObserver(bars).observe(page, { attributeFilter: ['data-theme'] })
   const follow = (link: string | undefined) => {
     if (!link?.startsWith(APP_LINK)) return
     const { pathname, search, hash } = new URL(link.slice(APP_LINK.length - 1), window.location.origin)
-    open(pathname + search + hash)
+    // One slash only: two would mean another website.
+    open(pathname.replace(/^\/+/, '/') + search + hash)
   }
   await App.addListener('backButton', () => {
     if (!back()) void App.minimizeApp()

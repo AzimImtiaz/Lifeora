@@ -1,5 +1,7 @@
 # Renaming the GitHub repository: Syntra to LIFEORA
 
+**Replaced by a separate private repository: see [new-repository.md](new-repository.md).** This older plan is kept for reference.
+
 Status: planned, not done. Only the repository's owner can do it.
 
 ## What changes and what does not

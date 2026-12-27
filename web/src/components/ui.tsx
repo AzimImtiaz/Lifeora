@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { LogRecord } from '../modules'
 import { BRAND } from '../lib/brand'
 import { formatDate } from '../lib/format'
+import { isNative } from '../native'
 
 /**
  * One named tab, so two copies are not left open. The fragment stops the browser from reloading
@@ -78,6 +79,8 @@ export function RecordList({ records, icons }: { records: (LogRecord & { icon?: 
 }
 
 export function ClassicLink({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
+  // The classic app keeps its entries in the browser, so the Android app has none of them.
+  if (isNative()) return null
   return (
     <a className={primary ? 'button primary' : 'button'} {...CLASSIC_LINK}>
       {children}

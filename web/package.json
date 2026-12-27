@@ -1,5 +1,5 @@
 {
-  "name": "syntra-web",
+  "name": "lifeora-web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "android": "node scripts/android.js",
     "check:live": "node tests/live/start.js"
   },
   "dependencies": {

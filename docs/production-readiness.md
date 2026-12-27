@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 16 migrations. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has the first 16 migrations. The 17th (`20261227180000`) is waiting for approval; without it, trackers, recurring payments, search and account deletion do not work there. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
@@ -31,19 +31,17 @@
 1. **Live project:** finish the checks above.
 2. **Email:** connect an SMTP provider. The built-in email reaches only your own team, two messages an hour.
 3. **Hosting:** choose one with HTTPS. It must answer every address without a file with `index.html`, and `/classic/` must keep working. Then add the address to `config.toml`.
-4. **Security headers:** the app sets none. Add a content security policy, `frame-ancestors 'none'`, `nosniff` and a referrer policy at the host. For Google Drive backups, the policy must allow scripts and frames from `https://accounts.google.com` and connections to `https://www.googleapis.com`.
-5. **Deleting an account:** users cannot do it in the app. The database removes all rows with the account, but the files in storage must be deleted separately.
+4. **Security headers:** the content policy is part of the build. `web/public/_headers` holds the rest for Cloudflare Pages and Netlify. On another host, set the same ones.
+5. **Android:** build the APK and try it on a real phone; see `docs/android.md`.
 6. **Privacy policy and terms:** there are none, and the app stores health and money data.
 7. **Backups:** check what your Supabase plan includes, and restore one as a test. Uploaded files are not part of a database backup. The backups people make themselves in Settings do not replace this.
 
 ## Soon after
 
-- **Readable export:** backups are encrypted and only LIFEORA can open them. There is no export of all account data for other programs.
 - **Sign-up abuse:** the app has no CAPTCHA. Review the rate limits in Supabase.
 - **Error reports:** nothing tells you when a user meets an error.
 - **Other browsers:** only Chrome was tested. Try Safari on an iPhone, Firefox and a real Android phone.
-- **First load:** the main script is about 200 kB compressed. Loading each module when it is opened would make it smaller.
-- **Not built:** screens for custom trackers, subscriptions and debts, and import of classic entries.
+- **Not built:** import of classic entries, and backups that run without a person. The backup password is never stored, so the app can only remind.
 
 ## Already in place
 
@@ -54,4 +52,4 @@
 
 ## Automated checks
 
-585 of 585 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.
+613 of 613 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.

@@ -61,7 +61,8 @@ Backups to a phone or computer need no setup beyond the migrations. For Google D
 - Each table has a `user_id`, and row-level security lets signed-in users read and change only their own rows. Visitors have no access.
 - References between tables include `user_id`, so a row cannot point at someone else's data.
 - Views use `security_invoker`, so they follow the same rules.
-- Functions run with the caller's own rights, so the same rules apply inside them.
+- Functions run with the caller's own rights, so the same rules apply inside them. The one exception is `delete_my_account`: it can delete only the caller's own account, and only within 10 minutes of typing the password.
+- `record_recurring` adds a due payment to the transactions and moves on to the next date, both or neither. Recording the same payment twice is refused.
 - Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
 - Deleting a subject, plan or exam keeps the study sessions that used it.
 - Deleting a project keeps its tasks and removes its milestones.
@@ -89,8 +90,8 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `project_milestones`, `tasks`, `subtasks`, `task_attachments` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
-| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
-| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup` |
+| Summaries (views) | `tracker_status`, `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
+| Functions | `record_recurring`, `search_everything`, `my_files`, `delete_my_account`, `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup` |
 
 The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.
 

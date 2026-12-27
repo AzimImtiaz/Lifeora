@@ -1,0 +1,16 @@
+# What builds make, and anything secret or personal.
+node_modules/
+dist/
+.env*
+!.env.example
+*.local
+*.log
+*.jks
+*.keystore
+*.p12
+keystore.properties
+*.apk
+*.aab
+*.lifeora
+supabase/.temp/
+supabase/.branches/

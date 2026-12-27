@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LIFEORA</string>
+    <string name="title_activity_main">LIFEORA</string>
+    <string name="package_name">com.lifeora.app</string>
+    <string name="custom_url_scheme">com.lifeora.app</string>
+</resources>

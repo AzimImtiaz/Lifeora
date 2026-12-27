@@ -5,6 +5,7 @@ import { AppearanceProvider } from '../appearance/AppearanceProvider'
 import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
+import { isNative } from '../native'
 import { useTaskReminders } from '../tasks/reminders'
 import { Logo, Wordmark } from './Logo'
 import { CLASSIC_LINK } from './ui'
@@ -45,12 +46,14 @@ function NavLinks({ taskCount }: { taskCount: number }) {
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
       {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}
       <NavItem to="/settings" label="Settings" icon={Settings} />
-      <a {...CLASSIC_LINK} title="Classic app">
-        <ArrowUpRight aria-hidden="true" />
-        <span className="nav-label">
-          Classic app<span className="sr-only"> (opens in a new tab)</span>
-        </span>
-      </a>
+      {!isNative() && (
+        <a {...CLASSIC_LINK} title="Classic app">
+          <ArrowUpRight aria-hidden="true" />
+          <span className="nav-label">
+            Classic app<span className="sr-only"> (opens in a new tab)</span>
+          </span>
+        </a>
+      )}
     </>
   )
 }

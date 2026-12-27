@@ -2094,3 +2094,11 @@ h2 {
     width: auto;
   }
 }
+
+/* Phones that draw the app behind their status bar. */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.menu-head {
+  padding-top: env(safe-area-inset-top);
+}

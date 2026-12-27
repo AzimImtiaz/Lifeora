@@ -1,12 +1,12 @@
 # Project settings for the Supabase CLI. No secrets belong in this file.
-project_id = "syntra"
+project_id = "lifeora"
 
 [db]
 major_version = 17
 
 [auth]
 site_url = "http://127.0.0.1:5173"
-additional_redirect_urls = ["http://127.0.0.1:5173/login", "http://127.0.0.1:5173/reset-password"]
+additional_redirect_urls = ["http://127.0.0.1:5173/login", "http://127.0.0.1:5173/reset-password", "com.lifeora.app://open/login", "com.lifeora.app://open/reset-password"]
 minimum_password_length = 10
 enable_anonymous_sign_ins = false
 

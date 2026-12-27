@@ -1,5 +1,5 @@
 import { CircleAlert, NotebookPen } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/context'
 import { AccountDashboard } from '../dashboard/AccountDashboard'
 import { Card, ClassicLink, EmptyState, Meter, PageHeader, RecordList } from '../components/ui'
@@ -9,12 +9,14 @@ import { useClassicData } from '../data/useClassicData'
 import { addDays, formatDate, formatMoney, formatNumber } from '../lib/format'
 import { useToday } from '../lib/useToday'
 import { MODULES } from '../modules'
+import { isNative } from '../native'
 
 /** All modules of the account. Without one, the entries of the classic app. */
 export function Dashboard() {
   const auth = useAuth()
   if (auth.status === 'signedIn') return <AccountDashboard key={auth.user.id} client={auth.client} userId={auth.user.id} />
   if (auth.status === 'loading') return <p className="loading" role="status">Loading</p>
+  if (isNative() && auth.status === 'signedOut') return <Navigate to="/login" replace state={{ from: '/' }} />
   return (
     <>
       <ClassicDashboard />
