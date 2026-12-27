@@ -55,7 +55,7 @@ export function ReportsPage() {
   })
   const exportCsv = () =>
     downloadFile(
-      `syntra-projects-${today}.csv`,
+      `lifeora-projects-${today}.csv`,
       toCsv([
         ['Project', 'Status', 'Deadline', 'Tasks', 'Completed', 'Progress %', 'Overdue', 'Milestones', 'Milestones reached'],
         ...report.map((row) => [row.project.name, PROJECT_STATUSES[row.project.status], row.project.due_on ?? '', row.total, row.done, row.percent, row.overdue, row.steps, row.reached]),

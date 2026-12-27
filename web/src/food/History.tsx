@@ -63,7 +63,7 @@ export function FoodHistory() {
                     type="button"
                     onClick={() =>
                       downloadFile(
-                        `syntra-food-${today}.csv`,
+                        `lifeora-food-${today}.csv`,
                         toCsv([
                           ['Date', 'Time', 'Meal', 'Food', 'Serving size', 'Quantity', ...NUTRIENT_KEYS.map((key) => `${NUTRIENTS[key].label} ${NUTRIENTS[key].unit}`), 'Estimate', 'Notes'],
                           ...found.map((row) => [row.eaten_on, row.eaten_at?.slice(0, 5) ?? '', row.meal_type ? mealName(row.meal_type) : '', row.name ?? '', row.serving ?? '', row.quantity, ...NUTRIENT_KEYS.map((key) => row[key] ?? ''), row.estimated ? 'Yes' : 'No', row.notes]),

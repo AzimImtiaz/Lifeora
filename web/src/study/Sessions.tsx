@@ -49,7 +49,7 @@ export function Sessions() {
       const topics = new Map(library.topics.map((topic) => [topic.id, topic.title]))
       const rows = await api.sessions(filters)
       downloadFile(
-        `syntra-study-sessions-${today}.csv`,
+        `lifeora-study-sessions-${today}.csv`,
         toCsv([
           ['Date', 'Subject', 'Chapter', 'Minutes', 'Break minutes', 'Topics completed', 'Notes'],
           ...rows.map((row) => [row.studied_on, row.subject_name ?? '', row.chapter_title ?? '', row.minutes, row.break_minutes, row.topic_ids.map((id) => topics.get(id) ?? '').join('; '), row.notes]),

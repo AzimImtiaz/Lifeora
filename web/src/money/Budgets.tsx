@@ -62,7 +62,7 @@ export function Budgets() {
           if (!shown.length) {
             return (
               <EmptyState icon={Target} title={budgets.length ? 'No monthly budgets' : 'No budgets yet'}>
-                Set a limit for all spending or for one category. SYNTRA warns you as you get close.
+                Set a limit for all spending or for one category. LIFEORA warns you as you get close.
               </EmptyState>
             )
           }

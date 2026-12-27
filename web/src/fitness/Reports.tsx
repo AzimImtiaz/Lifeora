@@ -94,7 +94,7 @@ export function FitnessReports() {
             disabled={!strength.length}
             onClick={() =>
               downloadFile(
-                `syntra-fitness-${range.from}-to-${range.to}.csv`,
+                `lifeora-fitness-${range.from}-to-${range.to}.csv`,
                 toCsv([['Exercise', 'Muscle group', 'Workouts', 'Sets', 'Measure', 'Best', 'Best before', 'Unit'], ...strength.map(({ exercise, ...row }) => [exercise.name, exercise.muscle_group ?? '', row.workouts, row.sets, BEST[exercise.kind].label, row.best, row.before ?? '', BEST[exercise.kind].unit])]),
                 'text/csv',
               )

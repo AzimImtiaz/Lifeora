@@ -1,6 +1,6 @@
-# SYNTRA
+# LIFEORA
 
-One Platform. Every Part of Your Life.
+Your Life. Your System.
 
 - **Classic app** (`index.html`): the current tracker for fitness, food, study, research, tasks and money. See `README.txt`.
 - **New app** (`web/`): the React version being built beside it. With an account, Study, Money, Tasks, Fitness, Food and Tuition are fully usable there, and the Dashboard brings them together. See `web/README.md`.

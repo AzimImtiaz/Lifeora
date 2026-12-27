@@ -1,9 +1,21 @@
-/** Two strands meeting in one S: separate parts of life, one place. */
+import { BRAND } from '../lib/brand'
+
+/** An L that holds an O: a life inside its own system. */
 export function Logo() {
   return (
-    <svg className="logo" viewBox="6 4.500 20 23" aria-hidden="true">
-      <path className="logo-a" d="M22.5 10.2C21 8.300 18.800 7.400 16 7.400c-3.900 0-6.600 1.900-6.600 4.600 0 2.400 2 3.400 5 4.100" />
-      <path className="logo-b" d="M9.500 21.800C11 23.700 13.200 24.600 16 24.600c3.900 0 6.600-1.900 6.600-4.600 0-2.400-2-3.400-5-4.100" />
+    <svg className="logo" viewBox="4 3.5 24 25" aria-hidden="true">
+      <path className="logo-b" d="M7 6v12.5a7.5 7.5 0 0 0 7.5 7.5H25" />
+      <circle className="logo-a" cx="19" cy="13" r="6" />
+    </svg>
+  )
+}
+
+/** LIFEORA in its own letters. The O repeats the ring of the logo, and the A has no crossbar. */
+export function Wordmark() {
+  return (
+    <svg className="wordmark" viewBox="0 0 98 18" role="img" aria-label={BRAND}>
+      <path d="M2 2v14h8M15.5 2v14M22 16V2h8M22 9h6.5M43 2h-8v14h8M35 9h6.5M69 16V2h5.5a4.2 4.2 0 0 1 0 8.4H69M74 10.4l5 5.6M83 16l6.5-14L96 16" />
+      <circle cx="55.5" cy="9" r="7" />
     </svg>
   )
 }

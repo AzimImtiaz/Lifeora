@@ -2,7 +2,9 @@ import { Download } from 'lucide-react'
 import { useOutletContext } from 'react-router'
 import { Card, PageHeader } from '../components/ui'
 import { CLASSIC_KEY } from '../data/classic'
+import { Wordmark } from '../components/Logo'
 import { useClassicData } from '../data/useClassicData'
+import { TAGLINE } from '../lib/brand'
 import { downloadFile } from '../lib/csv'
 import { dateKey } from '../lib/format'
 import { readStorage } from '../lib/storage'
@@ -13,7 +15,7 @@ const THEME_LABELS = { dark: 'Dark', light: 'Light', system: 'Match device' }
 function downloadBackup() {
   const saved = readStorage(CLASSIC_KEY)
   if (!saved) return
-  downloadFile(`syntra-backup-${dateKey(new Date())}.json`, saved, 'application/json')
+  downloadFile(`lifeora-backup-${dateKey(new Date())}.json`, saved, 'application/json')
 }
 
 export function Settings() {
@@ -35,7 +37,7 @@ export function Settings() {
           </fieldset>
         </Card>
         <Card title="Your data">
-          <p className="muted">Your entries are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>
+          <p className="muted">Entries from the classic app are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>
           <button className="button" type="button" onClick={downloadBackup} disabled={!hasData}>
             <Download aria-hidden="true" />
             Download backup
@@ -43,6 +45,10 @@ export function Settings() {
           {!hasData && <p className="muted">There is nothing to back up yet.</p>}
         </Card>
       </div>
+      <footer className="brand-footer">
+        <Wordmark />
+        <p>{TAGLINE}</p>
+      </footer>
     </>
   )
 }

@@ -57,7 +57,7 @@ export function Reports() {
         const show = (amount: number) => formatMoney(amount, currency)
         const exportCsv = () =>
           downloadFile(
-            `syntra-tuition-income-${year}-${currency}.csv`,
+            `lifeora-tuition-income-${year}-${currency}.csv`,
             toCsv([
               ['Month', 'Student', 'Currency', 'Received', 'Payments'],
               ...income.map((row) => [row.month.slice(0, 7), row.student_name, row.currency, row.received, row.payments]),

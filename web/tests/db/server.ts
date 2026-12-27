@@ -72,7 +72,7 @@ async function run(tx: Transaction, method: string, url: URL, body: string, pref
 
 /**
  * Answers the real Supabase client from a real PostgreSQL with the real migrations and security rules.
- * Sign-in is imitated. Only the parts of the data API that SYNTRA uses are covered.
+ * Sign-in is imitated. Only the parts of the data API that LIFEORA uses are covered.
  */
 export async function createTestServer() {
   const auth = createFakeSupabase()

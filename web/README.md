@@ -1,6 +1,6 @@
-# SYNTRA web app
+# LIFEORA web app
 
-The new SYNTRA interface: React, TypeScript and Vite. It is being built one module at a time beside the original single-file app (the "classic app") in the repository root, which keeps working unchanged.
+The new LIFEORA interface: React, TypeScript and Vite. It is being built one module at a time beside the original single-file app (the "classic app") in the repository root, which keeps working unchanged.
 
 ## Run it
 

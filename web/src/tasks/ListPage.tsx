@@ -30,7 +30,7 @@ export function TaskListPage() {
   const exportCsv = () => {
     const projects = new Map(data.projects.map((project) => [project.id, project.name]))
     downloadFile(
-      `syntra-tasks-${today}.csv`,
+      `lifeora-tasks-${today}.csv`,
       toCsv([
         ['Title', 'Status', 'Priority', 'Project', 'Category', 'Tags', 'Start date', 'Due date', 'Completed on', 'Subtasks completed', 'Subtasks', 'Description'],
         ...tasks.map((task) => {

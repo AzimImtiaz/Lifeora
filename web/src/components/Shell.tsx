@@ -6,7 +6,7 @@ import { readStorage, writeStorage } from '../lib/storage'
 import { useTheme } from '../lib/theme'
 import { MODULES } from '../modules'
 import { useTaskReminders } from '../tasks/reminders'
-import { Logo } from './Logo'
+import { Logo, Wordmark } from './Logo'
 import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
@@ -81,9 +81,11 @@ export function Shell() {
         Skip to content
       </a>
       <aside className="sidebar">
-        <Link className="brand" to="/" aria-label="SYNTRA home">
+        <Link className="brand" to="/" aria-label="LIFEORA home">
           <Logo />
-          <span className="nav-label">SYNTRA</span>
+          <span className="nav-label">
+            <Wordmark />
+          </span>
         </Link>
         <nav aria-label="Main">
           <NavLinks taskCount={taskCount} />
@@ -113,7 +115,7 @@ export function Shell() {
           <div className="menu-head">
             <span className="brand">
               <Logo />
-              SYNTRA
+              <Wordmark />
             </span>
             <button className="icon-button" type="button" onClick={() => menu.current?.close()} aria-label="Close menu">
               <X aria-hidden="true" />

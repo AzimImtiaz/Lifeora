@@ -3,11 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="One Platform. Every Part of Your Life." />
+    <meta name="description" content="Your Life. Your System." />
     <meta name="theme-color" content="#0d1522" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="application-name" content="LIFEORA" />
+    <meta name="apple-mobile-web-app-title" content="LIFEORA" />
+    <meta property="og:title" content="LIFEORA" />
+    <meta property="og:description" content="Your Life. Your System." />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>SYNTRA</title>
+    <title>LIFEORA</title>
+    <style>
+      /* Shown until the app has started. */
+      .boot { display: grid; min-height: 100vh; place-items: center; background: #0d1522; }
+      [data-theme='light'] .boot { background: #f3f6f9; }
+    </style>
     <script>
       // Applies the saved theme before the first paint. Keep in step with src/lib/theme.ts.
       try {
@@ -18,7 +28,9 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="LIFEORA is loading"><img src="/icon.svg" alt="" width="56" height="56" /></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

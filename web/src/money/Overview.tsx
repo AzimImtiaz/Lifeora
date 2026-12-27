@@ -112,7 +112,7 @@ function PeriodReport({ settings, categories }: { settings: Settings; categories
           })
           const exportCategories = () =>
             downloadFile(
-              `syntra-${word}-by-category-${range.from}-to-${range.to}.csv`,
+              `lifeora-${word}-by-category-${range.from}-to-${range.to}.csv`,
               toCsv([['Category', 'Entries', 'Amount', 'Currency', 'Share %'], ...byCategory.map((row) => [row.name, row.entries, row.amount, currency, row.share])]),
               'text/csv',
             )

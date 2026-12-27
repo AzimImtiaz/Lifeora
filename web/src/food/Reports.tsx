@@ -77,7 +77,7 @@ function Report({ days, entries, planned, period, range }: { days: DayTotals[]; 
             disabled={!days.length}
             onClick={() =>
               downloadFile(
-                `syntra-nutrition-${range.from}-to-${range.to}.csv`,
+                `lifeora-nutrition-${range.from}-to-${range.to}.csv`,
                 toCsv([['Date', 'Entries', ...TARGET_KEYS.map((key) => `${TARGETS[key].label} ${TARGETS[key].unit}`), 'Estimates', 'Entries without calories'], ...days.map((row) => [row.day, row.entries, ...TARGET_KEYS.map((key) => row[key] ?? ''), row.estimates, row.unknown])]),
                 'text/csv',
               )

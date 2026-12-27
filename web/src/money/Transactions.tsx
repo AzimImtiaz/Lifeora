@@ -69,7 +69,7 @@ function History({ settings, categories }: { settings: Settings; categories: Cat
     try {
       const rows = await api.entries(readFilters(query))
       downloadFile(
-        `syntra-transactions-${today}.csv`,
+        `lifeora-transactions-${today}.csv`,
         toCsv([
           ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Payment method', 'Note'],
           ...rows.map((row) => [

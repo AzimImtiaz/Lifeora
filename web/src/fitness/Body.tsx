@@ -45,7 +45,7 @@ export function Body() {
           disabled={!measurements.length}
           onClick={() =>
             downloadFile(
-              `syntra-body-${today}.csv`,
+              `lifeora-body-${today}.csv`,
               toCsv([['Date', ...BODY_KEYS.map((key) => `${BODY_FIELDS[key].label} ${BODY_FIELDS[key].unit}`), 'Notes'], ...rows.map((row) => [row.measured_on, ...BODY_KEYS.map((key) => row[key] ?? ''), row.notes])]),
               'text/csv',
             )

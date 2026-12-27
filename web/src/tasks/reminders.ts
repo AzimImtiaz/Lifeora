@@ -33,11 +33,11 @@ function notify(userId: string, today: string, reminders: Reminders) {
   const mark = `${userId} ${today}`
   if (!reminders.total || notificationState(userId) !== 'on' || readStorage(LAST) === mark) return
   try {
-    const notification = new Notification('SYNTRA tasks', { body: reminderText(reminders), tag: 'syntra-tasks' })
+    const notification = new Notification('LIFEORA tasks', { body: reminderText(reminders), tag: 'syntra-tasks' })
     notification.onclick = () => window.focus()
     writeStorage(LAST, mark)
   } catch {
-    // Some phone browsers only allow notifications from installed apps. The reminders in SYNTRA still show.
+    // Some phone browsers only allow notifications from installed apps. The reminders in LIFEORA still show.
   }
 }
 

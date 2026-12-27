@@ -17,7 +17,7 @@ const MESSAGES: Record<string, string> = {
 
 /** Plain wording for known errors, without passing on technical details. */
 export function authMessage(error: { code?: string; name?: string }): string {
-  if (error.name === 'AuthRetryableFetchError') return 'SYNTRA could not reach the server. Check your connection and try again.'
+  if (error.name === 'AuthRetryableFetchError') return 'LIFEORA could not reach the server. Check your connection and try again.'
   return MESSAGES[error.code ?? ''] ?? 'Something went wrong. Try again in a moment.'
 }
 

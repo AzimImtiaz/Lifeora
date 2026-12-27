@@ -22,7 +22,7 @@ export function FoodGoals() {
   return (
     <div className="columns">
       <Card title="Daily targets">
-        <p className="muted card-line">Your own numbers. SYNTRA does not suggest any. Leave a field empty for no target.</p>
+        <p className="muted card-line">Your own numbers. LIFEORA does not suggest any. Leave a field empty for no target.</p>
         <Form
           submitLabel="Save targets"
           validate={(v) => Object.fromEntries(TARGET_KEYS.map((key) => [key, numberIn(v[key] ?? '', TARGET) === undefined ? 'Enter a whole number up to 20,000.' : undefined]))}

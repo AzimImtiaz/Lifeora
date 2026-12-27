@@ -27,7 +27,7 @@ export function RemindersPage() {
   const reminders = remindersOf(data.tasks, settings, today)
   return (
     <div className="stack narrow">
-      <Card title="Reminders in SYNTRA">
+      <Card title="Reminders in LIFEORA">
         <p className="muted card-line">{`Tasks that need attention are counted in the menu and listed at the top of this section. Now: ${reminderText(reminders) || 'nothing'}.`}</p>
         <Form
           submitLabel="Save reminders"
@@ -68,7 +68,7 @@ export function RemindersPage() {
         <p className="card-line" role="status">
           {STATES[state]}
         </p>
-        <p className="muted card-line">At most one a day, with the number of tasks and no titles. It arrives only while SYNTRA is open in this browser.</p>
+        <p className="muted card-line">At most one a day, with the number of tasks and no titles. It arrives only while LIFEORA is open in this browser.</p>
         {(state === 'on' || state === 'off') && (
           <button className="button" type="button" disabled={busy} onClick={() => run(async () => setState(await setNotifications(userId, state === 'off')))}>
             {state === 'on' ? 'Turn off notifications' : 'Turn on notifications'}

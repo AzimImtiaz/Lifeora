@@ -11,7 +11,7 @@ export function check<T>({ data, error }: Answer<T>, duplicate = 'This already e
   if (error.code === '23505') throw new UserError(duplicate)
   // Rules the database explains in plain words are raised with this code and end in a full stop.
   if (error.code === '23514') throw new UserError(error.message.endsWith('.') ? error.message : 'One of the values is not allowed. Check the form and try again.')
-  if (/fetch/i.test(error.message)) throw new UserError('SYNTRA could not reach the server. Check your connection and try again.')
+  if (/fetch/i.test(error.message)) throw new UserError('LIFEORA could not reach the server. Check your connection and try again.')
   throw new UserError('That did not work. Try again in a moment.')
 }
 

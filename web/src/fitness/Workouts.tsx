@@ -39,7 +39,7 @@ export function Workouts() {
     run(async () => {
       const sets = Map.groupBy(await api.sets(), (item) => item.workout_id)
       downloadFile(
-        `syntra-workouts-${today}.csv`,
+        `lifeora-workouts-${today}.csv`,
         toCsv([
           ['Date', 'Workout', 'Minutes', 'Exercise', 'Set', 'Weight kg', 'Repetitions', 'Seconds', 'Distance km', 'Rest seconds', 'Notes'],
           ...found.flatMap((workout) => {

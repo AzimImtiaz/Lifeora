@@ -178,3 +178,10 @@ it('reuses one classic app tab', () => {
   expect(links.length).toBeGreaterThan(1)
   for (const link of links) expect(link).toHaveAttribute('target', 'syntra-classic')
 })
+
+it('carries the LIFEORA name in the navigation, the tab title and the settings', () => {
+  open('/settings')
+  expect(within(screen.getByRole('link', { name: 'LIFEORA home' })).getByRole('img', { name: 'LIFEORA' })).toBeVisible()
+  expect(document.title).toBe('Settings · LIFEORA')
+  expect(screen.getByText('Your Life. Your System.')).toBeVisible()
+})

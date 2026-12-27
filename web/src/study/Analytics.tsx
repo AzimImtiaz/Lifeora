@@ -31,7 +31,7 @@ export function Analytics() {
 
   const exportCsv = (rows: DayTotal[]) =>
     downloadFile(
-      `syntra-study-report-${from}-to-${to}.csv`,
+      `lifeora-study-report-${from}-to-${to}.csv`,
       toCsv([['Date', 'Subject', 'Planned minutes', 'Studied minutes'], ...rows.map((row) => [row.day, row.subject_name ?? 'No subject', row.planned, row.studied])]),
       'text/csv',
     )

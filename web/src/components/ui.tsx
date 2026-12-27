@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { LogRecord } from '../modules'
+import { BRAND } from '../lib/brand'
 import { formatDate } from '../lib/format'
 
 /**
@@ -13,7 +14,7 @@ export const CLASSIC_LINK = { href: `${import.meta.env.BASE_URL}classic/index.ht
 export function PageHeader({ title, summary, action }: { title: string; summary: string; action?: ReactNode }) {
   return (
     <header className="page-header">
-      <title>{`${title} · SYNTRA`}</title>
+      <title>{`${title} · ${BRAND}`}</title>
       <div>
         <h1>{title}</h1>
         <p>{summary}</p>

@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { Field, Form } from '../components/form'
+import { Logo, Wordmark } from '../components/Logo'
 import { PageHeader } from '../components/ui'
+import { TAGLINE } from '../lib/brand'
 import { useAuth } from './context'
 import { authMessage, emailError, passwordError } from './messages'
 
@@ -10,6 +12,13 @@ const pageUrl = (path: string) => new URL(`${import.meta.env.BASE_URL}${path}`, 
 function Panel({ title, summary, children }: { title: string; summary: string; children?: ReactNode }) {
   return (
     <div className="auth">
+      <div className="welcome">
+        <Logo />
+        <div>
+          <Wordmark />
+          <p>{TAGLINE}</p>
+        </div>
+      </div>
       <PageHeader title={title} summary={summary} />
       {children}
     </div>
@@ -25,7 +34,7 @@ function useClient() {
 /** Wraps every account page, so none of them can appear half-working. */
 export function AccountsReady() {
   const { status } = useAuth()
-  if (status === 'unavailable') return <Panel title="Accounts are not available" summary="This copy of SYNTRA has no account service set up. Your entries stay on this device." />
+  if (status === 'unavailable') return <Panel title="Accounts are not available" summary="This copy of LIFEORA has no account service set up. Your entries stay on this device." />
   if (status === 'loading') return <p role="status">Loading</p>
   return <Outlet />
 }
@@ -56,7 +65,7 @@ export function LogIn() {
   const client = useClient()
   const notice = useLinkNotice()
   return (
-    <Panel title="Sign in" summary="Welcome back to SYNTRA.">
+    <Panel title="Sign in" summary="Welcome back to LIFEORA.">
       {notice && <p className="notice">{notice}</p>}
       <Form
         submitLabel="Sign in"
@@ -77,7 +86,7 @@ export function LogIn() {
         <Link to="/forgot-password">Forgot your password?</Link>
       </p>
       <p>
-        New to SYNTRA? <Link to="/signup">Create an account</Link>
+        New to LIFEORA? <Link to="/signup">Create an account</Link>
       </p>
     </Panel>
   )
@@ -89,7 +98,7 @@ export function SignUp() {
   // The same message whether or not the address already has an account, so this page cannot be used to find out.
   if (sentTo) return <Panel title="Check your email" summary={`If ${sentTo} can be used for a new account, a confirmation link is on its way. Open it in this browser.`} />
   return (
-    <Panel title="Create your account" summary="One Platform. Every Part of Your Life.">
+    <Panel title="Create your account" summary="One private place for your study, money, tasks, fitness, food and tuition.">
       <Form
         submitLabel="Create account"
         validate={(v) => ({ email: emailError(v.email ?? ''), password: passwordError(v.password ?? '') })}

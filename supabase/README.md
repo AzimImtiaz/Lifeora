@@ -1,4 +1,4 @@
-# SYNTRA database
+# LIFEORA database
 
 `migrations/` holds the full PostgreSQL schema. The files run in name order. Once a file has been applied to a real project, never edit it: add a new one.
 
