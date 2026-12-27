@@ -1,12 +1,12 @@
-import { BookOpen, Dumbbell, FlaskConical, ListTodo, Repeat, Utensils, Wallet, type LucideIcon } from 'lucide-react'
-import { HABITS, type ClassicData, type Item } from './data/classic'
+import { BookOpen, Dumbbell, ListTodo, Utensils, Wallet, type LucideIcon } from 'lucide-react'
+import { type ClassicData, type Item } from './data/classic'
 import { formatDate, formatMoney } from './lib/format'
 
 export interface LogRecord extends Item {
   date: string
 }
 export interface Module {
-  id: 'study' | 'money' | 'fitness' | 'habits' | 'tasks' | 'food' | 'research'
+  id: 'study' | 'money' | 'fitness' | 'tasks' | 'food'
   label: string
   icon: LucideIcon
   summary: string
@@ -14,7 +14,7 @@ export interface Module {
   records: (data: ClassicData) => LogRecord[]
 }
 
-const fromDays = (section: 'fitness' | 'food' | 'study' | 'research') => (data: ClassicData) =>
+const fromDays = (section: 'fitness' | 'food' | 'study') => (data: ClassicData) =>
   data.days.flatMap((day) => day.items[section].map((item) => ({ ...item, date: day.date }))).reverse()
 
 export const MODULES: Module[] = [
@@ -37,22 +37,6 @@ export const MODULES: Module[] = [
   },
   { id: 'fitness', label: 'Fitness', icon: Dumbbell, summary: 'Workouts, sets, reps and weights.', records: fromDays('fitness') },
   {
-    id: 'habits',
-    label: 'Habits',
-    icon: Repeat,
-    summary: 'Daily habits and routines.',
-    records: (data) =>
-      data.days
-        .filter((day) => day.habits.length)
-        .map((day) => ({
-          id: `habits-${day.date}`,
-          date: day.date,
-          title: `${day.habits.length} of ${HABITS.length} habits done`,
-          detail: day.habits.map((i) => HABITS[i]).join(', '),
-        }))
-        .reverse(),
-  },
-  {
     id: 'tasks',
     label: 'Tasks',
     icon: ListTodo,
@@ -68,5 +52,4 @@ export const MODULES: Module[] = [
         })),
   },
   { id: 'food', label: 'Food', icon: Utensils, summary: 'Meals, calories, protein and water.', records: fromDays('food') },
-  { id: 'research', label: 'Research', icon: FlaskConical, summary: 'Papers, focused time and findings.', records: fromDays('research') },
 ]

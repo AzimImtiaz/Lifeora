@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
+import { createMemoryRouter, matchRoutes } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { expect, it, vi } from 'vitest'
 import { CLASSIC_KEY } from './data/classic'
@@ -38,7 +38,6 @@ it('shows saved data on the dashboard', () => {
   expect(card('Upcoming tasks').queryByText('Finished')).not.toBeInTheDocument()
   expect(card(/^Money in/).getByText('৳4,880')).toBeVisible()
   expect(card(/^Money in/).getByText('Over by ৳20')).toBeVisible()
-  expect(card('Habits today').getByText('2 of 6')).toBeVisible()
   expect(card('Recent activity').getByText('Circuits')).toBeVisible()
 })
 
@@ -95,9 +94,9 @@ it('closes the phone menu after choosing a page', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'More' }))
   const menu = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Menu' })
   expect(menu.open).toBe(true)
-  await userEvent.click(within(menu).getByRole('link', { name: 'Research' }))
+  await userEvent.click(within(menu).getByRole('link', { name: 'Food' }))
   expect(menu.open).toBe(false)
-  expect(screen.getByRole('heading', { level: 1, name: 'Research' })).toBeVisible()
+  expect(screen.getByRole('heading', { level: 1, name: 'Food' })).toBeVisible()
 })
 
 it('downloads exactly what is saved', async () => {
@@ -118,6 +117,33 @@ it('downloads exactly what is saved', async () => {
 it('offers no backup when there is nothing saved', () => {
   open('/settings')
   expect(screen.getByRole('button', { name: 'Download backup' })).toBeDisabled()
+})
+
+it('no longer has Research or Habits, and leaves their saved classic data alone', async () => {
+  const entry = { date: today, habits: [0, 3], researchTitle: 'Old paper', researchMinutes: 40 }
+  save({ entries: [entry] })
+  open()
+  expect(MODULES.map((module) => module.id)).toEqual(['study', 'money', 'fitness', 'tasks', 'food'])
+  expect(document.body).not.toHaveTextContent(/research|habit|old paper/i)
+  expect(JSON.parse(localStorage.getItem(CLASSIC_KEY) ?? '')).toEqual({ entries: [entry] })
+})
+
+it.each(['/research', '/habits'])('shows a way back from the removed address %s', async (path) => {
+  open(path)
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await userEvent.click(screen.getByRole('link', { name: 'Go to dashboard' }))
+  expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+})
+
+it('has a page behind every link', () => {
+  save(sample)
+  for (const path of ['/', '/settings', ...MODULES.map((module) => `/${module.id}`)]) {
+    const view = open(path)
+    const links = [...document.querySelectorAll('a[href^="/"]')].map((link) => link.getAttribute('href') ?? '').filter((href) => !href.startsWith('/classic/'))
+    expect(links.length).toBeGreaterThan(5)
+    for (const href of links) expect(matchRoutes(routes, href)?.at(-1)?.route.path, `${href} on ${path}`).not.toBe('*')
+    view.unmount()
+  }
 })
 
 it('handles an unknown address', () => {

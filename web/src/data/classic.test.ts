@@ -31,23 +31,23 @@ describe('parseClassic', () => {
 
   it('leaves out damaged records and keeps the good ones', () => {
     const data = read({
-      entries: [null, { studyHours: 1 }, { date: '2026-02-31' }, { date: '2026-12-01', studyHours: 'abc', habits: [0, 9, 'x'] }],
+      entries: [null, { studyHours: 1 }, { date: '2026-02-31' }, { date: '2026-12-01', studyHours: 'abc' }],
       transactions: [null, { date: '2026-12-01', type: 'Gift', amount: 5 }, { date: '2026-12-01', type: 'Expense', amount: -5 }, { date: '2026-12-01', type: 'Expense', amount: 5 }],
       tasks: [{ title: ' ' }, { title: 'Real' }],
       goals: { study: 0 },
     })
     expect(data.days).toHaveLength(1)
-    expect(data.days[0]).toMatchObject({ studyHours: 0, habits: [0] })
+    expect(data.days[0]).toMatchObject({ studyHours: 0 })
     expect(data.transactions).toHaveLength(1)
     expect(data.tasks).toHaveLength(1)
     expect(data.goals.study).toBe(4)
   })
 })
 
-it('scores a day like the classic app', () => {
-  const data = read({ entries: [{ date: '2026-12-20', gymDone: true, calories: 1400, protein: 60, water: 1.25, studyHours: 2, researchMinutes: 90 }] })
+it('scores a day from workout, nutrition and study', () => {
+  const data = read({ entries: [{ date: '2026-12-20', gymDone: true, calories: 1400, protein: 60, water: 1.25, studyHours: 2 }] })
   const [day] = data.days
-  expect(day && dayScore(day, data.goals)).toBe(75) // (100 + 50 + 50 + 100) / 4
+  expect(day && dayScore(day, data.goals)).toBe(67) // (100 + 50 + 50) / 3
 })
 
 it('totals one month only', () => {

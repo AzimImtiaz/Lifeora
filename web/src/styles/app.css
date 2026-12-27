@@ -474,29 +474,6 @@ h2 {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.habits {
-  display: grid;
-  gap: 10px;
-}
-.habits li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-}
-.habits .done {
-  color: var(--ink);
-}
-.habit-mark {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid var(--control-line);
-  border-radius: 50%;
-}
-.done .habit-mark {
-  border-color: var(--accent);
-  background: var(--accent);
-}
 .empty {
   display: grid;
   justify-items: center;

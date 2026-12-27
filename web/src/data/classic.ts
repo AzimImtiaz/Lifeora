@@ -2,14 +2,6 @@ import { isDateKey as isDate } from '../lib/format'
 
 /** Read-only view of the data the classic app saves in this browser. */
 export const CLASSIC_KEY = 'lifeos-data-v1'
-export const HABITS = [
-  'Wake up on planned time',
-  'Workout or recovery',
-  'Meet nutrition target',
-  'Focused study block',
-  'Research progress',
-  'Plan tomorrow',
-] as const
 
 export interface Item {
   id: string
@@ -18,14 +10,12 @@ export interface Item {
 }
 export interface Day {
   date: string
-  habits: number[]
   gymDone: boolean
   calories: number
   protein: number
   water: number
   studyHours: number
-  researchMinutes: number
-  items: Record<'fitness' | 'food' | 'study' | 'research', Item[]>
+  items: Record<'fitness' | 'food' | 'study', Item[]>
 }
 export interface Transaction {
   id: string
@@ -47,7 +37,6 @@ export interface Goals {
   protein: number
   water: number
   study: number
-  research: number
 }
 export interface ClassicData {
   days: Day[]
@@ -78,13 +67,11 @@ function toItems(day: Raw, list: string, describe: (raw: Raw) => Omit<Item, 'id'
 function toDay(raw: Raw, date: string): Day {
   return {
     date,
-    habits: Array.isArray(raw.habits) ? HABITS.flatMap((_, i) => ((raw.habits as unknown[]).includes(i) ? [i] : [])) : [],
     gymDone: raw.gymDone === true,
     calories: num(raw.calories),
     protein: num(raw.protein),
     water: num(raw.water),
     studyHours: num(raw.studyHours),
-    researchMinutes: num(raw.researchMinutes),
     items: {
       fitness: toItems(raw, 'workouts', (x) =>
         x.gymDone === true || text(x.workoutType) || text(x.gymNotes)
@@ -99,11 +86,6 @@ function toDay(raw: Raw, date: string): Day {
       study: toItems(raw, 'studySessions', (x) =>
         num(x.studyHours) || text(x.subject) || text(x.studyNotes)
           ? { title: text(x.subject) || 'Study session', detail: joined(`${num(x.studyHours)} h`, text(x.studyNotes)) }
-          : null,
-      ),
-      research: toItems(raw, 'researchSessions', (x) =>
-        num(x.researchMinutes) || num(x.papers) || text(x.researchTitle) || text(x.researchNotes)
-          ? { title: text(x.researchTitle) || 'Research session', detail: joined(`${num(x.researchMinutes)} min`, `${num(x.papers)} papers`, text(x.researchNotes)) }
           : null,
       ),
     },
@@ -140,7 +122,6 @@ export function parseClassic(saved: string | null): ClassicResult {
       protein: positive(goals.protein, 120),
       water: positive(goals.water, 2.5),
       study: positive(goals.study, 4),
-      research: positive(goals.research, 60),
     },
     monthlyBudget: raw.monthlyBudget === undefined ? 10000 : Math.max(0, budget),
   }
@@ -155,11 +136,9 @@ const nutritionAverage = (day: Day, goals: Goals) =>
 
 export const nutritionScore = (day: Day, goals: Goals) => Math.round(nutritionAverage(day, goals))
 
-/** Same formula as the classic app, so both show the same score. */
+/** The average of workout, nutrition and study. The classic app also counts research, so its score can differ. */
 export const dayScore = (day: Day, goals: Goals) =>
-  Math.round(
-    ((day.gymDone ? 100 : 0) + nutritionAverage(day, goals) + percent(day.studyHours, goals.study) + percent(day.researchMinutes, goals.research)) / 4,
-  )
+  Math.round(((day.gymDone ? 100 : 0) + nutritionAverage(day, goals) + percent(day.studyHours, goals.study)) / 3)
 
 export function monthTotals(data: ClassicData, month: string) {
   let income = 0

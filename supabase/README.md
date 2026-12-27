@@ -51,6 +51,8 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history` |
 | Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals` |
 
+The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.
+
 ## Tests
 
 `npm test` in `web/` runs these exact files in an embedded PostgreSQL with a small imitation of Supabase's `auth` schema. That checks the schema, rules and isolation, but not a live Supabase project.

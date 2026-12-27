@@ -2,7 +2,7 @@ import { CircleAlert, NotebookPen } from 'lucide-react'
 import { Link } from 'react-router'
 import { Card, ClassicLink, EmptyState, Meter, PageHeader, RecordList } from '../components/ui'
 import { WeekChart } from '../components/WeekChart'
-import { HABITS, dayScore, monthTotals, nutritionScore, openTasks, percent, type ClassicData } from '../data/classic'
+import { dayScore, monthTotals, nutritionScore, openTasks, percent, type ClassicData } from '../data/classic'
 import { useClassicData } from '../data/useClassicData'
 import { addDays, formatDate, formatMoney, formatNumber } from '../lib/format'
 import { useToday } from '../lib/useToday'
@@ -45,7 +45,6 @@ function Overview({ data, today }: { data: ClassicData; today: string }) {
   const month = monthTotals(data, today.slice(0, 7))
   const overBudget = month.spent > data.monthlyBudget
   const tasks = openTasks(data)
-  const habits = day?.habits ?? []
   const activity = MODULES.filter((module) => module.id !== 'tasks')
     .flatMap((module) => 
       module
@@ -68,7 +67,6 @@ function Overview({ data, today }: { data: ClassicData; today: string }) {
           <div className="meters">
             <Meter label="Study" value={`${formatNumber(day?.studyHours ?? 0)} of ${formatNumber(goals.study)} h`} percent={percent(day?.studyHours ?? 0, goals.study)} />
             <Meter label="Nutrition" value={`${day ? nutritionScore(day, goals) : 0}%`} percent={day ? nutritionScore(day, goals) : 0} />
-            <Meter label="Research" value={`${formatNumber(day?.researchMinutes ?? 0)} of ${formatNumber(goals.research)} min`} percent={percent(day?.researchMinutes ?? 0, goals.research)} />
             <Meter label="Workout" value={day?.gymDone ? 'Completed' : 'Not logged'} percent={day?.gymDone ? 100 : 0} />
           </div>
         </div>
@@ -101,7 +99,7 @@ function Overview({ data, today }: { data: ClassicData; today: string }) {
         )}
       </Card>
 
-      <Card title={`Money in ${formatDate(today, { month: 'long' })}`} aside={<Link to="/money">View money</Link>}>
+      <Card title={`Money in ${formatDate(today, { month: 'long' })}`} className="wide" aside={<Link to="/money">View money</Link>}>
         <dl className="figures">
           <div>
             <dt>Income</dt>
@@ -122,18 +120,6 @@ function Overview({ data, today }: { data: ClassicData; today: string }) {
           percent={data.monthlyBudget ? percent(month.spent, data.monthlyBudget) : month.spent ? 100 : 0}
           over={overBudget}
         />
-      </Card>
-
-      <Card title="Habits today" aside={<span className="muted">{`${habits.length} of ${HABITS.length}`}</span>}>
-        <ul className="habits">
-          {HABITS.map((habit, index) => (
-            <li key={habit} className={habits.includes(index) ? 'done' : ''}>
-              <span className="habit-mark" aria-hidden="true" />
-              {habit}
-              <span className="sr-only">{habits.includes(index) ? ', done' : ', not done'}</span>
-            </li>
-          ))}
-        </ul>
       </Card>
 
       <Card title="Recent activity" className="full">
