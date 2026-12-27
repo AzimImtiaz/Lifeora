@@ -70,6 +70,8 @@ export function watchDrive(listener: () => void) {
   return () => void listeners.delete(listener)
 }
 
+const FOLDER = 'application/vnd.google-apps.folder'
+
 export function createDrive(clientId: string, userId: string) {
   const connected = () => access?.userId === userId && access.until > Date.now()
 
@@ -93,6 +95,15 @@ export function createDrive(clientId: string, userId: string) {
     if (answer.status === 404) throw new UserError('This backup is no longer in Google Drive.')
     if (answer.status === 403 && (await answer.text()).includes('storageQuotaExceeded')) throw new UserError('Your Google Drive is full. Make some space and try again.')
     throw new UserError('Google Drive did not accept this. Try again in a moment.')
+  }
+
+  /** All backups go into one folder named LIFEORA. It is found again by its mark, so it may be renamed or moved. */
+  async function folder(): Promise<string> {
+    const query = new URLSearchParams({ q: `mimeType = '${FOLDER}' and appProperties has { key='kind' and value='lifeora-folder' } and trashed = false`, orderBy: 'createdTime', pageSize: '1', fields: 'files(id)' })
+    const found = (await (await call(`${FILES}?${query}`)).json()) as { files?: { id: string }[] }
+    if (found.files?.[0]) return found.files[0].id
+    const made = await call(`${FILES}?fields=id`, { method: 'POST', headers: { 'content-type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ name: 'LIFEORA', mimeType: FOLDER, appProperties: { kind: 'lifeora-folder' } }) })
+    return ((await made.json()) as { id: string }).id
   }
 
   return {
@@ -141,10 +152,11 @@ export function createDrive(clientId: string, userId: string) {
     },
     /** Always makes a new file. An upload that is interrupted never shows up in the Drive. */
     async upload(name: string, blob: Blob) {
+      const parent = await folder()
       const begun = await call(`${UPLOAD}?${new URLSearchParams({ uploadType: 'resumable', fields: 'id, size' })}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': blob.type, 'x-upload-content-length': String(blob.size) },
-        body: JSON.stringify({ name, mimeType: blob.type, appProperties: { kind: 'lifeora-backup', account: userId } }),
+        body: JSON.stringify({ name, parents: [parent], mimeType: blob.type, appProperties: { kind: 'lifeora-backup', account: userId } }),
       })
       const address = begun.headers.get('location')
       if (!address || new URL(address).origin !== new URL(UPLOAD).origin) throw new UserError('Google Drive did not accept this. Try again in a moment.')

@@ -31,7 +31,7 @@ export function createFakeSupabase() {
   const user = ({ id, email }: Account) => ({ id, email, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' })
   const session = (account: Account) => {
     const expires_at = Math.floor(Date.now() / 1000) + 3600
-    const access_token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: account.id, exp: expires_at, role: 'authenticated' })}.c2ln`
+    const access_token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: account.id, exp: expires_at, role: 'authenticated', amr: [{ method: 'password', timestamp: Math.floor(Date.now() / 1000) }] })}.c2ln`
     return { access_token, refresh_token: `refresh ${account.id}`, token_type: 'bearer', expires_in: 3600, expires_at, user: user(account) }
   }
   const signedIn = (request: Request) => {

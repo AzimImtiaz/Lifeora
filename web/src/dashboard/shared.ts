@@ -1,8 +1,9 @@
-import { GraduationCap, type LucideIcon } from 'lucide-react'
+import { ClipboardList, GraduationCap, type LucideIcon } from 'lucide-react'
 import { byMeal, mealName } from '../food/shared'
 import { formatDate, formatMinutes, formatMoney, fromKey, localDay, localTime } from '../lib/format'
 import { MODULES, type LogRecord, type Module } from '../modules'
 import { planTitle, sessionTitle } from '../study/shared'
+import { nextOn } from '../trackers/shared'
 import { classesOn, shortTime } from '../tuition/shared'
 import type { Loaded } from './api'
 
@@ -14,6 +15,8 @@ export interface Modules {
   fitness?: Loaded<'fitness'>
   food?: Loaded<'food'>
   tuition?: Loaded<'tuition'>
+  bills?: Loaded<'bills'>
+  trackers?: Loaded<'trackers'>
 }
 
 const iconOf = (id: Module['id']) => MODULES.find((module) => module.id === id)?.icon ?? GraduationCap
@@ -30,7 +33,7 @@ export interface AgendaItem {
 const ATTENDANCE = { present: 'Class, present', absent: 'Class, absent', cancelled: 'Class, cancelled' }
 
 /** Everything that is planned or due on one day, in order of time. */
-export function agendaOf({ study, tasks, fitness, food, tuition }: Modules, today: string): AgendaItem[] {
+export function agendaOf({ study, tasks, fitness, food, tuition, bills, trackers }: Modules, today: string): AgendaItem[] {
   const items: AgendaItem[] = []
   if (study) {
     const add = (item: Omit<AgendaItem, 'icon'>) => items.push({ ...item, icon: iconOf('study') })
@@ -48,6 +51,14 @@ export function agendaOf({ study, tasks, fitness, food, tuition }: Modules, toda
   }
   for (const { meal, rows } of byMeal(food?.planned ?? []))
     if (rows.length) items.push({ id: `meal ${meal}`, icon: iconOf('food'), title: rows.map((row) => row.name ?? 'Meal').join(', '), detail: `Planned meal, ${mealName(meal).toLowerCase()}`, to: '/food', time: '', done: rows.every((row) => row.eaten_id) })
+  for (const item of bills?.due ?? [])
+    if (item.next_due_on <= today) items.push({ id: item.id, icon: iconOf('money'), title: item.name, detail: `${item.type === 'income' ? 'Income' : 'Payment'} due, ${formatMoney(item.amount, item.currency)}`, to: '/money/recurring', time: '', done: false })
+  for (const debt of bills?.debts ?? [])
+    if (debt.due_on === today) items.push({ id: debt.id, icon: iconOf('money'), title: debt.person, detail: `Debt due, ${formatMoney(debt.left, debt.currency)}`, to: '/money/debts', time: '', done: false })
+  for (const tracker of trackers ?? []) {
+    const done = tracker.last_on === today
+    if (done || nextOn(tracker, today) <= today) items.push({ id: tracker.id, icon: ClipboardList, title: tracker.name, detail: 'Tracker', to: `/trackers/${tracker.id}`, time: '', done })
+  }
   return items.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))
 }
 

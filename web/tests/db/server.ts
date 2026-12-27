@@ -117,11 +117,12 @@ export async function createTestServer() {
     if (auth.state.offline) throw new TypeError('Failed to fetch')
     const reply = (body: string | null, status: number) => new Response(body, { status, headers: { 'content-type': 'application/json' } })
     const claims = request.headers.get('authorization')?.split('.')[1]
-    const user = claims ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { sub: string }).sub : null
+    const token = claims ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { sub: string } & Record<string, unknown>) : null
+    const user = token?.sub ?? null
     if (url.pathname.startsWith('/storage/')) return storage(request, decodeURIComponent(url.pathname.replace('/storage/v1/object/', '')), user, reply)
     const body = await request.text()
     try {
-      const result = await database.as(user, (tx) => run(tx, request.method, url, body, request.headers.get('prefer') ?? ''))
+      const result = await database.as(user, (tx) => run(tx, request.method, url, body, request.headers.get('prefer') ?? ''), token ?? {})
       if (!result) return reply(null, 204)
       if (!request.headers.get('accept')?.includes('vnd.pgrst.object')) return reply(result, 200)
       const rows = JSON.parse(result) as unknown[]

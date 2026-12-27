@@ -1,6 +1,6 @@
-import { ArrowUpRight, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { AppearanceProvider } from '../appearance/AppearanceProvider'
 import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
@@ -33,12 +33,14 @@ function NavLinks({ taskCount }: { taskCount: number }) {
   return (
     <>
       <NavItem {...DASHBOARD} />
+      {status === 'signedIn' && <NavItem to="/search" label="Search" icon={Search} />}
       <hr />
       {MODULE_LINKS.map((link) => (
         <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
       ))}
-      {/* Tuition lives only in the account, so it appears once accounts are set up. */}
+      {/* Tuition and trackers live only in the account, so they appear once accounts are set up. */}
       {status !== 'unavailable' && <NavItem to="/tuition" label="Tuition" icon={GraduationCap} />}
+      {status !== 'unavailable' && <NavItem to="/trackers" label="Trackers" icon={ClipboardList} />}
       <hr />
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
       {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}
@@ -52,6 +54,9 @@ function NavLinks({ taskCount }: { taskCount: number }) {
     </>
   )
 }
+
+/** Shown while the code of the first page is on its way. */
+export const Opening = () => <p className="loading" role="status">Loading</p>
 
 export function Shell() {
   return (
@@ -70,6 +75,20 @@ function Frame() {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
+  const navigate = useNavigate()
+  const opening = useNavigation().state !== 'idle'
+  const signedIn = useAuth().status === 'signedIn'
+
+  useEffect(() => {
+    if (!signedIn) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return
+      event.preventDefault()
+      void navigate('/search')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [signedIn, navigate])
 
   useEffect(() => {
     if (previousPath.current === pathname) return
@@ -90,6 +109,7 @@ function Frame() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      {opening && <div className="progress-line" role="status" aria-label="Opening the page" />}
       <aside className="sidebar">
         <Link className="brand" to="/" aria-label="LIFEORA home">
           <Logo />

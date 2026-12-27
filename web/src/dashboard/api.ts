@@ -4,8 +4,10 @@ import { all, check } from '../lib/database'
 import { addDays } from '../lib/format'
 import { rangeOf } from '../lib/period'
 import { createMoneyApi } from '../money/api'
+import { withPayments } from '../money/shared'
 import { createStudyApi } from '../study/api'
 import { createTasksApi } from '../tasks/api'
+import { createTrackersApi } from '../trackers/api'
 import { createTuitionApi } from '../tuition/api'
 
 /** How many of the latest entries each module offers to "Recent activity". */
@@ -30,6 +32,7 @@ export function createDashboardApi(client: SupabaseClient, userId: string) {
   const tasks = createTasksApi(client, userId)
   const food = createFoodApi(client, userId)
   const tuition = createTuitionApi(client)
+  const trackers = createTrackersApi(client)
   return {
     profile: async () => check(await client.from('profiles').select('week_starts_on, currency').single()) as Profile,
 
@@ -51,6 +54,15 @@ export function createDashboardApi(client: SupabaseClient, userId: string) {
       const [totals, budgets, latest] = await Promise.all([money.totals(month.from, month.to, true), money.budgets(today), money.entries({ to: today }, LATEST)])
       return { totals, budgets, latest }
     },
+
+    /** Payments that repeat and debts that are still open. */
+    bills: async (today: string) => {
+      const [items, debts, payments] = await Promise.all([money.recurring(), money.debts(), money.debtPayments()])
+      const until = addDays(today, 7)
+      return { due: items.flatMap((item) => (item.active && item.next_due_on && item.next_due_on <= until ? [{ ...item, next_due_on: item.next_due_on }] : [])), debts: withPayments(debts, payments).filter((debt) => debt.left > 0) }
+    },
+
+    trackers: async () => (await trackers.trackers()).filter((tracker) => !tracker.archived),
 
     tasks: async (today: string) => {
       const [due, done] = await Promise.all([
@@ -117,4 +129,4 @@ export interface WorkoutLine {
   minutes: number | null
 }
 export type DashboardApi = ReturnType<typeof createDashboardApi>
-export type Loaded<K extends 'study' | 'money' | 'tasks' | 'fitness' | 'food' | 'tuition' | 'days'> = Awaited<ReturnType<DashboardApi[K]>>
+export type Loaded<K extends 'study' | 'money' | 'tasks' | 'fitness' | 'food' | 'tuition' | 'days' | 'bills' | 'trackers'> = Awaited<ReturnType<DashboardApi[K]>>

@@ -9,7 +9,8 @@ import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { createAuthClient } from './auth/client'
 import { readSupabaseConfig } from './lib/supabaseConfig'
-import { routes } from './routes'
+import { connectPhone, isNative } from './native'
+import { preloadPages, routes } from './routes'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
@@ -17,10 +18,31 @@ if (!root) throw new Error('Missing #root element')
 const config = readSupabaseConfig(import.meta.env)
 const client = config && (await createAuthClient(config))
 
+const router = createBrowserRouter(routes)
+if (isNative()) {
+  void connectPhone(
+    // A link from an email carries a code that has to be read when the app starts.
+    (address) => window.location.replace(address),
+    () => {
+      const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
+      if (open) {
+        const cancel = new Event('cancel', { cancelable: true })
+        if (open.dispatchEvent(cancel)) open.close()
+        return true
+      }
+      if (window.location.pathname === '/' || !((window.history.state as { idx?: number } | null)?.idx)) return false
+      void router.navigate(-1)
+      return true
+    },
+  )
+}
+
 createRoot(root).render(
   <StrictMode>
     <AuthProvider client={client}>
-      <RouterProvider router={createBrowserRouter(routes)} />
+      <RouterProvider router={router} />
     </AuthProvider>
   </StrictMode>,
 )
+
+setTimeout(() => void preloadPages(), 2500)

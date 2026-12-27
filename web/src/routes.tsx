@@ -1,187 +1,156 @@
+import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
+import { AccountsReady, RequireSignedOut, RequireSignIn } from './auth/guards'
 import { ClassicEntries } from './components/AccountModule'
-import { Account } from './auth/Account'
-import { AccountsReady, ForgotPassword, LogIn, RequireSignedOut, RequireSignIn, ResetPassword, SignUp } from './auth/pages'
-import { BackupPage } from './backup/BackupPage'
-import { Shell } from './components/Shell'
-import { Body } from './fitness/Body'
-import { ExercisePage } from './fitness/ExercisePage'
-import { Exercises } from './fitness/Exercises'
-import { FitnessLayout } from './fitness/FitnessLayout'
-import { Goals } from './fitness/Goals'
-import { FitnessOverview } from './fitness/Overview'
-import { PlanPage } from './fitness/PlanPage'
-import { Plans } from './fitness/Plans'
-import { FitnessReports } from './fitness/Reports'
-import { Diary } from './food/Diary'
-import { FoodGoals } from './food/Goals'
-import { FoodHistory } from './food/History'
-import { FoodLayout } from './food/FoodLayout'
-import { FoodReports } from './food/Reports'
-import { Foods } from './food/Foods'
-import { MealPlanPage } from './food/MealPlanPage'
-import { MealPlans } from './food/MealPlans'
-import { MealPlanner } from './food/Planner'
-import { Water } from './food/Water'
-import { EditWorkoutPage, LogPage } from './fitness/WorkoutEditor'
-import { WorkoutPage } from './fitness/WorkoutPage'
-import { Workouts } from './fitness/Workouts'
-import { Budgets } from './money/Budgets'
-import { Categories } from './money/Categories'
-import { MoneyLayout } from './money/MoneyLayout'
-import { MoneyOverview } from './money/Overview'
-import { Savings } from './money/Savings'
-import { Transactions } from './money/Transactions'
-import { ClassicDashboard, Dashboard } from './pages/Dashboard'
+import { Opening, Shell } from './components/Shell'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
-import { Personalization } from './pages/Personalization'
-import { Settings } from './pages/Settings'
-import { Analytics } from './study/Analytics'
-import { Exams } from './study/Exams'
-import { StudyOverview } from './study/Overview'
-import { Planner } from './study/Planner'
-import { Sessions } from './study/Sessions'
-import { StudyLayout } from './study/StudyLayout'
-import { SubjectPage } from './study/SubjectPage'
-import { Subjects } from './study/Subjects'
-import { TimerPage } from './study/TimerPage'
-import { BoardPage } from './tasks/BoardPage'
-import { CalendarPage } from './tasks/CalendarPage'
-import { TaskListPage } from './tasks/ListPage'
-import { ProjectPage } from './tasks/ProjectPage'
-import { Projects } from './tasks/Projects'
-import { RemindersPage } from './tasks/RemindersPage'
-import { ReportsPage } from './tasks/ReportsPage'
-import { TaskPage } from './tasks/TaskPage'
-import { TasksLayout } from './tasks/TasksLayout'
-import { AttendancePage } from './tuition/AttendancePage'
-import { Fees } from './tuition/Fees'
-import { TuitionOverview } from './tuition/Overview'
-import { Reports } from './tuition/Reports'
-import { StudentPage } from './tuition/StudentPage'
-import { Students } from './tuition/Students'
-import { TuitionLayout } from './tuition/TuitionLayout'
+
+// Each module is loaded when it is first opened, so the app itself starts quickly.
+const home = () => import('./pages/Dashboard')
+const accounts = () => import('./auth/account-pages')
+const settings = () => import('./pages/settings-pages')
+const backup = () => import('./backup/BackupPage')
+const search = () => import('./search/SearchPage')
+const study = () => import('./study/pages')
+const money = () => import('./money/pages')
+const fitness = () => import('./fitness/pages')
+const food = () => import('./food/pages')
+const tasks = () => import('./tasks/pages')
+const tuition = () => import('./tuition/pages')
+const trackers = () => import('./trackers/pages')
+
+/** Fetches the rest while the app is idle, so that pages open at once and also without a connection. */
+export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, search, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
+
+const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => ({ lazy: async () => ({ Component: (await load())[name] }) })
 
 export const routes: RouteObject[] = [
   {
     path: '/',
     element: <Shell />,
     errorElement: <PageError />,
+    // Until the code of the first page has arrived.
+    HydrateFallback: Opening,
     children: [
       {
         errorElement: <PageError />,
         children: [
-          { index: true, element: <Dashboard /> },
-          { path: 'dashboard/classic', element: <ClassicDashboard /> },
+          { index: true, ...page(home, 'Dashboard') },
+          { path: 'dashboard/classic', ...page(home, 'ClassicDashboard') },
           // With an account every module is fully editable; without one it lists the classic app's entries.
           {
             path: 'study',
-            element: <StudyLayout />,
+            ...page(study, 'StudyLayout'),
             children: [
-              { index: true, element: <StudyOverview /> },
-              { path: 'planner', element: <Planner /> },
-              { path: 'timer', element: <TimerPage /> },
-              { path: 'subjects', element: <Subjects /> },
-              { path: 'subjects/:subjectId', element: <SubjectPage /> },
-              { path: 'exams', element: <Exams /> },
-              { path: 'sessions', element: <Sessions /> },
-              { path: 'analytics', element: <Analytics /> },
+              { index: true, ...page(study, 'StudyOverview') },
+              { path: 'planner', ...page(study, 'Planner') },
+              { path: 'timer', ...page(study, 'TimerPage') },
+              { path: 'subjects', ...page(study, 'Subjects') },
+              { path: 'subjects/:subjectId', ...page(study, 'SubjectPage') },
+              { path: 'exams', ...page(study, 'Exams') },
+              { path: 'sessions', ...page(study, 'Sessions') },
+              { path: 'analytics', ...page(study, 'Analytics') },
             ],
           },
           { path: 'study/classic', element: <ClassicEntries id="study" /> },
           {
             path: 'money',
-            element: <MoneyLayout />,
+            ...page(money, 'MoneyLayout'),
             children: [
-              { index: true, element: <MoneyOverview /> },
-              { path: 'transactions', element: <Transactions /> },
-              { path: 'budgets', element: <Budgets /> },
-              { path: 'savings', element: <Savings /> },
-              { path: 'categories', element: <Categories /> },
+              { index: true, ...page(money, 'MoneyOverview') },
+              { path: 'transactions', ...page(money, 'Transactions') },
+              { path: 'recurring', ...page(money, 'Recurring') },
+              { path: 'budgets', ...page(money, 'Budgets') },
+              { path: 'savings', ...page(money, 'Savings') },
+              { path: 'debts', ...page(money, 'Debts') },
+              { path: 'categories', ...page(money, 'Categories') },
             ],
           },
           { path: 'money/classic', element: <ClassicEntries id="money" /> },
           {
             path: 'fitness',
-            element: <FitnessLayout />,
+            ...page(fitness, 'FitnessLayout'),
             children: [
-              { index: true, element: <FitnessOverview /> },
-              { path: 'log', element: <LogPage /> },
-              { path: 'workouts', element: <Workouts /> },
-              { path: 'workouts/:workoutId', element: <WorkoutPage /> },
-              { path: 'workouts/:workoutId/edit', element: <EditWorkoutPage /> },
-              { path: 'plans', element: <Plans /> },
-              { path: 'plans/new', element: <PlanPage /> },
-              { path: 'plans/:planId', element: <PlanPage /> },
-              { path: 'exercises', element: <Exercises /> },
-              { path: 'exercises/:exerciseId', element: <ExercisePage /> },
-              { path: 'body', element: <Body /> },
-              { path: 'goals', element: <Goals /> },
-              { path: 'reports', element: <FitnessReports /> },
+              { index: true, ...page(fitness, 'FitnessOverview') },
+              { path: 'log', ...page(fitness, 'LogPage') },
+              { path: 'workouts', ...page(fitness, 'Workouts') },
+              { path: 'workouts/:workoutId', ...page(fitness, 'WorkoutPage') },
+              { path: 'workouts/:workoutId/edit', ...page(fitness, 'EditWorkoutPage') },
+              { path: 'plans', ...page(fitness, 'Plans') },
+              { path: 'plans/new', ...page(fitness, 'PlanPage') },
+              { path: 'plans/:planId', ...page(fitness, 'PlanPage') },
+              { path: 'exercises', ...page(fitness, 'Exercises') },
+              { path: 'exercises/:exerciseId', ...page(fitness, 'ExercisePage') },
+              { path: 'body', ...page(fitness, 'Body') },
+              { path: 'goals', ...page(fitness, 'Goals') },
+              { path: 'reports', ...page(fitness, 'FitnessReports') },
             ],
           },
           { path: 'fitness/classic', element: <ClassicEntries id="fitness" /> },
           {
             path: 'food',
-            element: <FoodLayout />,
+            ...page(food, 'FoodLayout'),
             children: [
-              { index: true, element: <Diary /> },
-              { path: 'planner', element: <MealPlanner /> },
-              { path: 'plans', element: <MealPlans /> },
-              { path: 'plans/:planId', element: <MealPlanPage /> },
-              { path: 'foods', element: <Foods /> },
-              { path: 'water', element: <Water /> },
-              { path: 'goals', element: <FoodGoals /> },
-              { path: 'history', element: <FoodHistory /> },
-              { path: 'reports', element: <FoodReports /> },
+              { index: true, ...page(food, 'Diary') },
+              { path: 'planner', ...page(food, 'MealPlanner') },
+              { path: 'plans', ...page(food, 'MealPlans') },
+              { path: 'plans/:planId', ...page(food, 'MealPlanPage') },
+              { path: 'foods', ...page(food, 'Foods') },
+              { path: 'water', ...page(food, 'Water') },
+              { path: 'goals', ...page(food, 'FoodGoals') },
+              { path: 'history', ...page(food, 'FoodHistory') },
+              { path: 'reports', ...page(food, 'FoodReports') },
             ],
           },
           { path: 'food/classic', element: <ClassicEntries id="food" /> },
           {
             path: 'tasks',
-            element: <TasksLayout />,
+            ...page(tasks, 'TasksLayout'),
             children: [
-              { index: true, element: <TaskListPage /> },
-              { path: 'board', element: <BoardPage /> },
-              { path: 'calendar', element: <CalendarPage /> },
-              { path: 'item/:taskId', element: <TaskPage /> },
-              { path: 'projects', element: <Projects /> },
-              { path: 'projects/:projectId', element: <ProjectPage /> },
-              { path: 'reports', element: <ReportsPage /> },
-              { path: 'reminders', element: <RemindersPage /> },
+              { index: true, ...page(tasks, 'TaskListPage') },
+              { path: 'board', ...page(tasks, 'BoardPage') },
+              { path: 'calendar', ...page(tasks, 'CalendarPage') },
+              { path: 'item/:taskId', ...page(tasks, 'TaskPage') },
+              { path: 'projects', ...page(tasks, 'Projects') },
+              { path: 'projects/:projectId', ...page(tasks, 'ProjectPage') },
+              { path: 'reports', ...page(tasks, 'ReportsPage') },
+              { path: 'reminders', ...page(tasks, 'RemindersPage') },
             ],
           },
           { path: 'tasks/classic', element: <ClassicEntries id="tasks" /> },
-          { path: 'settings/personalization', element: <Personalization /> },
-          { path: 'settings', element: <Settings /> },
+          { path: 'settings/personalization', ...page(settings, 'Personalization') },
+          { path: 'settings', ...page(settings, 'Settings') },
           {
             element: <AccountsReady />,
             children: [
               {
                 element: <RequireSignedOut />,
                 children: [
-                  { path: 'login', element: <LogIn /> },
-                  { path: 'signup', element: <SignUp /> },
-                  { path: 'forgot-password', element: <ForgotPassword /> },
+                  { path: 'login', ...page(accounts, 'LogIn') },
+                  { path: 'signup', ...page(accounts, 'SignUp') },
+                  { path: 'forgot-password', ...page(accounts, 'ForgotPassword') },
                 ],
               },
-              { path: 'reset-password', element: <ResetPassword /> },
+              { path: 'reset-password', ...page(accounts, 'ResetPassword') },
               {
                 element: <RequireSignIn />,
                 children: [
-                  { path: 'account', element: <Account /> },
-                  { path: 'settings/backup', element: <BackupPage /> },
+                  { path: 'account', ...page(accounts, 'Account') },
+                  { path: 'search', ...page(search, 'SearchPage') },
+                  { path: 'trackers', ...page(trackers, 'Trackers') },
+                  { path: 'trackers/:trackerId', ...page(trackers, 'TrackerPage') },
+                  { path: 'settings/backup', ...page(backup, 'BackupPage') },
                   {
                     path: 'tuition',
-                    element: <TuitionLayout />,
+                    ...page(tuition, 'TuitionLayout'),
                     children: [
-                      { index: true, element: <TuitionOverview /> },
-                      { path: 'students', element: <Students /> },
-                      { path: 'students/:studentId', element: <StudentPage /> },
-                      { path: 'attendance', element: <AttendancePage /> },
-                      { path: 'fees', element: <Fees /> },
-                      { path: 'reports', element: <Reports /> },
+                      { index: true, ...page(tuition, 'TuitionOverview') },
+                      { path: 'students', ...page(tuition, 'Students') },
+                      { path: 'students/:studentId', ...page(tuition, 'StudentPage') },
+                      { path: 'attendance', ...page(tuition, 'AttendancePage') },
+                      { path: 'fees', ...page(tuition, 'Fees') },
+                      { path: 'reports', ...page(tuition, 'Reports') },
                     ],
                   },
                 ],

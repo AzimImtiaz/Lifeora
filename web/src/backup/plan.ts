@@ -125,7 +125,7 @@ export async function planRestore({ tables, settings }: Contents, { files }: Pic
       const chapter = name === 'study_plans' || name === 'study_sessions' ? linked('chapters', 'chapter_id') : undefined
       if (chapter) row.subject_id = chapter.subject_id
       const category = linked('money_categories', 'category_id')
-      if (name === 'transactions' && category && category.type !== row.type) row.category_id = null
+      if ((name === 'transactions' || name === 'subscriptions') && category && category.type !== row.type) row.category_id = null
       if (name === 'budgets' && category && category.type !== 'expense') complete = false
       if (name === 'goals' && row.tracker_field_id != null && linked('tracker_fields', 'tracker_field_id')?.tracker_id !== row.tracker_id) complete = false
       if (name === 'tracker_records' && isObject(row.data)) {

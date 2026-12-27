@@ -116,7 +116,7 @@ describe('tasks', () => {
     expect(await titles('All tasks')).toEqual(['Late'])
     // The filter is kept on the board.
     await userEvent.click(screen.getByRole('link', { name: 'Board' }))
-    expect(within(screen.getByRole('region', { name: 'To Do' })).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(await screen.findByRole('region', { name: 'To Do' })).getAllByRole('listitem')).toHaveLength(1)
     await userEvent.click(screen.getByRole('link', { name: 'List' }))
     await press('Clear filters')
     await userEvent.type(screen.getByLabelText('Search'), 'home')

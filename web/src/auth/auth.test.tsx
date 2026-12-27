@@ -1,11 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { routes } from '../routes'
 import { createFakeSupabase } from '../test/fakeSupabase'
+import { readyRouter } from '../test/router'
 import { AuthProvider } from './AuthProvider'
 import { createAuthClient } from './client'
 
@@ -30,7 +29,7 @@ async function visit(path: string) {
     { global: { fetch: (input, init) => server.handle(new Request(input, init)) }, auth: { autoRefreshToken: false } },
   )
   clients.push(client)
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  const router = await readyRouter(path)
   const view = render(
     <AuthProvider client={client}>
       <RouterProvider router={router} />
@@ -53,7 +52,7 @@ async function signIn(password = PASSWORD) {
 
 describe('without an account service', () => {
   it('offers no sign-in, explains why, and keeps the rest working', async () => {
-    render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/login'] })} />)
+    render(<RouterProvider router={await readyRouter('/login')} />)
     expect(await heading('Accounts are not available')).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Study' })).toBeVisible()

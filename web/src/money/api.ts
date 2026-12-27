@@ -77,6 +77,43 @@ export interface SavingsEntry {
   saved_on: string
 }
 
+export type BillingPeriod = 'weekly' | 'monthly' | 'yearly'
+/** A subscription, bill or income that repeats. */
+export interface RecurringInput {
+  name: string
+  type: EntryType
+  category_id: string | null
+  amount: number
+  currency: string
+  billing_period: BillingPeriod
+  next_due_on: string
+  billing_day: number | null
+  payment_method: PaymentMethod | null
+}
+export interface Recurring extends Omit<RecurringInput, 'next_due_on'> {
+  id: string
+  next_due_on: string | null
+  active: boolean
+}
+export interface DebtInput {
+  person: string
+  direction: 'i_owe' | 'owed_to_me'
+  amount: number
+  currency: string
+  started_on: string
+  due_on: string | null
+  notes: string
+}
+export interface Debt extends DebtInput {
+  id: string
+}
+export interface DebtPayment {
+  id: string
+  debt_id: string
+  amount: number
+  paid_on: string
+}
+
 const SAME_CATEGORY = 'You already have a category with this name.'
 const SAME_BUDGET = 'You already have this budget. Edit it instead.'
 
@@ -134,6 +171,24 @@ export function createMoneyApi(client: SupabaseClient) {
       all<SavingsEntry>((from, to) => table('savings_entries').select('id, savings_goal_id, amount, saved_on').order('saved_on', { ascending: false }).order('id').range(from, to)),
     addSavings: async (input: Omit<SavingsEntry, 'id'>) => void check(await table('savings_entries').insert(input)),
     removeSavings: (id: string) => remove('savings_entries', id),
+
+    recurring: () =>
+      all<Recurring>((from, to) =>
+        table('subscriptions').select('id, name, type, category_id, amount, currency, billing_period, next_due_on, billing_day, payment_method, active').order('next_due_on').order('name').order('id').range(from, to),
+      ),
+    addRecurring: async (input: RecurringInput) => void check(await table('subscriptions').insert(input)),
+    updateRecurring: async (id: string, input: Partial<RecurringInput> & { active?: boolean }) => void check(await table('subscriptions').update(input).eq('id', id)),
+    removeRecurring: (id: string) => remove('subscriptions', id),
+    /** Adds the transaction and moves on to the next date in one step. */
+    recordRecurring: async (item: string, expected: string, paid_on: string) => void check(await client.rpc('record_recurring', { item, expected, paid_on })),
+
+    debts: () => all<Debt>((from, to) => table('debts').select('id, person, direction, amount, currency, started_on, due_on, notes').order('due_on').order('person').order('id').range(from, to)),
+    addDebt: async (input: DebtInput) => void check(await table('debts').insert(input)),
+    updateDebt: async (id: string, input: DebtInput) => void check(await table('debts').update(input).eq('id', id)),
+    removeDebt: (id: string) => remove('debts', id),
+    debtPayments: () => all<DebtPayment>((from, to) => table('debt_payments').select('id, debt_id, amount, paid_on').order('paid_on', { ascending: false }).order('id').range(from, to)),
+    addDebtPayment: async (input: Omit<DebtPayment, 'id'>) => void check(await table('debt_payments').insert(input)),
+    removeDebtPayment: (id: string) => remove('debt_payments', id),
   }
 }
 

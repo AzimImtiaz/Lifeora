@@ -13,8 +13,10 @@ import { createMoneyApi, type Budget, type MoneyApi } from './api'
 const TABS = [
   { to: '/money', label: 'Overview' },
   { to: '/money/transactions', label: 'Transactions' },
+  { to: '/money/recurring', label: 'Recurring' },
   { to: '/money/budgets', label: 'Budgets' },
   { to: '/money/savings', label: 'Savings' },
+  { to: '/money/debts', label: 'Debts' },
   { to: '/money/categories', label: 'Categories' },
 ]
 
@@ -41,7 +43,7 @@ function Money({ client }: { client: SupabaseClient }) {
   const context: MoneyContext = { api, refreshAlerts: budgets.reload }
   return (
     <>
-      <PageHeader title="Money" summary="Income, expenses, budgets and savings." />
+      <PageHeader title="Money" summary="Income, expenses, budgets, savings and debts." />
       <Tabs label="Money" tabs={TABS} />
       <div className="alerts" role="status">
         {alerts.map((budget) => (

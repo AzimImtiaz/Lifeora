@@ -52,9 +52,9 @@ export async function createDatabase(before: Record<string, string> = {}) {
   await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'bob@example.test', '{"display_name":"  Bob  "}')`, [BOB])
 
   /** Runs statements the way the API does for a signed-in user, or for a visitor when user is null. */
-  const as = <T>(user: string | null, work: (tx: Transaction) => Promise<T>) =>
+  const as = <T>(user: string | null, work: (tx: Transaction) => Promise<T>, claims: Record<string, unknown> = {}) =>
     db.transaction(async (tx) => {
-      await tx.query(`select set_config('request.jwt.claims', $1, true)`, [user ? JSON.stringify({ sub: user, role: 'authenticated' }) : ''])
+      await tx.query(`select set_config('request.jwt.claims', $1, true)`, [user ? JSON.stringify({ ...claims, sub: user, role: 'authenticated' }) : ''])
       await tx.exec(`set local role ${user ? 'authenticated' : 'anon'}`)
       return work(tx)
     })

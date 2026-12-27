@@ -2001,3 +2001,47 @@ h2 {
   flex-wrap: wrap;
   gap: 10px;
 }
+
+/* A thin moving line at the top while the code of a page is loading. */
+.progress-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat;
+  animation: progress-line 1s linear infinite;
+}
+@keyframes progress-line {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-line {
+    background: var(--accent);
+    animation: none;
+  }
+}
+.toolbar .wide-field {
+  flex: 1 1 280px;
+  max-width: 560px;
+}
+.field-box {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+.field-box legend {
+  float: left;
+}
+.long-cell {
+  max-width: 36ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

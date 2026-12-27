@@ -4,7 +4,7 @@ import { ALICE, BOB, createDatabase, type Database } from './database'
 import { day, ROWS, type Ids } from './rows'
 
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tracker_status', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = { user: ALICE }
@@ -39,11 +39,11 @@ describe('the whole schema', () => {
     expect(rows).toEqual([])
   })
 
-  it('exposes no elevated function to users', async () => {
+  it('exposes no elevated function to users, except the one that deletes their own account', async () => {
     const { rows } = await database.db.query(`
-      select proname from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace) and prosecdef
+      select proname, has_function_privilege('anon', oid, 'execute') as visitors from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace) and prosecdef
         and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))`)
-    expect(rows).toEqual([])
+    expect(rows).toEqual([{ proname: 'delete_my_account', visitors: false }])
   })
 
   it('includes the owner in every reference between user tables', async () => {

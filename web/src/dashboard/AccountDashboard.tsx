@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Check } from 'lucide-react'
-import { useCallback, useMemo, type ReactNode } from 'react'
+import { Archive, Check } from 'lucide-react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { backupDue, readReminder } from '../backup/reminder'
 import { RemoteView } from '../components/RemoteView'
 import { Card, Failure, Figures, Meter, PageHeader, RecordList } from '../components/ui'
 import { useClassicData } from '../data/useClassicData'
@@ -15,10 +16,12 @@ import { useNow } from '../lib/useNow'
 import { useRemote, type Remote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { BUDGET_PERIODS } from '../money/forms'
+import { dueLabel } from '../money/shared'
 import { countdown } from '../study/Exams'
 import { streaks, totalOf } from '../study/shared'
 import { announceTaskChange } from '../tasks/reminders'
 import { dueText } from '../tasks/shared'
+import { dueText as trackerDue, nextOn } from '../trackers/shared'
 import { createDashboardApi, type DashboardApi, type Loaded, type Profile } from './api'
 import { activityOf, agendaOf, shortDay, type Modules } from './shared'
 
@@ -27,9 +30,19 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
   const today = useToday()
   const classic = useClassicData()
   const profile = useRemote(useCallback(() => api.profile(), [api]))
+  const [remind] = useState(() => backupDue(readReminder(userId)))
   return (
     <>
       <PageHeader title="Dashboard" summary={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
+      {remind && (
+        <div className="alerts">
+          <p className="alert">
+            <Archive aria-hidden="true" />
+            <span>It is time for a new backup.</span>
+            <Link to="/settings/backup">Back up now</Link>
+          </p>
+        </div>
+      )}
       <RemoteView remote={profile}>{(data) => <Cards api={api} today={today} profile={data} />}</RemoteView>
       {classic.status === 'ready' && (
         <p className="after-list">
@@ -48,14 +61,17 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
   const fitness = useRemote(useCallback(() => api.fitness(today, weekStartsOn), [api, today, weekStartsOn]))
   const food = useRemote(useCallback(() => api.food(today), [api, today]))
   const tuition = useRemote(useCallback(() => api.tuition(today), [api, today]))
+  const bills = useRemote(useCallback(() => api.bills(today), [api, today]))
+  const trackers = useRemote(useCallback(() => api.trackers(), [api]))
   const first = addDays(today, -6)
   const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]))
-  const remotes = [study, money, tasks, fitness, food, tuition]
-  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: fitness.data, food: food.data, tuition: tuition.data }
+  const remotes = [study, money, tasks, fitness, food, tuition, bills, trackers]
+  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: fitness.data, food: food.data, tuition: tuition.data, bills: bills.data, trackers: trackers.data }
   // Lists that combine modules say so when a part is missing.
   const state = remotes.some((remote) => !remote.data && remote.error) ? 'incomplete' : remotes.some((remote) => !remote.data) ? 'loading' : 'ready'
   return (
     <div className="dashboard">
+      {state === 'ready' && isNew(modules) && <GettingStarted />}
       <Card title="Today" className="wide">
         <Agenda modules={modules} today={today} state={state} />
       </Card>
@@ -88,6 +104,12 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
       <Section title="Tuition" to="/tuition" remote={tuition}>
         {(data) => <TuitionCard data={data} today={today} currency={profile.currency} />}
       </Section>
+      <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills}>
+        {(data) => <BillsCard data={data} today={today} currency={profile.currency} />}
+      </Section>
+      <Section title="Trackers" to="/trackers" remote={trackers}>
+        {(data) => <TrackersCard data={data} today={today} />}
+      </Section>
       <Card title="Recent activity" className="activity">
         <Activity modules={modules} state={state} />
       </Card>
@@ -103,6 +125,33 @@ function Section<T>({ title, to, name = title, remote, children }: { title: stri
   return (
     <Card title={title} aside={<Link to={to}>{`View ${name.toLowerCase()}`}</Link>}>
       <RemoteView remote={remote}>{children}</RemoteView>
+    </Card>
+  )
+}
+
+/** Nothing anywhere yet, so the account was just made. */
+const isNew = ({ study, money, tasks, fitness, food, tuition, bills, trackers }: Modules) =>
+  ![study?.library.subjects, study?.latest, money?.latest, tasks?.due, tasks?.latest, fitness?.plans, fitness?.latest, food?.latest, tuition?.students, bills?.due, bills?.debts, trackers].some((list) => list?.length)
+
+const FIRST_STEPS = [
+  ['/account', 'Set your currency, time zone and first day of the week'],
+  ['/study/subjects', 'Add a subject you study'],
+  ['/money/transactions', 'Record an expense or income'],
+  ['/tasks', 'Write down a task'],
+  ['/trackers', 'Create a tracker for something of your own'],
+  ['/settings/personalization', 'Choose your theme, font and colors'],
+] as const
+function GettingStarted() {
+  return (
+    <Card title="Getting started" className="full">
+      <p className="muted">Your account is empty. Start with whatever you need; this list disappears with your first entry.</p>
+      <ul className="records">
+        {FIRST_STEPS.map(([to, text]) => (
+          <li key={to}>
+            <Link to={to}>{text}</Link>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
@@ -318,6 +367,61 @@ function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today
         ['Active students', students.filter((student) => student.active).length],
       ]}
     />
+  )
+}
+
+function BillsCard({ data, today, currency }: { data: Loaded<'bills'>; today: string; currency: string }) {
+  const owed = (direction: 'i_owe' | 'owed_to_me') => formatTotals(data.debts.filter((debt) => debt.direction === direction).map((debt) => ({ currency: debt.currency, amount: debt.left })), currency)
+  return (
+    <>
+      {data.debts.length > 0 && <Figures figures={[['I owe', owed('i_owe')], ['Owed to me', owed('owed_to_me')]]} />}
+      {data.due.length ? (
+        <ul className="records spaced">
+          {data.due.slice(0, 4).map((item) => (
+            <li key={item.id}>
+              <div>
+                <strong>{item.name}</strong>
+                <span className={item.next_due_on < today ? 'status-text late' : undefined}>{`${formatMoney(item.amount, item.currency)}, ${dueLabel(item.next_due_on, today).toLowerCase()}`}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted spaced">No payments are due in the next 7 days.</p>
+      )}
+      {data.due.length > 4 && <p className="muted">{`${data.due.length - 4} more due within 7 days.`}</p>}
+    </>
+  )
+}
+
+function TrackersCard({ data, today }: { data: Loaded<'trackers'>; today: string }) {
+  if (!data.length)
+    return (
+      <p className="muted">
+        <Link to="/trackers">Create a tracker</Link> for anything you want to follow.
+      </p>
+    )
+  return (
+    <ul className="records">
+      {[...data]
+        .sort((a, b) => nextOn(a, today).localeCompare(nextOn(b, today)))
+        .slice(0, 4)
+        .map((tracker) => {
+          const due = trackerDue(tracker, today)
+          return (
+            <li key={tracker.id}>
+              <div>
+                <strong>
+                  <Link className="plain-link" to={`/trackers/${tracker.id}`}>
+                    {tracker.name}
+                  </Link>
+                </strong>
+                <span className={due.late ? 'status-text late' : undefined}>{due.text}</span>
+              </div>
+            </li>
+          )
+        })}
+    </ul>
   )
 }
 

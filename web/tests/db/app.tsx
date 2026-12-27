@@ -1,11 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from '../../src/auth/AuthProvider'
 import { createAuthClient } from '../../src/auth/client'
-import { routes } from '../../src/routes'
+import { readyRouter } from '../../src/test/router'
 import type { TestServer } from './server'
 
 export const PASSWORD = 'correct horse battery'
@@ -22,7 +21,7 @@ export async function openApp(server: TestServer, path: string, email?: string) 
     const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD })
     if (error) throw error
   }
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  const router = await readyRouter(path)
   const view = render(
     <AuthProvider client={client}>
       <RouterProvider router={router} />

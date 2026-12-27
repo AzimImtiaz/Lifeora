@@ -2,6 +2,7 @@ interface Stored {
   id: string
   name: string
   blob: Blob
+  parents?: string[]
   createdTime: string
   appProperties: Record<string, string>
   trashed: boolean
@@ -10,11 +11,12 @@ interface Stored {
 /** Imitates the parts of Google's sign-off window and Drive that LIFEORA uses. It says nothing about the real service. */
 export function fakeGoogle() {
   const files: Stored[] = []
+  const folders: { id: string; name: string }[] = []
   const asked: { client_id: string; scope: string }[] = []
   const revoked: string[] = []
   const calls: string[] = []
   const state: { answer: 'ok' | 'closed' | 'blocked' | 'denied' | 'partial'; fail?: 'full' | 'offline' | 'short' | 'expired' | 'redirect'; pageSize: number } = { answer: 'ok', pageSize: 100 }
-  const waiting = new Map<string, Pick<Stored, 'name' | 'appProperties'>>()
+  const waiting = new Map<string, Pick<Stored, 'name' | 'appProperties' | 'parents'>>()
   const json = (value: unknown, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers })
 
   const sdk = {
@@ -54,11 +56,17 @@ export function fakeGoogle() {
       if (!about) return json({}, 404)
       const blob = init.body as Blob
       if (state.fail === 'short') return json({ size: '1' })
-      const { name, appProperties } = about
-      files.unshift({ id: crypto.randomUUID(), name, appProperties, blob, createdTime: new Date().toISOString(), trashed: false })
+      const { name, appProperties, parents } = about
+      files.unshift({ id: crypto.randomUUID(), name, appProperties, parents, blob, createdTime: new Date().toISOString(), trashed: false })
       return json({ size: String(blob.size) })
     }
     const id = url.pathname.split('/')[4]
+    if (!id && method === 'POST') {
+      const made = { id: crypto.randomUUID(), name: (JSON.parse(init.body as string) as Stored).name }
+      folders.push(made)
+      return json({ id: made.id })
+    }
+    if (!id && url.searchParams.get('q')?.includes('lifeora-folder')) return json({ files: folders })
     if (!id) {
       const from = Number(url.searchParams.get('pageToken') ?? 0)
       const shown = files.filter((file) => !file.trashed && file.appProperties.kind === 'lifeora-backup')
@@ -76,6 +84,6 @@ export function fakeGoogle() {
     answer.blob = () => Promise.resolve(file.blob)
     return answer
   }
-  return { sdk, fetch, files, asked, revoked, calls, state }
+  return { sdk, fetch, files, folders, asked, revoked, calls, state }
 }
 export type FakeGoogle = ReturnType<typeof fakeGoogle>

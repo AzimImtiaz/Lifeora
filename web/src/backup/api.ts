@@ -64,6 +64,12 @@ export function createBackupApi(client: SupabaseClient, userId: string) {
   }
 
   return {
+    /** Everything as readable text, for use in other programs. It is not encrypted and cannot be restored. */
+    async readable(tell: Tell): Promise<string> {
+      const profile = check(await client.from('profiles').select(SETTINGS.join()).eq('user_id', userId).single())
+      return JSON.stringify({ app: 'LIFEORA', exported_at: new Date().toISOString(), profile, ...(await readRows(tell)) }, null, 2)
+    },
+
     /** Reads everything, encrypts it on this device, and opens the result once to be sure that it works. */
     async create(password: string, tell: Tell): Promise<Made> {
       const profile = check(await client.from('profiles').select(SETTINGS.join()).eq('user_id', userId).single()) as unknown as Record<string, unknown>

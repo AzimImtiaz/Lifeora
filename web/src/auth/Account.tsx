@@ -2,7 +2,10 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Field, Form, Select } from '../components/form'
+import { ModalButton } from '../components/Modal'
 import { Card, PageHeader } from '../components/ui'
+import { deleteAccount } from './deleteAccount'
+import { attempt } from '../lib/useRemote'
 import { useAuth } from './context'
 import { authMessage } from './messages'
 
@@ -60,11 +63,33 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
             </p>
           )}
         </Card>
+        <Card title="Delete account">
+          <p className="muted">
+            Deletes your account with every entry, file and photo in it, for good. To keep a copy, <Link to="/settings/backup">export your entries</Link> first.
+          </p>
+          <ModalButton className="button danger" label="Delete my account" title="Delete my account">
+            {() => <DeleteForm client={client} email={user.email ?? ''} />}
+          </ModalButton>
+        </Card>
         <Card title="Entries on this device">
           <p className="muted">Entries from the classic app are not linked to your account yet. They stay in this browser after you sign out.</p>
         </Card>
       </div>
     </>
+  )
+}
+
+function DeleteForm({ client, email }: { client: SupabaseClient; email: string }) {
+  return (
+    <Form submitLabel="Delete everything" validate={(v) => ({ password: v.password ? undefined : 'Enter your password.', sure: v.sure === 'DELETE' ? undefined : 'Type DELETE in capital letters.' })} onSubmit={({ password = '' }) => attempt(() => deleteAccount(client, email, password))}>
+      {(errors) => (
+        <>
+          <p>This cannot be undone, and a backup cannot be restored into another account.</p>
+          <Field label="Your password" name="password" type="password" autoComplete="current-password" error={errors.password} />
+          <Field label="Type DELETE to confirm" name="sure" autoComplete="off" error={errors.sure} />
+        </>
+      )}
+    </Form>
   )
 }
 
