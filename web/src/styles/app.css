@@ -2109,14 +2109,29 @@ html {
 body {
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
-/* Keeps the page from showing through behind the clock while scrolling. */
+/* Keeps the page from showing through behind the clock while scrolling. It ends softly, and is not there at all while
+   the page is at its top, so that the background reaches the edge of the screen without a dark band. */
 body::after {
   position: fixed;
   z-index: 6;
   inset: 0 0 auto;
-  height: var(--safe-top);
-  background: var(--bg);
+  height: calc(var(--safe-top) * 1.4);
+  background: linear-gradient(var(--bg) 70%, transparent);
+  pointer-events: none;
   content: '';
+}
+@supports (animation-timeline: scroll()) {
+  body::after {
+    opacity: 0;
+    animation: behind-clock linear both !important;
+    animation-timeline: scroll(root) !important;
+    animation-range: 0 32px !important;
+  }
+}
+@keyframes behind-clock {
+  to {
+    opacity: 1;
+  }
 }
 .menu-head {
   padding-top: var(--safe-top);
