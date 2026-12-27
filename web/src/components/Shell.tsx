@@ -1,9 +1,9 @@
 import { ArrowUpRight, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { AppearanceProvider } from '../appearance/AppearanceProvider'
 import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
-import { useTheme } from '../lib/theme'
 import { MODULES } from '../modules'
 import { useTaskReminders } from '../tasks/reminders'
 import { Logo, Wordmark } from './Logo'
@@ -54,7 +54,16 @@ function NavLinks({ taskCount }: { taskCount: number }) {
 }
 
 export function Shell() {
-  const theme = useTheme()
+  return (
+    <AppearanceProvider>
+      <Frame />
+    </AppearanceProvider>
+  )
+}
+
+function Frame() {
+  /** Alternates, so the page transition starts again on every page without loading anything twice. */
+  const [turn, setTurn] = useState(0)
   const taskCount = useTaskReminders()?.total ?? 0
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
   const menu = useRef<HTMLDialogElement>(null)
@@ -68,6 +77,7 @@ export function Shell() {
     menu.current?.close()
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
+    setTurn((value) => 1 - value)
   }, [pathname])
 
   const toggleSidebar = () => {
@@ -96,8 +106,8 @@ export function Shell() {
         </button>
       </aside>
 
-      <main id="main" ref={main} tabIndex={-1}>
-        <Outlet context={theme} />
+      <main id="main" ref={main} tabIndex={-1} data-turn={turn}>
+        <Outlet />
       </main>
 
       <nav className="bottom-bar" aria-label="Quick">

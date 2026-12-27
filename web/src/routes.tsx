@@ -34,6 +34,7 @@ import { Transactions } from './money/Transactions'
 import { ClassicDashboard, Dashboard } from './pages/Dashboard'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
+import { Personalization } from './pages/Personalization'
 import { Settings } from './pages/Settings'
 import { Analytics } from './study/Analytics'
 import { Exams } from './study/Exams'
@@ -151,6 +152,7 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'tasks/classic', element: <ClassicEntries id="tasks" /> },
+          { path: 'settings/personalization', element: <Personalization /> },
           { path: 'settings', element: <Settings /> },
           {
             element: <AccountsReady />,

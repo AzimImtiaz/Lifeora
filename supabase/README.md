@@ -34,7 +34,8 @@
 - Nutrition values are typed by the user, and an empty value means unknown, not 0. A saved food holds the values of one serving; the diary, the planner and meal plans hold totals for the quantity, so later changes to a food do not change past entries.
 - Daily food and water targets are rows in `goals` with the module `food` and the period `daily`.
 - An exercise with recorded sets can be archived, but not deleted.
-- Files attached to tasks and progress photos are in the private storage bucket `attachments`, at most 10 MB each, in a folder named after the user's id. Only that user can read, add or delete them. Deleting a user removes the database rows but not the files, so delete that user's folder in the Supabase dashboard as well.
+- Files attached to tasks, progress photos and own background images are in the private storage bucket `attachments`, at most 10 MB each, in a folder named after the user's id. Only that user can read, add or delete them. Deleting a user removes the database rows but not the files, so delete that user's folder in the Supabase dashboard as well.
+- The look of the app is in `profiles.appearance` and `profiles.saved_themes`. The rules of `profiles` apply: each user reads and changes only their own row.
 - Deleting an account deletes everything it owns.
 
 ## Adding a table

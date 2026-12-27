@@ -1,6 +1,7 @@
-import { Download } from 'lucide-react'
-import { useOutletContext } from 'react-router'
-import { Card, PageHeader } from '../components/ui'
+import { Download, Palette } from 'lucide-react'
+import { Link } from 'react-router'
+import { useAppearance } from '../appearance/context'
+import { Card, Failure, PageHeader } from '../components/ui'
 import { CLASSIC_KEY } from '../data/classic'
 import { Wordmark } from '../components/Logo'
 import { useClassicData } from '../data/useClassicData'
@@ -8,9 +9,9 @@ import { TAGLINE } from '../lib/brand'
 import { downloadFile } from '../lib/csv'
 import { dateKey } from '../lib/format'
 import { readStorage } from '../lib/storage'
-import { THEMES, type useTheme } from '../lib/theme'
+import { useAction } from '../lib/useAction'
 
-const THEME_LABELS = { dark: 'Dark', light: 'Light', system: 'Match device' }
+const THEMES = { dark: 'Dark', light: 'Light', system: 'Match device' }
 
 function downloadBackup() {
   const saved = readStorage(CLASSIC_KEY)
@@ -19,7 +20,8 @@ function downloadBackup() {
 }
 
 export function Settings() {
-  const [theme, setTheme] = useOutletContext<ReturnType<typeof useTheme>>()
+  const { prefs, save } = useAppearance()
+  const { failure, run } = useAction()
   const hasData = useClassicData().status !== 'empty'
   return (
     <>
@@ -28,13 +30,19 @@ export function Settings() {
         <Card title="Appearance">
           <fieldset className="choices">
             <legend>Theme</legend>
-            {THEMES.map((option) => (
+            {(Object.keys(THEMES) as (keyof typeof THEMES)[]).map((option) => (
               <label key={option}>
-                <input type="radio" name="theme" value={option} checked={theme === option} onChange={() => setTheme(option)} />
-                {THEME_LABELS[option]}
+                <input type="radio" name="theme" value={option} checked={prefs.theme === option} onChange={() => run(() => save({ ...prefs, theme: option, pageColor: null }))} />
+                {THEMES[option]}
               </label>
             ))}
           </fieldset>
+          <Failure>{failure}</Failure>
+          <p className="muted spaced">Fonts, colors, backgrounds, motion and more are in the Personalization Studio.</p>
+          <Link className="button" to="/settings/personalization">
+            <Palette aria-hidden="true" />
+            Open Personalization
+          </Link>
         </Card>
         <Card title="Your data">
           <p className="muted">Entries from the classic app are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>

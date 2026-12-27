@@ -11,7 +11,7 @@ export function RemoteView<T>({ remote, children }: { remote: Remote<T>; childre
       </button>
     </div>
   )
-  if (remote.data === undefined) return failure || <p role="status">Loading</p>
+  if (remote.data === undefined) return failure || <p className="loading" role="status">Loading</p>
   return (
     <>
       {failure}

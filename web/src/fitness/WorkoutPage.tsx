@@ -21,7 +21,7 @@ export function WorkoutPage() {
       {workout ? (
         <Details key={workout.id} workout={workout} />
       ) : pending ? (
-        <p role="status">Loading</p>
+        <p className="loading" role="status">Loading</p>
       ) : (
         <EmptyState icon={Dumbbell} title="Workout not found">
           The workout may have been deleted.

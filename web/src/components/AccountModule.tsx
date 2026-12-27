@@ -28,7 +28,7 @@ export function AccountModule({ id, invitation, children }: { id: Module['id']; 
   const auth = useAuth()
   const { pathname, search } = useLocation()
   if (auth.status === 'signedIn') return <Fragment key={auth.user.id}>{children(auth.client)}</Fragment>
-  if (auth.status === 'loading') return <p role="status">Loading</p>
+  if (auth.status === 'loading') return <p className="loading" role="status">Loading</p>
   if (pathname.replace(/\/$/, '') !== `/${id}`) return <Navigate to="/login" replace state={{ from: pathname + search }} />
   return (
     <>

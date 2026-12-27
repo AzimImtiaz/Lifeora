@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
-import { UserError } from '../lib/useRemote'
+import { asDataUrl } from '../lib/picture'
 
 /** What is recorded for each set of an exercise. */
 export type Kind = 'weight' | 'reps' | 'time' | 'distance'
@@ -193,13 +193,7 @@ export function createFitnessApi(client: SupabaseClient, userId: string) {
     },
     /** The picture itself, as text an image element can show. There is no public address for it. */
     readPhoto: async (path: string) => {
-      const picture = check<Blob>(await files.download(path))
-      return new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(new UserError('This photo could not be opened.'))
-        reader.readAsDataURL(new Blob([picture], { type: 'image/jpeg' }))
-      })
+      return asDataUrl(check<Blob>(await files.download(path)))
     },
 
     goals: () =>

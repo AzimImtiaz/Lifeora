@@ -12,7 +12,7 @@ import { useToday } from '../lib/useToday'
 import { BODY_FIELDS, BODY_KEYS, type BodyField, type Measurement, type Photo } from './api'
 import { useFitness } from './FitnessLayout'
 import { MeasurementForm, PhotoForm } from './forms'
-import { preparePhoto } from './photo'
+import { preparePhoto } from '../lib/picture'
 import { POSES, latestOf } from './shared'
 
 const SPANS = { '90': '3 months', '365': '1 year', all: 'All' }

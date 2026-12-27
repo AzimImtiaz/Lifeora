@@ -15,11 +15,44 @@
   --danger: #ff9a94;
   --scrim: rgb(4 8 14 / 0.65);
 
+  --sidebar: 232px;
+
+  /* The default look. src/appearance/engine.ts sets the same names from the user's preferences. */
+  --card: var(--surface);
+  --glass: none;
+  --sidebar-bg: transparent;
   --font: 'Hanken Grotesk Variable', 'Noto Sans Bengali', system-ui, sans-serif;
+  --font-heading: var(--font);
+  --font-width: 100%;
+  --heading-width: 100%;
+  --text-scale: 1;
+  --weight-shift: 0;
+  --heading-shift: 0;
+  --heading-scale: 1;
+  --leading: 1.5;
+  --tracking: 0em;
   --radius: 14px;
   --radius-small: 9px;
+  --radius-button: 9px;
+  --shadow: none;
+  --card-line: var(--line);
+  --card-pad: 20px;
   --gap: 16px;
-  --sidebar: 232px;
+  --row: 11px;
+  --control: 44px;
+  --page-width: 1180px;
+  --t-hover: 0.15s;
+  --t-button: 0.15s;
+  --t-card: 0.15s;
+  --t-sidebar: 0.15s;
+  --t-page: 0.21s;
+  --lift: 0px;
+  --press: 0.985;
+  --rise: 4px;
+  --page-a: page-a;
+  --page-b: page-b;
+  --card-in: card-in;
+  --loading: loading;
 }
 
 [data-theme='light'] {

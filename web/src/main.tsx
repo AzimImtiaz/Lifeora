@@ -1,6 +1,7 @@
-import '@fontsource-variable/hanken-grotesk'
+import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/app.css'
+import './styles/appearance.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'

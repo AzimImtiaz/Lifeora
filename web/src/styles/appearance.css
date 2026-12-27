@@ -1,0 +1,449 @@
+/* Motion. Times and names come from the preferences; the reduced-motion rule in app.css turns all of it off. */
+main[data-turn='0'] {
+  animation: var(--page-a) var(--t-page) ease-out;
+}
+main[data-turn='1'] {
+  animation: var(--page-b) var(--t-page) ease-out;
+}
+@keyframes page-a {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes page-b {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+.loading {
+  animation: var(--loading) 1.4s ease-in-out infinite alternate;
+}
+@keyframes loading {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Backgrounds. The group has the strength, so overlapping layers never cover more than the contrast rules allow. */
+.backdrop {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+.backdrop-layers {
+  position: absolute;
+  inset: 0;
+  opacity: var(--strength);
+}
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.backdrop i {
+  position: absolute;
+  animation: drift-a calc(var(--drift) * var(--pace, 1)) ease-in-out infinite alternate;
+  animation-play-state: var(--drifting);
+  will-change: transform;
+}
+.backdrop.gradient i {
+  inset: 0 -100% 0 0;
+  background: linear-gradient(105deg, var(--layer-1), var(--layer-2) 35%, var(--layer-3) 70%, var(--layer-1));
+  animation-name: slide;
+}
+.backdrop.aurora i,
+.backdrop.mesh i,
+.backdrop.glow i {
+  background: radial-gradient(closest-side, var(--tone), transparent);
+}
+.backdrop i:nth-child(1) {
+  --tone: var(--layer-1);
+}
+.backdrop i:nth-child(2) {
+  --tone: var(--layer-2);
+  animation-name: drift-b;
+}
+.backdrop i:nth-child(3) {
+  --tone: var(--layer-3);
+  animation-name: drift-c;
+}
+.backdrop i:nth-child(4) {
+  --tone: var(--layer-1);
+  animation-name: drift-b;
+}
+.backdrop.aurora i {
+  top: -35%;
+  left: -20%;
+  width: 95%;
+  height: 80%;
+  rotate: -14deg;
+}
+.backdrop.aurora i:nth-child(2) {
+  top: -25%;
+  left: 25%;
+}
+.backdrop.aurora i:nth-child(3) {
+  top: -10%;
+  left: 5%;
+  height: 60%;
+}
+.backdrop.mesh i {
+  top: -30%;
+  left: -20%;
+  width: 90%;
+  height: 100%;
+}
+.backdrop.mesh i:nth-child(2) {
+  left: 40%;
+}
+.backdrop.mesh i:nth-child(3) {
+  top: 35%;
+  left: 35%;
+}
+.backdrop.mesh i:nth-child(4) {
+  top: 40%;
+  left: -25%;
+}
+.backdrop.glow i {
+  top: -45%;
+  left: 15%;
+  width: 70%;
+  height: 90%;
+  animation-name: breathe;
+}
+.backdrop.glow i:nth-child(2) {
+  top: 60%;
+  left: 50%;
+}
+.backdrop.shift i {
+  inset: 0;
+  background: linear-gradient(160deg, var(--tone), transparent 75%);
+  animation-name: fade;
+  animation-delay: calc(var(--drift) * -0.33);
+  will-change: opacity;
+}
+.backdrop.shift i:nth-child(1) {
+  animation-delay: 0s;
+}
+.backdrop.shift i:nth-child(3) {
+  animation-delay: calc(var(--drift) * -0.66);
+}
+.backdrop.minimal i {
+  inset: -48px;
+  background: linear-gradient(var(--layer-1) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, var(--layer-1) 1px, transparent 1px) 0 0 / 48px 48px;
+  opacity: 0.35;
+  animation-name: grid;
+  animation-timing-function: linear;
+  animation-direction: normal;
+}
+.backdrop.particles i {
+  bottom: -12px;
+  border-radius: 50%;
+  background: var(--tone, var(--layer-2));
+  animation-name: float;
+  animation-timing-function: linear;
+  animation-direction: normal;
+  animation-delay: calc(var(--drift) * var(--pace) * var(--wait));
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes drift-a {
+  to {
+    transform: translate(14%, 10%) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-16%, 8%) scale(0.92);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate(10%, -12%) scale(1.1);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scale(1.18);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0.05;
+  }
+}
+@keyframes grid {
+  to {
+    transform: translate(48px, 48px);
+  }
+}
+@keyframes float {
+  from {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-105vh);
+  }
+}
+
+/* Personalization Studio */
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  align-items: start;
+  gap: 24px;
+}
+.studio-side {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 14px;
+}
+.studio .card:hover {
+  transform: none;
+}
+.studio .segments,
+.studio-sections {
+  flex-wrap: wrap;
+  height: auto;
+}
+.studio-sections {
+  margin-bottom: 20px;
+}
+.control {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.control legend,
+.control > .control-name {
+  margin-bottom: 8px;
+  font-weight: calc(550 + var(--weight-shift));
+}
+.control + .control,
+.control + .field,
+.field + .control,
+.control + .notice,
+.notice + .control {
+  margin-top: 22px;
+}
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.slider input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--accent);
+}
+.slider output {
+  min-width: 48px;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+.tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: end;
+  min-height: 60px;
+  padding: 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.tile:hover {
+  background: var(--raised);
+}
+.tile:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tile:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tile input {
+  position: absolute;
+  opacity: 0;
+}
+.tile .sample {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.swatch {
+  display: flex;
+  height: 34px;
+  overflow: hidden;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+}
+.swatch span {
+  flex: 1;
+}
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.colors label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.colors input {
+  width: 48px;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.switches {
+  display: grid;
+  gap: 4px;
+}
+.switches label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.switches input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+/* The preview gets its own copy of every variable, so the page around it keeps the applied look. */
+.preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--control-line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: calc(400 + var(--weight-shift)) calc(15px * var(--text-scale)) / var(--leading) var(--font);
+  font-stretch: var(--font-width);
+  letter-spacing: var(--tracking);
+}
+.preview .backdrop {
+  position: absolute;
+}
+.preview-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.preview .card:hover {
+  transform: translateY(var(--lift));
+}
+.preview-title {
+  font: calc(650 + var(--heading-shift)) calc(26px * var(--text-scale) * var(--heading-scale)) / 1.2 var(--font-heading);
+  font-stretch: var(--heading-width);
+  letter-spacing: calc(-0.02em + var(--tracking));
+}
+.preview-nav {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--sidebar-bg);
+}
+.preview-nav span {
+  padding: 6px 12px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+.preview-nav .on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.preview .bar-chart {
+  height: 110px;
+}
+@media (max-width: 960px) {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .studio-side {
+    display: contents;
+  }
+  /* The preview stays in view above the controls. The rest of it can be scrolled. */
+  .preview {
+    order: -1;
+    padding: 0;
+  }
+  .preview-body {
+    max-height: 230px;
+    overflow: hidden auto;
+    padding: 14px;
+  }
+  .studio-actions {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
+    padding: 10px 0;
+    background: var(--bg);
+  }
+}
+@media (max-width: 960px) and (min-height: 600px) {
+  .preview {
+    position: sticky;
+    z-index: 4;
+    top: 8px;
+  }
+}
+@media (max-width: 720px) {
+  .backdrop.particles i:nth-child(n + 13) {
+    display: none;
+  }
+  .studio-actions {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+/* Room for what is still loading, so the cards below it do not jump. */
+.card > .loading {
+  min-height: 150px;
+}
+.card.wide > .loading {
+  min-height: 380px;
+}

@@ -14,7 +14,7 @@ import { MODULES } from '../modules'
 export function Dashboard() {
   const auth = useAuth()
   if (auth.status === 'signedIn') return <AccountDashboard key={auth.user.id} client={auth.client} userId={auth.user.id} />
-  if (auth.status === 'loading') return <p role="status">Loading</p>
+  if (auth.status === 'loading') return <p className="loading" role="status">Loading</p>
   return (
     <>
       <ClassicDashboard />

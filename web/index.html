@@ -15,15 +15,22 @@
     <title>LIFEORA</title>
     <style>
       /* Shown until the app has started. */
-      .boot { display: grid; min-height: 100vh; place-items: center; background: #0d1522; }
-      [data-theme='light'] .boot { background: #f3f6f9; }
+      .boot { display: grid; min-height: 100vh; place-items: center; background: var(--bg, #0d1522); }
+      [data-theme='light'] .boot { background: var(--bg, #f3f6f9); }
     </style>
     <script>
-      // Applies the saved theme before the first paint. Keep in step with src/lib/theme.ts.
+      // Applies the saved look before the first paint. src/appearance/store.ts prepares it.
       try {
-        var theme = localStorage.getItem('syntra-theme')
-        if (theme === 'system') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-        if (theme === 'light') document.documentElement.dataset.theme = 'light'
+        var saved = JSON.parse(localStorage.getItem('lifeora-appearance') || 'null')
+        var system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        if (saved && saved.looks) {
+          var look = saved.looks[system]
+          document.documentElement.dataset.theme = look.scheme
+          for (var name in look.vars) document.documentElement.style.setProperty(name, look.vars[name])
+        } else {
+          var theme = localStorage.getItem('syntra-theme')
+          if ((theme === 'system' ? system : theme) === 'light') document.documentElement.dataset.theme = 'light'
+        }
       } catch (e) {}
     </script>
   </head>

@@ -25,7 +25,7 @@ export function ProjectPage() {
       {project ? (
         <Details key={project.id} project={project} />
       ) : pending ? (
-        <p role="status">Loading</p>
+        <p className="loading" role="status">Loading</p>
       ) : (
         <EmptyState icon={ArrowLeft} title="Project not found">
           The project may have been deleted.

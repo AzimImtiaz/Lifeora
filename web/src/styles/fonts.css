@@ -1,0 +1,24 @@
+/* Open Font License. These rules only name the files: a browser downloads a font when text on the page first uses it. */
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/roboto';
+@import '@fontsource/poppins/300.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/plus-jakarta-sans';
+/* Shown for Bahnschrift where it is not installed. */
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource-variable/sofia-sans-semi-condensed';
+@import '@fontsource-variable/sofia-sans-condensed';
+
+/* The copy installed with Windows, never a file of ours. Named this way the browser offers all its weights and widths. */
+@font-face {
+  font-family: 'Bahnschrift Variable';
+  src: local('Bahnschrift');
+  font-weight: 300 700;
+  font-stretch: 75% 100%;
+}

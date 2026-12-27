@@ -112,7 +112,7 @@ const Incomplete = () => <p className="muted spaced">Some modules could not be l
 
 function Agenda({ modules, today, state }: { modules: Modules; today: string; state: State }) {
   const items = agendaOf(modules, today)
-  if (state === 'loading') return <p role="status">Loading</p>
+  if (state === 'loading') return <p className="loading" role="status">Loading</p>
   return (
     <>
       {items.length > 0 && (
@@ -147,7 +147,7 @@ function Agenda({ modules, today, state }: { modules: Modules; today: string; st
 
 function Activity({ modules, state }: { modules: Modules; state: State }) {
   const records = activityOf(modules)
-  if (state === 'loading') return <p role="status">Loading</p>
+  if (state === 'loading') return <p className="loading" role="status">Loading</p>
   return (
     <>
       {records.length > 0 && <RecordList records={records} icons />}
