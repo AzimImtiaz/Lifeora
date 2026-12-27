@@ -97,7 +97,7 @@ export function Recurring() {
                             label={item.active ? 'Pause' : 'Resume'}
                             ariaLabel={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
                             title={item.active ? 'Pause' : 'Resume'}
-                            message={item.active ? `${item.name} is no longer shown as due. You can resume it later.` : `${item.name} is active again${due ? `. It is ${dueLabel(due, today).toLowerCase()}; edit the date if that is no longer right` : ''}.`}
+                            message={item.active ? `${item.name} is no longer shown as due. You can resume it later.` : `${item.name} is active again${due ? `. It is ${dueLabel(due, today).replace(/^./, (letter) => letter.toLowerCase())}; edit the date if that is no longer right` : ''}.`}
                             onConfirm={() => done(api.updateRecurring(item.id, { active: !item.active }))}
                           />
                           <ConfirmButton

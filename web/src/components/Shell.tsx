@@ -95,7 +95,8 @@ function Frame() {
     previousPath.current = pathname
     menu.current?.close()
     window.scrollTo(0, 0)
-    main.current?.focus({ preventScroll: true })
+    // The search page has already put the cursor in its field.
+    if (!(document.activeElement instanceof HTMLInputElement && main.current?.contains(document.activeElement))) main.current?.focus({ preventScroll: true })
     setTurn((value) => 1 - value)
   }, [pathname])
 

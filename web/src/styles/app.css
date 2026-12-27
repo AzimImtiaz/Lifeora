@@ -2045,3 +2045,52 @@ h2 {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+.record-table td {
+  padding-left: 14px;
+}
+/* On a phone each record becomes a small list of its values, as the columns would not fit. */
+@media (max-width: 720px) {
+  .record-table,
+  .record-table tbody {
+    display: block;
+  }
+  .record-table thead {
+    display: none;
+  }
+  .record-table tr {
+    display: grid;
+    gap: 6px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .record-table tr:first-child {
+    border-top: 0;
+  }
+  .record-table tbody :is(th, td, .number) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    text-align: right;
+  }
+  .record-table td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 40%;
+    color: var(--muted);
+    text-align: left;
+  }
+  .record-table td[data-label]:empty {
+    display: none;
+  }
+  .record-table td:last-child {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 720px) {
+  .page-header .actions .button {
+    flex: 1;
+    width: auto;
+  }
+}

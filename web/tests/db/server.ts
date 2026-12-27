@@ -123,6 +123,8 @@ export async function createTestServer() {
     const body = await request.text()
     try {
       const result = await database.as(user, (tx) => run(tx, request.method, url, body, request.headers.get('prefer') ?? ''), token ?? {})
+      // The sign-in service and the database are one in the real thing.
+      if (url.pathname.endsWith('/rpc/delete_my_account')) auth.accounts.splice(0, Infinity, ...auth.accounts.filter((account) => account.id !== user))
       if (!result) return reply(null, 204)
       if (!request.headers.get('accept')?.includes('vnd.pgrst.object')) return reply(result, 200)
       const rows = JSON.parse(result) as unknown[]

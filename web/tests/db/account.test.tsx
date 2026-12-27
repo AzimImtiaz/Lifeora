@@ -44,6 +44,7 @@ it('finds entries of every module by their words, only one’s own, and treats s
   act(() => void fireEvent.keyDown(window, { key: 'k', ctrlKey: true }))
   const box = await screen.findByLabelText('Words to look for')
   expect(router.state.location.pathname).toBe('/search')
+  await waitFor(() => expect(box).toHaveFocus())
   await userEvent.type(box, 'blue')
   for (const name of ['Blue physics', 'Blue light', 'Paint blue wall', 'Blue pen', 'Blue Student', 'Blue run', 'Blueberries', 'Mood']) expect(await screen.findByRole('link', { name })).toBeVisible()
   expect(screen.queryByText('Blue secret')).not.toBeInTheDocument()
@@ -96,6 +97,10 @@ it('deletes the account from the page, with its files, and leaves others alone',
   expect(server.files.size).toBe(0)
   expect((await server.database.db.query('select 1 from auth.users where id = $1', [amina])).rows).toEqual([])
   expect(await count('public.tasks')).toBe(1)
+  await userEvent.type(screen.getByLabelText('Email'), AMINA)
+  await userEvent.type(screen.getByLabelText('Password'), PASSWORD)
+  await press('Sign in')
+  await screen.findByText('The email or password is incorrect.')
 }, 60_000)
 
 it('reminds of a backup when one is due, and exports readable entries', async () => {

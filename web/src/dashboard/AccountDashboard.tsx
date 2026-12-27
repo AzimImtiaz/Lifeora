@@ -110,7 +110,7 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
       <Section title="Trackers" to="/trackers" remote={trackers}>
         {(data) => <TrackersCard data={data} today={today} />}
       </Section>
-      <Card title="Recent activity" className="activity">
+      <Card title="Recent activity" className="wide activity">
         <Activity modules={modules} state={state} />
       </Card>
       <Card title="Last 7 days" className="full">
@@ -381,7 +381,7 @@ function BillsCard({ data, today, currency }: { data: Loaded<'bills'>; today: st
             <li key={item.id}>
               <div>
                 <strong>{item.name}</strong>
-                <span className={item.next_due_on < today ? 'status-text late' : undefined}>{`${formatMoney(item.amount, item.currency)}, ${dueLabel(item.next_due_on, today).toLowerCase()}`}</span>
+                <span className={item.next_due_on < today ? 'status-text late' : undefined}>{`${formatMoney(item.amount, item.currency)}, ${dueLabel(item.next_due_on, today).replace(/^./, (letter) => letter.toLowerCase())}`}</span>
               </div>
             </li>
           ))}

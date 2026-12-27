@@ -102,7 +102,7 @@ function Page({ client, id }: { client: SupabaseClient; id: string }) {
                   </div>
                 }
               />
-              {tracker.description && <p className="muted">{tracker.description}</p>}
+              {tracker.description && <p className="muted card-line">{tracker.description}</p>}
               <div className="stack">
                 <Segments label="Show" options={{ records: 'Records', analytics: 'Analytics', goals: 'Goals', fields: 'Fields' }} value={view} onChange={setView} />
                 {view === 'records' && <Records {...props} />}
@@ -174,7 +174,7 @@ function Records({ api, tracker, fields, records, currency, today, done }: PartP
       {found.length ? (
         <Card title={found.length === records.length ? 'All records' : 'Matching records'} aside={<span className="muted">{formatNumber(found.length)}</span>}>
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table record-table">
               <thead>
                 <tr>
                   <th scope="col">Date</th>
@@ -193,7 +193,7 @@ function Records({ api, tracker, fields, records, currency, today, done }: PartP
                   <tr key={record.id}>
                     <th scope="row">{formatDate(record.recorded_on)}</th>
                     {columns.map((field) => (
-                      <td key={field.id} className={isNumeric(field) ? 'number' : 'long-cell'}>
+                      <td key={field.id} data-label={field.label} className={isNumeric(field) ? 'number' : 'long-cell'}>
                         {formatValue(field, record.data[field.id], currency)}
                       </td>
                     ))}

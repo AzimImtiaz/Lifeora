@@ -112,7 +112,7 @@ function DebtCard({ debt, onChange }: { debt: OpenDebt; onChange: () => void }) 
         {[DIRECTIONS[debt.direction], `since ${formatDate(debt.started_on)}`, debt.left > 0 && debt.due_on && `${late ? 'was due' : 'due'} ${formatDate(debt.due_on)}`].filter(Boolean).join(', ')}
       </p>
       <Meter label={debt.left > 0 ? `${show(debt.left)} left` : 'Settled'} value={`${show(paid)} of ${show(debt.amount)} paid`} percent={Math.min(100, Math.floor((paid / debt.amount) * 100))} />
-      {debt.notes && <p className="muted">{debt.notes}</p>}
+      {debt.notes && <p className="muted spaced">{debt.notes}</p>}
       {debt.left > 0 && (
         <ModalButton label="Record payment" ariaLabel={`Record payment: ${debt.person}`} title={`Payment: ${debt.person}`}>
           {(close) => (

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { cpSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -42,11 +43,45 @@ function classicApp(): Plugin {
   }
 }
 
+/**
+ * Tells the browser which places the finished app may load from or talk to. Anything else is refused,
+ * so text that somebody saved can never run as a program or send data elsewhere.
+ */
+function contentPolicy(supabaseUrl: string | undefined): Plugin {
+  return {
+    name: 'lifeora-content-policy',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code = '']) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+        const server = supabaseUrl ? new URL(supabaseUrl).origin : ''
+        const policy = {
+          'default-src': ["'self'"],
+          'script-src': ["'self'", ...inline, 'https://accounts.google.com/gsi/client'],
+          // The chosen colors and sizes are written as styles on elements.
+          'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
+          'img-src': ["'self'", 'data:', 'blob:'],
+          'font-src': ["'self'", 'data:'],
+          'connect-src': ["'self'", server, 'https://www.googleapis.com', 'https://accounts.google.com/gsi/'],
+          'frame-src': ['https://accounts.google.com/gsi/'],
+          'object-src': ["'none'"],
+          'base-uri': ["'self'"],
+          'form-action': ["'self'"],
+        }
+        const content = Object.entries(policy).map(([name, places]) => `${name} ${places.filter(Boolean).join(' ')}`).join('; ')
+        return html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${content}" />`)
+      },
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   // Stops the build if a secret key was put where the public one belongs.
-  readSupabaseConfig(loadEnv(mode, import.meta.dirname, 'VITE_SUPABASE_'))
+  const env = loadEnv(mode, import.meta.dirname, 'VITE_SUPABASE_')
+  readSupabaseConfig(env)
   return {
-    plugins: [react(), classicApp()],
+    plugins: [react(), classicApp(), contentPolicy(env.VITE_SUPABASE_URL)],
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
