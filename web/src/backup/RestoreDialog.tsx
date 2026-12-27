@@ -79,7 +79,6 @@ function Preview({ opened: { plan, backup }, restore, onClose }: { opened: Opene
   const nothing = !add && !withSettings
   return (
     <div className="form">
-      {!plan.sameAccount && <p className="notice">This backup was made from another LIFEORA account. Its entries are copied into yours.</p>}
       <Figures figures={[['Will be added', formatNumber(add)], ['Already there', formatNumber(same + changed)], ['Files to add', formatNumber(plan.uploads.length)]]} />
       {plan.areas.length > 0 && (
         <div className="table-scroll">

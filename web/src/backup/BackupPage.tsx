@@ -186,9 +186,11 @@ function DriveFiles({ drive, userId, made, open }: PlaceProps & { drive: Drive; 
         </span>
       </div>
       <div className="actions">
-        <button className="button" type="button" disabled={busy} aria-label={`Restore ${file.name}`} onClick={() => during('Downloading from Google Drive', async () => open(await drive.download(file.id), file.name))}>
-          Restore
-        </button>
+        {file.account === userId && (
+          <button className="button" type="button" disabled={busy} aria-label={`Restore ${file.name}`} onClick={() => during('Downloading from Google Drive', async () => open(await drive.download(file.id), file.name))}>
+            Restore
+          </button>
+        )}
         <ConfirmButton
           className="small-button"
           label="Delete"

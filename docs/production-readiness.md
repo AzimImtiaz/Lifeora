@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 16 migrations. Its sign-in settings are not applied yet, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 16 migrations. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 

@@ -26,7 +26,6 @@ export interface Upload {
   type: string
 }
 export interface Plan {
-  sameAccount: boolean
   entries: Rows
   areas: [area: Area, counts: Counts][]
   total: Counts
@@ -65,7 +64,7 @@ export function readContents(data: unknown): Contents {
   return data as unknown as Contents
 }
 
-/** The same text always gives the same id, so a restore that is repeated never adds anything twice. */
+/** The same text always gives the same name, so a file that an interrupted restore left behind is used again. */
 async function idFrom(text: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))).slice(0, 16)
   bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x80
@@ -81,12 +80,8 @@ const looksSame = (a: Row, b: Row) => Object.keys(a).every((key) => IGNORED.incl
 
 /**
  * Works out what a restore would add. It never plans to change or remove anything in the account.
- * Entries of another account get new ids, because ids are unique across all users.
  */
-export async function planRestore({ account, tables, settings }: Contents, { files }: Pick<Unlocked, 'files'>, current: Rows, userId: string): Promise<Plan> {
-  const sameAccount = account === userId
-  const fresh = new Map<string, string>()
-  if (!sameAccount) await Promise.all(Object.values(tables).flat().map(async ({ id }) => fresh.set(id, await idFrom(`${userId} ${id}`))))
+export async function planRestore({ tables, settings }: Contents, { files }: Pick<Unlocked, 'files'>, current: Rows, userId: string): Promise<Plan> {
   const stored = new Set(files.map((file) => file.path))
   /** Per table: which entry now stands for the one in the backup, and how the account will look afterwards. */
   const now = new Map<string, Map<string, string>>()
@@ -115,12 +110,12 @@ export async function planRestore({ account, tables, settings }: Contents, { fil
 
     for (const saved of tables[name] ?? []) {
       if (isTuitionIncome(name, saved)) continue
-      const row = without({ ...saved, id: fresh.get(saved.id) ?? saved.id }, COMPUTED)
+      const row = without(saved, COMPUTED)
       let complete = true
       for (const [column, [table, otherwise]] of Object.entries(refs)) {
         const old = row[column]
         if (typeof old !== 'string') continue
-        const found = now.get(table)?.get(old) ?? (sameAccount && after.get(table)?.has(old) ? old : undefined)
+        const found = now.get(table)?.get(old) ?? (after.get(table)?.has(old) ? old : undefined)
         if (found) row[column] = found
         else if (otherwise === 'unlink') row[column] = null
         else complete = false
@@ -185,5 +180,5 @@ export async function planRestore({ account, tables, settings }: Contents, { fil
   const settingsUpload = look.image && stored.has(look.image) ? await copyOf(look.image, 'background', 'image/jpeg') : undefined
   if (chosen.appearance !== undefined) chosen.appearance = isObject(chosen.appearance) && Object.keys(chosen.appearance).length ? { ...look, image: settingsUpload?.to ?? null } : {}
   if (chosen.saved_themes !== undefined) chosen.saved_themes = parseThemes(chosen.saved_themes)
-  return { sameAccount, entries, areas, total, uploads, settings: chosen, settingsUpload }
+  return { entries, areas, total, uploads, settings: chosen, settingsUpload }
 }

@@ -56,6 +56,7 @@ async function run(tx: Transaction, method: string, url: URL, body: string, pref
     return json(`select coalesce(json_agg(r), '[]')::text as body from (select ${columns} from ${table} ${where(params)} ${paging(params)}) r`)
   }
   if (method === 'DELETE') {
+    if (wantsRows) return json(`with changed as (delete from ${table} ${where(params)} returning *) select coalesce(json_agg(r), '[]')::text as body from (select ${columns} from changed) r`)
     await tx.query(`delete from ${table} ${where(params)}`)
     return ''
   }

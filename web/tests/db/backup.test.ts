@@ -60,6 +60,15 @@ async function fill(who: Person) {
 const wipe = async ({ id }: Person) => {
   for (const { name } of [...TABLES].reverse()) await server.database.db.query(name === 'transactions' ? `delete from public.transactions where user_id = $1 and tuition_payment_id is null` : `delete from public.${name} where user_id = $1`, [id])
 }
+/** Someone whose entries and files are gone, with the backup made before. */
+async function afterLoss() {
+  const who = await person()
+  await fill(who)
+  const backup = await who.api.create(PASSWORD, quiet)
+  await wipe(who)
+  await who.client.storage.from('attachments').remove(filesOf(who).map((path) => path.replace('attachments/', '')))
+  return { who, backup }
+}
 const open = async (who: Person, made: Made) => who.api.open(await inspect(made.blob), PASSWORD, quiet)
 const restore = async (who: Person, made: Made, settings = false) => who.api.restore(await open(who, made), settings, quiet)
 
@@ -184,27 +193,18 @@ it('uses an entry with the same name instead of adding a second one', async () =
   expect(after.daily_checkins?.map((row) => row.sleep_hours)).toEqual([4])
 })
 
-it('copies a backup into another account without touching the first one, and only once', async () => {
+it('refuses a backup from another account, even with its password', async () => {
   const who = await person()
-  const before = await everything(from)
-  const { plan } = await open(who, made)
-  expect(plan.sameAccount).toBe(false)
-  expect(await restore(who, made, true)).toBe(made.entries)
-  expect(await restore(who, made, true)).toBe(0)
-  expect(await everything(from)).toEqual(before)
-  const after = await everything(who)
-  for (const { name } of TABLES) expect(after[name]?.length, name).toBe(before[name]?.length)
-  const [record] = after.tracker_records ?? []
-  expect(Object.keys(record?.data as object)).toEqual([after.tracker_fields?.[0]?.id])
-  expect(after.tasks?.[0]?.id).not.toBe(ids.tasks)
-  expect(after.subtasks?.[0]?.task_id).toBe(after.tasks?.[0]?.id)
-  expect(filesOf(who)).toHaveLength(3)
-  expect(JSON.stringify(after)).not.toContain(from.id)
+  const [mine, theirs] = [await everything(who), await everything(from)]
+  await expect(open(who, made)).rejects.toThrow(/belongs to another LIFEORA account/)
+  expect(await everything(who)).toEqual(mine)
+  expect(await everything(from)).toEqual(theirs)
+  expect(filesOf(who)).toEqual([])
 })
 
 it('adds nothing when a restore is interrupted, and finishes on the next attempt', async () => {
-  const who = await person()
-  const opened = await open(who, made)
+  const { who, backup } = await afterLoss()
+  const opened = await open(who, backup)
   const nothing = await everything(who)
   // The connection drops after the first file.
   let uploads = 0
@@ -218,32 +218,32 @@ it('adds nothing when a restore is interrupted, and finishes on the next attempt
   expect(await everything(who)).toEqual(nothing)
   expect(filesOf(who)).toHaveLength(3)
   intercept = undefined
-  expect(await restore(who, made, true)).toBe(made.entries)
+  expect(await restore(who, backup, true)).toBe(backup.entries)
   expect(filesOf(who)).toHaveLength(3)
 }, 20_000)
 
 it('notices when the work was done although the answer got lost', async () => {
-  const who = await person()
-  const opened = await open(who, made)
+  const { who, backup } = await afterLoss()
+  const opened = await open(who, backup)
   intercept = async (request) => {
     if (!request.url.includes('/rpc/')) return undefined as never
     await server.handle(request)
     throw new TypeError('Failed to fetch')
   }
-  expect(await who.api.restore(opened, true, quiet)).toBe(made.entries)
+  expect(await who.api.restore(opened, true, quiet)).toBe(backup.entries)
   expect(filesOf(who)).toHaveLength(3)
   expect((await everything(who)).tasks).toHaveLength(1)
 })
 
 it('saves all entries or none, and keeps files another tab uses', async () => {
-  const who = await person()
-  const opened = await open(who, made)
+  const { who, backup } = await afterLoss()
+  const opened = await open(who, backup)
   // The same backup is restored in another tab between the preview and the confirmation, but its last file is uploaded here.
   let first = true
   intercept = async (request) => {
     if (!request.url.includes('/rpc/') || !first) return undefined as never
     first = false
-    await restore(who, made, true)
+    await restore(who, backup, true)
     return undefined as never
   }
   await expect(who.api.restore(opened, true, quiet)).rejects.toThrow(/changed in the meantime, so nothing was added/)

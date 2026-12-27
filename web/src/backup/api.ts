@@ -86,6 +86,7 @@ export function createBackupApi(client: SupabaseClient, userId: string) {
       tell('Opening the backup')
       const backup = await unlock(locked, password)
       const contents = readContents(backup.data)
+      if (contents.account !== userId) throw new UserError('This backup belongs to another LIFEORA account, so it cannot be restored here. Sign in with the account it was made from.')
       const found = await plan(backup, contents, tell)
       tell('Testing the restore')
       await send(found, false, true)

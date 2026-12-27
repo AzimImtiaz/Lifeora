@@ -36,7 +36,7 @@ Use a new, empty project. If you already have one with data in it, stop and make
    ```
 
 7. Run `npm run dev -- --host 127.0.0.1` in `web/`, open `http://127.0.0.1:5173` and create two test accounts.
-8. Check accounts, syncing, privacy and file storage with them. The passwords are not shown or stored. The first account's look is put back and the test file is removed.
+8. Check accounts, syncing, every table, privacy, file storage, backup and restore with them. The passwords are not shown or stored. The first account must be empty; the test entries and files are removed at the end.
 
    ```
    npm run check:live -- --accounts
@@ -51,8 +51,8 @@ Use a new, empty project. If you already have one with data in it, stop and make
 Backups to a phone or computer need no setup beyond the migrations. For Google Drive, the app needs a client ID. This is separate from signing in: it only allows storing files.
 
 1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable the **Google Drive API**.
-2. Under **Google Auth Platform**, set the app name and contact address, and add the scope `https://www.googleapis.com/auth/drive.file`. While the app is in testing, add each person who may use it as a test user.
-3. Create a client of the type **Web application**. Under **Authorized JavaScript origins**, add `http://127.0.0.1:5173`, `http://localhost:5173` and later the address of the hosted app. No redirect address is needed.
+2. Under **Google Auth Platform**, set the app name and contact address, and add the scope `https://www.googleapis.com/auth/drive.file` under **Data Access**. Under **Audience**, choose **External**; while the app is in testing, add each person who may use it as a test user.
+3. Create a client of the type **Web application**. Under **Authorized JavaScript origins**, add `http://127.0.0.1:5173`, `http://localhost:5173` and later the address of the hosted app. No redirect address is needed. A change can take from 5 minutes to a few hours to work.
 4. Put the **client ID** in `web/.env.local` as `VITE_GOOGLE_CLIENT_ID` and restart the app. It is public. The app does not use the client secret, so do not copy it anywhere.
 5. Try it with a real Google account: connect, save, restore, delete, disconnect. The automated tests only imitate Google.
 

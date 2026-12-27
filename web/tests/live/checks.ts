@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { DEFAULTS, type Preferences } from '../../src/appearance/preferences.ts'
 import { createAppearanceApi } from '../../src/appearance/store.ts'
+import { checkData, checkIntruder, removeData } from './data.ts'
 
 const MIGRATIONS = resolve(import.meta.dirname, '../../../supabase/migrations')
 const BUCKET = 'attachments'
@@ -67,7 +68,7 @@ export async function checkSetup({ url, key, connect, fetch }: Target, report: R
   report('The backup migration is applied', restore?.code === '42501' ? 'pass' : 'fail', restore?.code === '42501' ? undefined : restore ? said(restore) : 'Visitors can call it.')
 }
 
-/** Uses two test accounts. Puts the first one's look back and removes the file it adds. */
+/** Uses two test accounts. Puts the first one's look back and removes the entries and files it adds. */
 export async function checkAccounts({ url, connect }: Target, [first, second]: [Login, Login], report: Report) {
   const step = async (name: string, work: () => Promise<boolean | string>) => {
     try {
@@ -176,6 +177,14 @@ export async function checkAccounts({ url, connect }: Target, [first, second]: [
       if (error) throw error
       return JSON.stringify((await profile()).data) === JSON.stringify(before.data)
     })
+    const made = await checkData(desktop, report)
+    if (made) {
+      try {
+        await checkIntruder(other, made, report)
+      } finally {
+        await removeData(desktop, made, report)
+      }
+    }
     for (const session of [desktop, other]) await session.client.auth.signOut({ scope: 'local' })
   }
 }
