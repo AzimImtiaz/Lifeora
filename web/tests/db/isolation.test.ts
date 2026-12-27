@@ -37,7 +37,12 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   workout_sets: (id) => ({ workout_id: id.workouts, exercise_id: id.exercises, reps: 8, weight_kg: 30 }),
   body_measurements: () => ({ measured_on: day, weight_kg: 64.5 }),
   progress_photos: (id) => ({ taken_on: day, path: `${id.user}/${crypto.randomUUID()}` }),
-  meals: () => ({ eaten_on: day, calories: 700 }),
+  foods: () => ({ name: 'Rice', calories: 130 }),
+  planned_meals: (id) => ({ food_id: id.foods, planned_on: day, meal_type: 'lunch', name: 'Rice' }),
+  meal_plans: () => ({ name: 'Simple week' }),
+  meal_plan_items: (id) => ({ plan_id: id.meal_plans, food_id: id.foods, meal_type: 'lunch', name: 'Rice' }),
+  meals: (id) => ({ food_id: id.foods, planned_id: id.planned_meals, eaten_on: day, calories: 700 }),
+  water_logs: () => ({ drunk_on: day, amount_ml: 250 }),
   routines: () => ({ name: 'Morning' }),
   habits: (id) => ({ routine_id: id.routines, name: 'Read' }),
   habit_logs: (id) => ({ habit_id: id.habits, done_on: day }),
@@ -56,7 +61,7 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   dashboard_widgets: () => ({ widget: 'tasks' }),
 }
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = { user: ALICE }
@@ -150,7 +155,8 @@ describe.each(TABLES)('%s', (table) => {
   it.each(parents)("cannot use another user's row as its %s", async (column, reference) => {
     const parent = String(reference).slice(4)
     // Trackers check their record's fields first, so an empty record isolates the reference itself.
-    const row = { ...ROWS[table]?.(alice), ...(table === 'tracker_records' && { data: {} }), [column]: bob[parent] }
+    // A planned meal is eaten once, so using it again would be refused before the other references are checked.
+    const row = { ...ROWS[table]?.(alice), ...(table === 'tracker_records' && { data: {} }), ...(table === 'meals' && { planned_id: null }), [column]: bob[parent] }
     // A user has one timer, so a second one would be refused before its references are checked.
     if (table === 'study_timers') await database.db.query('delete from public.study_timers where user_id = $1', [ALICE])
     await expect(database.insert(ALICE, table, row)).rejects.toThrow(/foreign key/)
