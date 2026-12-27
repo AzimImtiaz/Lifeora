@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has the first 15 migrations. Its sign-in settings and the backup migration are not applied yet, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 16 migrations. Its sign-in settings are not applied yet, and nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
@@ -11,7 +11,7 @@
 | Check | Locally | Live project |
 |---|---|---|
 | Migrations up to appearance | Pass | Applied without errors |
-| Backup migration (`restore_backup`) | Pass | Waiting for approval |
+| Backup migration (`restore_backup`) | Pass | Applied without errors, not tried yet |
 | Backup to a device and restore | Pass | Waiting |
 | Backup to Google Drive | Imitated | Waiting, needs a Google client ID |
 | Sign-up with a real confirmation email | Imitated | Waiting, by hand |
