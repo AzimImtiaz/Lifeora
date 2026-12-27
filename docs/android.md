@@ -2,7 +2,7 @@
 
 The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; it can no longer change once the app is in a store.
 
-**Status:** a debug APK was built on 27 December 2026. It has not been installed or tried on a phone yet.
+**Status:** a debug APK was built on 27 December 2026 and installs and starts on a phone with Android 15. Sign-in, backup and the back button have not been tried there yet.
 
 ## Build it on GitHub
 
