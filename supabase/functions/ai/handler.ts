@@ -1,8 +1,7 @@
 import { FEATURES } from './features.ts'
-import { createGemini } from './providers/gemini.ts'
-import { AiError, type AiProvider } from './providers/provider.ts'
+import { AiError } from './providers/provider.ts'
+import { SERVICES } from './providers/services.ts'
 
-const MODEL = 'gemini-3.5-flash-lite'
 /** In bytes. Enough for the longest prompt in any language. */
 const MAX_BODY = 20_000
 
@@ -25,7 +24,7 @@ const CORS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, x-supabase-api-version',
 }
-const STATUS = { not_signed_in: 401, no_access: 403, invalid: 400, too_long: 413, too_fast: 429, daily_limit: 429, everyone_limit: 429, not_set_up: 503, blocked: 422, quota: 429, busy: 503, setup: 503, timeout: 504, unavailable: 502, failed: 500, wrong_method: 405 }
+const STATUS = { not_signed_in: 401, no_access: 403, invalid: 400, too_long: 413, too_fast: 429, daily_limit: 429, everyone_limit: 429, not_set_up: 503, blocked: 422, quota: 429, credit: 503, busy: 503, setup: 503, timeout: 504, unavailable: 502, failed: 500, wrong_method: 405 }
 type Code = keyof typeof STATUS
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } })
@@ -71,10 +70,12 @@ export function createHandler({ env, fetch }: Surroundings) {
     return typeof id === 'string' && id ? id : undefined
   }
 
-  /** The one place that decides which service answers. */
-  function provider(): AiProvider | undefined {
-    const key = env('GEMINI_API_KEY')?.trim()
-    return key ? createGemini({ key, model: MODEL, fetch }) : undefined
+  const keyOf = (service: string) => env(SERVICES[service]?.secret ?? '')?.trim()
+  const offered = () => Object.keys(SERVICES).filter(keyOf)
+  function connect(service: string | undefined) {
+    const { model, connect } = SERVICES[service ?? ''] ?? {}
+    const key = service && keyOf(service)
+    return model && connect && key ? connect({ key, model, fetch }) : undefined
   }
 
   async function readQuestion(request: Request) {
@@ -87,28 +88,32 @@ export function createHandler({ env, fetch }: Surroundings) {
     } catch {
       return 'invalid'
     }
-    if (typeof body !== 'object' || body === null || Object.keys(body).some((name) => !['feature', 'prompt'].includes(name))) return 'invalid'
-    const { feature: name, prompt: raw } = body as Record<string, unknown>
+    if (typeof body !== 'object' || body === null || Object.keys(body).some((name) => !['feature', 'prompt', 'service'].includes(name))) return 'invalid'
+    const { feature: name, prompt: raw, service } = body as Record<string, unknown>
     if (typeof name !== 'string' || !Object.hasOwn(FEATURES, name) || typeof raw !== 'string') return 'invalid'
+    if (service !== undefined && !(typeof service === 'string' && Object.hasOwn(SERVICES, service))) return 'invalid'
     // Invisible control characters can hide text from the person who pasted it.
     const prompt = raw.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (character) => ('\n\t'.includes(character) ? character : '')).trim()
     const feature = FEATURES[name]
     if (!prompt || !feature) return 'invalid'
     if (prompt.length > feature.maxPrompt) return 'too_long'
-    return { name, feature, prompt }
+    return { name, feature, prompt, chosen: service ?? offered()[0] }
   }
 
   async function answer(request: Request): Promise<Response> {
     if (!['GET', 'POST'].includes(request.method)) return refuse('wrong_method')
     const person = await whoAsks(request)
     if (!person) return refuse('not_signed_in')
-    if (request.method === 'GET') return reply(allowanceOf((await database('ai_status', { person })) as Allowance))
+    if (request.method === 'GET') {
+      const status = (await database('ai_status', { person })) as Allowance
+      return reply({ ...allowanceOf(status), services: status.allowed ? offered() : [] })
+    }
 
     const question = await readQuestion(request)
     if (typeof question === 'string') return refuse(question)
-    const service = provider()
+    const { name, feature, prompt, chosen } = question
+    const service = connect(chosen)
     if (!service) return refuse('not_set_up')
-    const { name, feature, prompt } = question
     const reserved = (await database('reserve_ai_request', { person, for_feature: name })) as Allowance
     if (reserved.refused) return refuse(reserved.refused, allowanceOf(reserved))
     const finish = (outcome: string, inputTokens = 0, outputTokens = 0) =>
@@ -118,7 +123,7 @@ export function createHandler({ env, fetch }: Surroundings) {
     try {
       const { text, cut, inputTokens, outputTokens } = await service.generate({ instructions: feature.instructions, prompt, maxOutputTokens: feature.maxOutputTokens })
       await finish('done', inputTokens, outputTokens)
-      return reply({ text, cut, ...allowanceOf(reserved) })
+      return reply({ text, cut, service: chosen, ...allowanceOf(reserved) })
     } catch (error) {
       const problem = error instanceof AiError ? error.problem : 'failed'
       console.error('ai:', describe(error))

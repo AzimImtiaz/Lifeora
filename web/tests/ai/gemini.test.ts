@@ -57,11 +57,11 @@ it.each([
   [429, 'quota_exceeded', 'quota'],
   [429, 'rate_limit_exceeded', 'busy'],
   [401, 'authentication', 'setup'],
-  [402, 'payment_required', 'setup'],
+  [402, 'payment_required', 'credit'],
   [403, 'permission_denied', 'setup'],
   [404, 'model_not_found', 'setup'],
   [500, 'api_error', 'unavailable'],
-  [503, 'service_unavailable', 'unavailable'],
+  [503, 'service_unavailable', 'busy'],
   [504, 'deadline_exceeded', 'timeout'],
 ])('turns the answer %i %s into "%s" without repeating what Google wrote', async (status, code, expected) => {
   const error = await problem(() => json({ error: { code, message: 'You wrote: my secret' } }, status))

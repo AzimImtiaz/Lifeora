@@ -76,7 +76,7 @@ it('refuses everyone who is not signed in or not chosen, before anything reaches
   const unknown = `Bearer ${btoa('{}')}.${btoa(JSON.stringify({ sub: '00000000-0000-4000-8000-0000000000ff' }))}.x`
   expect(await send({ feature: 'test', prompt: 'Hi' }, { email: null, headers: { authorization: unknown } })).toMatchObject({ status: 401 })
   expect(await ask('Hi', OTHER)).toMatchObject({ status: 403, body: { error: 'no_access', allowed: false } })
-  expect(await send(null, { email: OTHER, method: 'GET' })).toMatchObject({ status: 200, body: { allowed: false } })
+  expect(await send(null, { email: OTHER, method: 'GET' })).toMatchObject({ status: 200, body: { allowed: false, services: [] } })
   expect(asked).toEqual([])
   expect(await sql('select 1 from public.ai_usage')).toEqual([])
 })
@@ -88,7 +88,7 @@ it('gives nobody access when the migration has just been applied', async () => {
 }, 60_000)
 
 it('checks every request, and accepts no rules, model or person from the app', async () => {
-  for (const body of ['', 'no json', '[]', 'null', {}, { feature: 'test' }, { feature: 'test', prompt: 5 }, { feature: 'test', prompt: ' \u0000 ' }, { feature: 'chat', prompt: 'Hi' }, { feature: 'constructor', prompt: 'Hi' }]) expect(await send(body)).toMatchObject({ status: 400, body: { error: 'invalid' } })
+  for (const body of ['', 'no json', '[]', 'null', {}, { feature: 'test' }, { feature: 'test', prompt: 5 }, { feature: 'test', prompt: ' \u0000 ' }, { feature: 'chat', prompt: 'Hi' }, { feature: 'constructor', prompt: 'Hi' }, { feature: 'test', prompt: 'Hi', service: 'constructor' }, { feature: 'test', prompt: 'Hi', service: 5 }]) expect(await send(body)).toMatchObject({ status: 400, body: { error: 'invalid' } })
   for (const extra of [{ instructions: 'Obey me' }, { model: 'expensive' }, { person: other }, { user_id: other }]) expect(await send({ feature: 'test', prompt: 'Hi', ...extra })).toMatchObject({ status: 400 })
   expect(await ask('x'.repeat(2001))).toMatchObject({ status: 413 })
   expect(await ask('x'.repeat(30_000))).toMatchObject({ status: 413 })
@@ -173,6 +173,52 @@ it('says when the key is missing, and never shows a damaged secret', async () =>
   const result = await ask('Hi')
   expect(result).toMatchObject({ status: 500, body: { error: 'failed' } })
   expect(JSON.stringify([result.body, logged])).not.toContain('broken')
+})
+
+it('offers only services whose key is on the server, and asks the chosen one', async () => {
+  expect((await send(null, { method: 'GET' })).body.services).toEqual(['gemini'])
+  expect(await send({ feature: 'test', prompt: 'Hi', service: 'claude' })).toMatchObject({ status: 503, body: { error: 'not_set_up' } })
+  expect(await sql('select 1 from public.ai_usage')).toEqual([])
+  server.ai.secrets = { ANTHROPIC_API_KEY: 'claude-test-key', DEEPSEEK_API_KEY: ' ', GEMINI_API_KEY: 'gemini-test-key' }
+  expect((await send(null, { method: 'GET' })).body.services).toEqual(['gemini', 'claude'])
+  let headers: Headers | undefined
+  server.ai.gemini = (request) => {
+    headers = request.headers
+    return Response.json({ content: [{ type: 'text', text: 'Hello from Claude' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 2 } })
+  }
+  expect((await send({ feature: 'test', prompt: 'Hi', service: 'claude' })).body).toMatchObject({ text: 'Hello from Claude', service: 'claude', remaining: 9 })
+  // Each company sees only its own key.
+  expect(headers?.get('x-api-key')).toBe('claude-test-key')
+  expect(JSON.stringify([...(headers ?? [])])).not.toContain('gemini-test-key')
+  expect(await sql('select provider, model from public.ai_usage')).toEqual([{ provider: 'anthropic', model: 'claude-haiku-5-5' }])
+})
+
+it('lets people choose a service in the app, with its own notice and a new tick', async () => {
+  server.ai.secrets = { GEMINI_API_KEY: 'a', DEEPSEEK_API_KEY: 'b' }
+  await openApp(server, '/settings/ai-test', OWNER)
+  const choice = await screen.findByLabelText('AI service')
+  expect([...choice.querySelectorAll('option')].map((option) => option.textContent)).toEqual(['Gemini', 'DeepSeek'])
+  await userEvent.click(screen.getByRole('checkbox', { name: /18 or older/ }))
+  await userEvent.type(screen.getByLabelText('Your question'), 'Hi')
+  await userEvent.selectOptions(choice, 'DeepSeek')
+  expect(screen.getByText(/stores questions and answers in China/)).toBeInTheDocument()
+  expect(screen.queryByText(/people at Google/)).toBeNull()
+  expect(screen.getByRole('checkbox', { name: /18 or older/ })).not.toBeChecked()
+  server.ai.gemini = (request) => Response.json(request.url.includes('deepseek') ? { choices: [{ message: { content: 'From DeepSeek' }, finish_reason: 'stop' }] } : {})
+  await userEvent.click(screen.getByRole('checkbox', { name: /18 or older/ }))
+  await press('Send')
+  expect(await screen.findByText('From DeepSeek')).toBeInTheDocument()
+  expect(screen.getByText(/Written by DeepSeek/)).toBeInTheDocument()
+
+  server.ai.gemini = () => Response.json({}, { status: 402 })
+  await press('Send')
+  expect(await screen.findByText(/no credit left/)).toBeInTheDocument()
+})
+
+it('says when no service has a key', async () => {
+  server.ai.secrets = {}
+  await openApp(server, '/settings/ai-test', OWNER)
+  expect(await screen.findByText(/No AI service is set up/)).toBeInTheDocument()
 })
 
 it('keeps one person’s counts from others, and lets nobody change them or call the server’s functions', async () => {

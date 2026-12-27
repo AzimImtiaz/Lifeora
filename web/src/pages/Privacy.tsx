@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { SERVICES } from '../ai/services'
 import { Card, PageHeader } from '../components/ui'
 
 /** Set when the app is built. Without it the page names the project on GitHub. */
@@ -38,7 +39,15 @@ export function Privacy() {
         </Part>
         <Part title="AI">
           <p>AI is being tested and works only for accounts chosen for the test. Nothing goes to an AI service unless you write a question on the AI page and send it. Your entries, name and email address are not added to it.</p>
-          <p>The question goes through LIFEORA’s server to Google, whose Gemini service writes the answer. LIFEORA asks Google not to keep it for later requests. On the free plan used for the test, Google may still use questions and answers to improve its products, and people at Google may read them. So do not write anything personal, confidential or about other people there. You must be at least 18 to use it.</p>
+          <p>The question goes through LIFEORA’s server to the AI service you chose on the page, which writes the answer. Only services that LIFEORA has set up can be chosen:</p>
+          <ul>
+            {Object.values(SERVICES).map(({ name, company, note }) => (
+              <li key={name}>
+                {name} from {company}. {note}
+              </li>
+            ))}
+          </ul>
+          <p>So do not write anything personal, confidential or about other people there. You must be at least 18 to use it.</p>
           <p>Counts of your requests are deleted with your account. Counts older than 90 days are deleted when you use AI again.</p>
         </Part>
         <Part title="Backups">

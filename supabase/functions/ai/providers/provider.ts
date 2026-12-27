@@ -24,11 +24,13 @@ export interface AiProvider {
   generate(request: AiRequest): Promise<AiAnswer>
 }
 
+export type Connect = (settings: { key: string; model: string; fetch: typeof globalThis.fetch }) => AiProvider
+
 /**
  * blocked: the service refuses to answer this. quota: its allowance is used up. busy: too many requests at the moment.
- * setup: the key or the project is not accepted. unavailable: anything else.
+ * credit: the account has to be topped up. setup: the key or the project is not accepted. unavailable: anything else.
  */
-export type AiProblem = 'blocked' | 'quota' | 'busy' | 'setup' | 'timeout' | 'unavailable'
+export type AiProblem = 'blocked' | 'quota' | 'credit' | 'busy' | 'setup' | 'timeout' | 'unavailable'
 
 export class AiError extends Error {
   problem: AiProblem
