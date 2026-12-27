@@ -54,7 +54,8 @@ function contentPolicy(supabaseUrl: string | undefined): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code = '']) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`)
+        // Browsers read every line break as \n before they compare, whatever the file has.
+        const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code = '']) => `'sha256-${createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64')}'`)
         const server = supabaseUrl ? new URL(supabaseUrl).origin : ''
         const policy = {
           'default-src': ["'self'"],

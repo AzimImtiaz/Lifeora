@@ -85,6 +85,10 @@ All four end up inside the app and are public. **Never put a secret key, `servic
 
 [docs/android.md](docs/android.md) explains the tools, the debug APK, the signed release and the signing key. `npm run android -- release` makes the bundle for Google Play. Play Store texts, pictures and the declaration answers are in [docs/store/](docs/store/).
 
+## Public website
+
+[docs/website.md](docs/website.md) explains the hosting. Every change to `main` is tested, built and published automatically once the hosting account is connected.
+
 ## Backup and restore
 
 In the app: **Settings > Backup and restore**.
