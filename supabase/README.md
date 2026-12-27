@@ -31,7 +31,8 @@
 - Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
 - Deleting a subject, plan or exam keeps the study sessions that used it.
 - Deleting a project keeps its tasks and removes its milestones.
-- Files attached to tasks are in the private storage bucket `attachments`, at most 10 MB each, in a folder named after the user's id. Only that user can read, add or delete them. Deleting a user removes the database rows but not the files, so delete that user's folder in the Supabase dashboard as well.
+- An exercise with recorded sets can be archived, but not deleted.
+- Files attached to tasks and progress photos are in the private storage bucket `attachments`, at most 10 MB each, in a folder named after the user's id. Only that user can read, add or delete them. Deleting a user removes the database rows but not the files, so delete that user's folder in the Supabase dashboard as well.
 - Deleting an account deletes everything it owns.
 
 ## Adding a table
@@ -45,13 +46,13 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Accounts | `profiles` |
 | Study | `subjects`, `chapters`, `study_topics`, `study_plans`, `study_sessions`, `study_session_topics`, `study_timers`, `exams`, `exam_chapters`, `assignments`, `research_sessions` |
 | Money | `money_categories`, `transactions`, `budgets`, `subscriptions`, `savings_goals`, `savings_entries`, `debts`, `debt_payments` |
-| Fitness and food | `exercises`, `workout_plans`, `workout_plan_exercises`, `workouts`, `workout_sets`, `body_measurements`, `meals` |
+| Fitness and food | `exercises`, `workout_plans`, `workout_plan_exercises`, `workouts`, `workout_sets`, `body_measurements`, `progress_photos`, `meals` |
 | Tuition | `students`, `class_schedules`, `attendance`, `tuition_dues`, `tuition_payments` |
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `project_milestones`, `tasks`, `subtasks`, `task_attachments` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
-| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history` |
-| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals` |
+| Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history` |
+| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan` |
 
 The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.
 

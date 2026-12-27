@@ -36,6 +36,7 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   workouts: (id) => ({ plan_id: id.workout_plans, name: 'Push', performed_on: day }),
   workout_sets: (id) => ({ workout_id: id.workouts, exercise_id: id.exercises, reps: 8, weight_kg: 30 }),
   body_measurements: () => ({ measured_on: day, weight_kg: 64.5 }),
+  progress_photos: (id) => ({ taken_on: day, path: `${id.user}/${crypto.randomUUID()}` }),
   meals: () => ({ eaten_on: day, calories: 700 }),
   routines: () => ({ name: 'Morning' }),
   habits: (id) => ({ routine_id: id.routines, name: 'Read' }),
@@ -50,12 +51,12 @@ const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   trackers: (id) => ({ category_id: id.tracker_categories, name: 'Reading' }),
   tracker_fields: (id) => ({ tracker_id: id.trackers, label: 'Pages', type: 'number' }),
   tracker_records: (id) => ({ tracker_id: id.trackers, recorded_on: day, data: { [String(id.tracker_fields)]: 20 } }),
-  goals: (id) => ({ title: 'Read more', module: 'tracker', tracker_id: id.trackers, tracker_field_id: id.tracker_fields, target: 100 }),
+  goals: (id) => ({ title: 'Read more', module: 'tracker', tracker_id: id.trackers, tracker_field_id: id.tracker_fields, exercise_id: id.exercises, target: 100 }),
   goal_progress: (id) => ({ goal_id: id.goals, recorded_on: day, amount: 10 }),
   dashboard_widgets: () => ({ widget: 'tasks' }),
 }
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'savings_status', 'student_balances', 'study_history', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = { user: ALICE }
