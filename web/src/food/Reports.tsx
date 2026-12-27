@@ -12,8 +12,7 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { DayTotals, Entry, Planned, TargetKey } from './api'
 import { useFood } from './FoodLayout'
-import { TARGETS, TARGET_KEYS, averageOf, count, formatValue, mealName, totalOf } from './shared'
-import { byMeal } from './food-ui'
+import { TARGETS, TARGET_KEYS, averageOf, count, formatValue, mealName, totalOf, byMeal } from './shared'
 
 const PERIODS = { week: 'Week', month: 'Month', year: 'Year' }
 type ReportPeriod = keyof typeof PERIODS

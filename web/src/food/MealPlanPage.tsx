@@ -10,9 +10,9 @@ import { attempt, useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { MealPlan, PlanItem } from './api'
 import { useFood } from './FoodLayout'
-import { PortionText, byMeal, plusLabel } from './food-ui'
+import { PortionText, plusLabel } from './food-ui'
 import { MealPlanForm, PlanItemForm } from './forms'
-import { count, formatValue, mealName, toPlanned, totalOf } from './shared'
+import { count, formatValue, mealName, toPlanned, totalOf, byMeal } from './shared'
 
 export function MealPlanPage() {
   const { api } = useFood()

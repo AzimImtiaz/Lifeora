@@ -31,7 +31,7 @@ import { MoneyLayout } from './money/MoneyLayout'
 import { MoneyOverview } from './money/Overview'
 import { Savings } from './money/Savings'
 import { Transactions } from './money/Transactions'
-import { Dashboard } from './pages/Dashboard'
+import { ClassicDashboard, Dashboard } from './pages/Dashboard'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
 import { Settings } from './pages/Settings'
@@ -71,6 +71,7 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, element: <Dashboard /> },
+          { path: 'dashboard/classic', element: <ClassicDashboard /> },
           // With an account every module is fully editable; without one it lists the classic app's entries.
           {
             path: 'study',

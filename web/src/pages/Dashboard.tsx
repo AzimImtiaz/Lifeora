@@ -1,5 +1,7 @@
 import { CircleAlert, NotebookPen } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAuth } from '../auth/context'
+import { AccountDashboard } from '../dashboard/AccountDashboard'
 import { Card, ClassicLink, EmptyState, Meter, PageHeader, RecordList } from '../components/ui'
 import { WeekChart } from '../components/WeekChart'
 import { dayScore, monthTotals, nutritionScore, openTasks, percent, type ClassicData } from '../data/classic'
@@ -8,7 +10,27 @@ import { addDays, formatDate, formatMoney, formatNumber } from '../lib/format'
 import { useToday } from '../lib/useToday'
 import { MODULES } from '../modules'
 
+/** All modules of the account. Without one, the entries of the classic app. */
 export function Dashboard() {
+  const auth = useAuth()
+  if (auth.status === 'signedIn') return <AccountDashboard key={auth.user.id} client={auth.client} userId={auth.user.id} />
+  if (auth.status === 'loading') return <p role="status">Loading</p>
+  return (
+    <>
+      <ClassicDashboard />
+      {auth.status === 'signedOut' && (
+        <p className="after-list">
+          <Link to="/login" state={{ from: '/' }}>
+            Sign in
+          </Link>{' '}
+          to see all your modules here.
+        </p>
+      )}
+    </>
+  )
+}
+
+export function ClassicDashboard() {
   const result = useClassicData()
   const today = useToday()
   return (

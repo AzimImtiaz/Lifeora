@@ -1,0 +1,366 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { Check } from 'lucide-react'
+import { useCallback, useMemo, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { RemoteView } from '../components/RemoteView'
+import { Card, Failure, Figures, Meter, PageHeader, RecordList } from '../components/ui'
+import { useClassicData } from '../data/useClassicData'
+import { TargetMeter } from '../food/food-ui'
+import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue } from '../food/shared'
+import { formatTotals, sum } from '../lib/amounts'
+import { addDays, formatDate, formatMinutes, formatMoney, formatNumber } from '../lib/format'
+import { daysBetween, rangeOf } from '../lib/period'
+import { useAction } from '../lib/useAction'
+import { useNow } from '../lib/useNow'
+import { useRemote, type Remote } from '../lib/useRemote'
+import { useToday } from '../lib/useToday'
+import { BUDGET_PERIODS } from '../money/forms'
+import { countdown } from '../study/Exams'
+import { streaks, totalOf } from '../study/shared'
+import { announceTaskChange } from '../tasks/reminders'
+import { dueText } from '../tasks/shared'
+import { createDashboardApi, type DashboardApi, type Loaded, type Profile } from './api'
+import { activityOf, agendaOf, shortDay, type Modules } from './shared'
+
+export function AccountDashboard({ client, userId }: { client: SupabaseClient; userId: string }) {
+  const api = useMemo(() => createDashboardApi(client, userId), [client, userId])
+  const today = useToday()
+  const classic = useClassicData()
+  const profile = useRemote(useCallback(() => api.profile(), [api]))
+  return (
+    <>
+      <PageHeader title="Dashboard" summary={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} />
+      <RemoteView remote={profile}>{(data) => <Cards api={api} today={today} profile={data} />}</RemoteView>
+      {classic.status === 'ready' && (
+        <p className="after-list">
+          Entries from the classic app are kept separately. <Link to="/dashboard/classic">View them</Link>
+        </p>
+      )}
+    </>
+  )
+}
+
+function Cards({ api, today, profile }: { api: DashboardApi; today: string; profile: Profile }) {
+  const weekStartsOn = profile.week_starts_on
+  const study = useRemote(useCallback(() => api.study(today, weekStartsOn), [api, today, weekStartsOn]))
+  const money = useRemote(useCallback(() => api.money(today), [api, today]))
+  const tasks = useRemote(useCallback(() => api.tasks(today), [api, today]))
+  const fitness = useRemote(useCallback(() => api.fitness(today, weekStartsOn), [api, today, weekStartsOn]))
+  const food = useRemote(useCallback(() => api.food(today), [api, today]))
+  const tuition = useRemote(useCallback(() => api.tuition(today), [api, today]))
+  const first = addDays(today, -6)
+  const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]))
+  const remotes = [study, money, tasks, fitness, food, tuition]
+  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: fitness.data, food: food.data, tuition: tuition.data }
+  // Lists that combine modules say so when a part is missing.
+  const state = remotes.some((remote) => !remote.data && remote.error) ? 'incomplete' : remotes.some((remote) => !remote.data) ? 'loading' : 'ready'
+  return (
+    <div className="dashboard">
+      <Card title="Today" className="wide">
+        <Agenda modules={modules} today={today} state={state} />
+      </Card>
+      <Section title="Tasks" to="/tasks" remote={tasks}>
+        {(data) => (
+          <TasksCard
+            data={data}
+            today={today}
+            onDone={async (id) => {
+              await api.finishTask(id, today)
+              announceTaskChange()
+              tasks.reload()
+              days.reload()
+            }}
+          />
+        )}
+      </Section>
+      <Section title="Study" to="/study" remote={study}>
+        {(data) => <StudyCard data={data} today={today} weekStartsOn={weekStartsOn} />}
+      </Section>
+      <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
+        {(data) => <MoneyCard data={data} currency={profile.currency} />}
+      </Section>
+      <Section title="Fitness" to="/fitness" remote={fitness}>
+        {(data) => <FitnessCard data={data} />}
+      </Section>
+      <Section title="Food and water" to="/food" name="Food" remote={food}>
+        {(data) => <FoodCard data={data} />}
+      </Section>
+      <Section title="Tuition" to="/tuition" remote={tuition}>
+        {(data) => <TuitionCard data={data} today={today} currency={profile.currency} />}
+      </Section>
+      <Card title="Recent activity" className="activity">
+        <Activity modules={modules} state={state} />
+      </Card>
+      <Card title="Last 7 days" className="full">
+        <RemoteView remote={days}>{(data) => <WeekTable data={data} days={daysBetween(first, today)} today={today} />}</RemoteView>
+      </Card>
+    </div>
+  )
+}
+
+/** A card for one module, with its own loading and error state. */
+function Section<T>({ title, to, name = title, remote, children }: { title: string; to: string; name?: string; remote: Remote<T>; children: (data: T) => ReactNode }) {
+  return (
+    <Card title={title} aside={<Link to={to}>{`View ${name.toLowerCase()}`}</Link>}>
+      <RemoteView remote={remote}>{children}</RemoteView>
+    </Card>
+  )
+}
+
+type State = 'ready' | 'loading' | 'incomplete'
+const Incomplete = () => <p className="muted spaced">Some modules could not be loaded, so this list may be incomplete.</p>
+
+function Agenda({ modules, today, state }: { modules: Modules; today: string; state: State }) {
+  const items = agendaOf(modules, today)
+  if (state === 'loading') return <p role="status">Loading</p>
+  return (
+    <>
+      {items.length > 0 && (
+        <ul className="records">
+          {items.map(({ id, icon: Icon, title, detail, to, time, done }) => (
+            <li key={id}>
+              <Icon aria-hidden="true" />
+              <div>
+                <strong>
+                  <Link className="plain-link" to={to}>
+                    {title}
+                  </Link>
+                </strong>
+                <span>{detail}</span>
+              </div>
+              {done && (
+                <span className="eaten">
+                  <Check aria-hidden="true" />
+                  Done
+                </span>
+              )}
+              {time && <time>{time}</time>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!items.length && state === 'ready' && <p className="muted">Nothing is planned or due today.</p>}
+      {state === 'incomplete' && <Incomplete />}
+    </>
+  )
+}
+
+function Activity({ modules, state }: { modules: Modules; state: State }) {
+  const records = activityOf(modules)
+  if (state === 'loading') return <p role="status">Loading</p>
+  return (
+    <>
+      {records.length > 0 && <RecordList records={records} icons />}
+      {!records.length && state === 'ready' && <p className="muted">No activity yet.</p>}
+      {state === 'incomplete' && <Incomplete />}
+    </>
+  )
+}
+
+function TasksCard({ data, today, onDone }: { data: Loaded<'tasks'>; today: string; onDone: (id: string) => Promise<void> }) {
+  const { busy, failure, run } = useAction()
+  const { due } = data
+  const late = due.filter((task) => (task.due_on ?? '') < today).length
+  return (
+    <>
+      <Figures figures={[['Overdue', late], ['Due today', due.filter((task) => task.due_on === today).length]]} />
+      <Failure>{failure}</Failure>
+      {due.length ? (
+        <ul className="records spaced">
+          {due.slice(0, 5).map((task) => (
+            <li key={task.id}>
+              <button className="check" type="button" disabled={busy} aria-label={`Complete ${task.title}`} onClick={() => run(() => onDone(task.id))}>
+                <Check aria-hidden="true" />
+              </button>
+              <div>
+                <strong>
+                  <Link className="plain-link" to={`/tasks/item/${task.id}`}>
+                    {task.title}
+                  </Link>
+                </strong>
+                <span className={(task.due_on ?? '') < today ? 'status-text late' : undefined}>{dueText({ ...task, start_on: null, completed_on: null }, today)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted spaced">Nothing is due in the next 7 days.</p>
+      )}
+      {due.length > 5 && <p className="muted">{`${due.length - 5} more due within 7 days.`}</p>}
+    </>
+  )
+}
+
+function StudyCard({ data, today, weekStartsOn }: { data: Loaded<'study'>; today: string; weekStartsOn: number }) {
+  const now = useNow(false)
+  const { totals, exams, assignments, since } = data
+  const week = rangeOf('week', today, weekStartsOn)
+  const ofToday = totals.filter((row) => row.day === today)
+  const studied = totalOf(ofToday, 'studied')
+  const planned = totalOf(ofToday, 'planned')
+  const { current } = streaks(daysBetween(since, today), new Set(totals.filter((row) => row.studied > 0 && row.day <= today).map((row) => row.day)))
+  const exam = exams.find((item) => Date.parse(item.exam_at) >= now)
+  const open = assignments.filter((item) => item.status !== 'done' && item.due_at)
+  const late = open.filter((item) => Date.parse(item.due_at ?? '') < now).length
+  return (
+    <>
+      <Figures
+        figures={[
+          ['Today', formatMinutes(studied)],
+          ['This week', formatMinutes(totalOf(totals.filter((row) => row.day >= week.from && row.day <= week.to), 'studied'))],
+          ['Current streak', count(current, 'day')],
+          ['Assignments due', late ? `${open.length}, ${late} overdue` : open.length],
+        ]}
+      />
+      {planned > 0 && <Spaced><Meter label="Today's plan" value={`${formatMinutes(studied)} of ${formatMinutes(planned)}`} percent={Math.min(100, Math.round((studied / planned) * 100))} /></Spaced>}
+      <p className="muted spaced">{exam ? `Next exam: ${exam.title}, ${countdown(exam.exam_at, today, now).replace(/^[IT]/, (letter) => letter.toLowerCase())}` : 'No upcoming exams.'}</p>
+    </>
+  )
+}
+
+const Spaced = ({ children }: { children: ReactNode }) => <div className="spaced">{children}</div>
+
+function MoneyCard({ data, currency }: { data: Loaded<'money'>; currency: string }) {
+  // Amounts in different currencies are never added together.
+  const of = (type: 'income' | 'expense') => data.totals.filter((row) => row.type === type).map((row) => ({ currency: row.currency, amount: row.total }))
+  const income = of('income')
+  const expenses = of('expense')
+  const budgets = [...data.budgets].sort((a, b) => b.spent / b.amount - a.spent / a.amount).slice(0, 2)
+  return (
+    <>
+      <Figures
+        figures={[
+          ['Income', formatTotals(income, currency)],
+          ['Expenses', formatTotals(expenses, currency)],
+          ['Balance', formatTotals([...income, ...expenses.map((row) => ({ ...row, amount: -row.amount }))], currency)],
+        ]}
+      />
+      <Spaced>
+        {budgets.map((budget) => {
+          const left = sum([budget.amount, -budget.spent])
+          return (
+            <Meter
+              key={budget.id}
+              label={`${budget.category_name ?? 'All spending'}, ${BUDGET_PERIODS[budget.period].toLowerCase()}`}
+              value={left < 0 ? `Over by ${formatMoney(-left, budget.currency)}` : `${formatMoney(left, budget.currency)} left`}
+              percent={Math.min(100, Math.round((budget.spent / budget.amount) * 100))}
+              over={left < 0}
+            />
+          )
+        })}
+        {!budgets.length && (
+          <p className="muted">
+            <Link to="/money/budgets">Set a budget</Link> to follow it here.
+          </p>
+        )}
+      </Spaced>
+    </>
+  )
+}
+
+function FitnessCard({ data }: { data: Loaded<'fitness'> }) {
+  const { week, weight, weeklyTarget, latest } = data
+  return (
+    <>
+      <Figures
+        figures={[
+          ['This week', count(week.length, 'workout')],
+          ['Time', formatMinutes(week.reduce((total, workout) => total + (workout.minutes ?? 0), 0))],
+          ['Body weight', weight === null ? 'Not recorded' : `${formatNumber(weight)} kg`],
+        ]}
+      />
+      {weeklyTarget !== null && <Spaced><Meter label="Weekly goal" value={`${week.length} of ${count(weeklyTarget, 'workout')}`} percent={Math.min(100, Math.floor((week.length / weeklyTarget) * 100))} /></Spaced>}
+      <p className="spaced">{latest[0] ? <span className="muted">{`Last workout: ${latest[0].name}, ${formatDate(latest[0].performed_on)}`}</span> : <Link to="/fitness/log">Log your first workout</Link>}</p>
+    </>
+  )
+}
+
+function FoodCard({ data }: { data: Loaded<'food'> }) {
+  const { today: totals, targets } = data
+  const set = TARGET_KEYS.flatMap((key) => (targets[key] ? [[key, targets[key]] as const] : []))
+  const eaten = data.planned.filter((row) => row.eaten_id).length
+  return (
+    <>
+      {set.map(([key, target]) => (
+        <TargetMeter key={key} name={key} value={totals?.[key] ?? null} target={target} />
+      ))}
+      {!set.length && (
+        <>
+          <Figures figures={[...NUTRIENT_KEYS.slice(0, 2), 'water_ml' as const].map((key) => [TARGETS[key].label, formatValue(key, totals?.[key] ?? null)])} />
+          <p className="muted spaced">
+            <Link to="/food/goals">Set daily targets</Link> to see your progress.
+          </p>
+        </>
+      )}
+      {totals && totals.unknown > 0 && <p className="muted spaced">{`${count(totals.unknown, 'entry has', 'entries have')} no calories, so the total may be too low.`}</p>}
+      {data.planned.length > 0 && <p className="muted spaced">{`${eaten} of ${count(data.planned.length, 'planned meal')} eaten.`}</p>}
+    </>
+  )
+}
+
+function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today: string; currency: string }) {
+  const { students, unpaid, payments } = data
+  if (!students.length) {
+    return (
+      <p className="muted">
+        <Link to="/tuition/students">Add your first student</Link> to plan classes and track fees.
+      </p>
+    )
+  }
+  const currencyOf = (id: string) => students.find((student) => student.id === id)?.currency ?? currency
+  const fallback = students[0]?.currency
+  return (
+    <Figures
+      figures={[
+        ['Paid this month', formatTotals(payments.map((row) => ({ currency: currencyOf(row.student_id), amount: row.amount })), fallback)],
+        ['Unpaid, all months', formatTotals(unpaid.map((row) => ({ currency: currencyOf(row.student_id), amount: row.outstanding })), fallback)],
+        ['Overdue fees', unpaid.filter((row) => row.due_on && row.due_on < today).length],
+        ['Active students', students.filter((student) => student.active).length],
+      ]}
+    />
+  )
+}
+
+function WeekTable({ data, days, today }: { data: Loaded<'days'>; days: string[]; today: string }) {
+  const metric = (name: string) => (day: string) => data.metrics.find((row) => row.day === day && row.metric === name)?.amount ?? 0
+  const nutrition = (key: 'calories' | 'water_ml') => (day: string) => {
+    const value = data.nutrition.find((row) => row.day === day)?.[key] ?? null
+    return value === null ? 'None' : formatValue(key, value)
+  }
+  const study = metric('study_minutes')
+  const rows: [string, (day: string) => string | number][] = [
+    ['Study time', (day) => formatMinutes(study(day))],
+    ['Tasks completed', metric('tasks_done')],
+    ['Workouts', metric('workouts')],
+    ['Calories', nutrition('calories')],
+    ['Water', nutrition('water_ml')],
+  ]
+  return (
+    <div className="table-scroll">
+      <table className="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Activity</th>
+            {days.map((day) => (
+              <th key={day} scope="col" className="number">
+                {day === today ? 'Today' : shortDay(day)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, value]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {days.map((day) => (
+                <td key={day} className="number">
+                  {value(day)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

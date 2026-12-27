@@ -101,3 +101,6 @@ export function readSizes(typed: string) {
   const good = [...new Set(sizes.filter((size) => typeof size === 'number'))].sort((a, b) => a - b)
   return sizes.includes(undefined) || !good.length || good.length > 6 ? undefined : good
 }
+
+/** Splits rows by meal, in the order of a day. Rows without a meal come last. */
+export const byMeal = <T extends { meal_type: MealType | null }>(rows: T[]) => [...MEAL_KEYS, null].map((meal) => ({ meal, rows: rows.filter((row) => row.meal_type === meal) }))

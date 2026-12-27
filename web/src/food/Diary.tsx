@@ -10,9 +10,9 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Entry, Planned } from './api'
 import { useFood } from './FoodLayout'
-import { PortionText, TargetMeter, WaterButtons, byMeal, plusLabel } from './food-ui'
+import { PortionText, TargetMeter, WaterButtons, plusLabel } from './food-ui'
 import { EntryForm } from './forms'
-import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue, formatWater, mealName, totalOf } from './shared'
+import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue, formatWater, mealName, totalOf, byMeal } from './shared'
 
 export function Diary() {
   const { api, data } = useFood()

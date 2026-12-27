@@ -13,9 +13,9 @@ import { useToday } from '../lib/useToday'
 import type { Planned } from './api'
 import { EatButton } from './Diary'
 import { useFood } from './FoodLayout'
-import { PortionText, byMeal, plusLabel } from './food-ui'
+import { PortionText, plusLabel } from './food-ui'
 import { MealPlanForm, PlannedForm } from './forms'
-import { formatValue, mealName, totalOf } from './shared'
+import { formatValue, mealName, totalOf, byMeal } from './shared'
 
 const VIEWS = { day: 'Day', week: 'Week' }
 

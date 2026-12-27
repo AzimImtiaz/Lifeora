@@ -4,10 +4,10 @@ import { ModalButton } from '../components/Modal'
 import { Failure, Meter } from '../components/ui'
 import { useAction } from '../lib/useAction'
 import { useToday } from '../lib/useToday'
-import type { MealType, Portion, TargetKey } from './api'
+import type { Portion, TargetKey } from './api'
 import { useFood } from './FoodLayout'
 import { WaterForm } from './forms'
-import { MEAL_KEYS, TARGETS, currentTime, describe, formatValue, formatWater } from './shared'
+import { TARGETS, currentTime, describe, formatValue, formatWater } from './shared'
 
 export const plusLabel = (text: string) => (
   <>
@@ -41,9 +41,6 @@ export function TargetMeter({ name, value, target }: { name: TargetKey; value: n
   const rest = left > 0 ? `${formatValue(name, left)} left` : left < 0 ? `${formatValue(name, -left)} above` : 'reached'
   return <Meter label={TARGETS[name].label} value={`${formatValue(name, amount)} of ${formatValue(name, target)}, ${rest}`} percent={Math.min(100, Math.round((amount / target) * 100))} />
 }
-
-/** Splits rows by meal, in the order of a day. Rows without a meal come last. */
-export const byMeal = <T extends { meal_type: MealType | null }>(rows: T[]) => [...MEAL_KEYS, null].map((meal) => ({ meal, rows: rows.filter((row) => row.meal_type === meal) }))
 
 export function WaterButtons({ day, onAdded, children }: { day: string; onAdded: () => void; children?: ReactNode }) {
   const { api, data } = useFood()
