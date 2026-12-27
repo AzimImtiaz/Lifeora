@@ -132,6 +132,14 @@ describe('schedule and attendance', () => {
     await press('Cancelled', extra)
     await waitFor(async () => expect(await rows('select status, starts_at from public.attendance')).toEqual([{ status: 'cancelled', starts_at: null }]))
 
+    // A student with a class on that day can have an extra one too, but only one.
+    const choice = () => screen.queryByLabelText('Record an extra class for')
+    expect([...(choice()?.querySelectorAll('option') ?? [])].map((option) => option.textContent)).toEqual(['Choose a student', 'Nadia'])
+    await userEvent.selectOptions(screen.getByLabelText('Record an extra class for'), 'Nadia')
+    expect(await screen.findByRole('group', { name: 'Attendance for Nadia' })).toBeVisible()
+    expect(screen.getByRole('group', { name: 'Attendance for Nadia at 17:30' })).toBeVisible()
+    expect(choice()).toBeNull()
+
     await press('Previous day')
     expect(await screen.findByText('No classes are scheduled.')).toBeVisible()
     expect(screen.getByRole('heading', { name: /^Saturday.* 26 December 2026$/ })).toBeVisible()

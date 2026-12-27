@@ -34,7 +34,8 @@ export function ClassList({ day, students, schedules, allowExtra = false }: { da
     <RemoteView remote={records}>
       {(marked) => {
         const rows = classesOn(day, students, schedules, marked)
-        const others = students.filter((student) => student.active && !rows.some((row) => row.student.id === student.id))
+        // One extra class a day for each student, next to the planned ones.
+        const others = students.filter((student) => student.active && !rows.some((row) => row.student.id === student.id && !row.starts_at))
         return (
           <>
             {rows.length ? (
