@@ -1,12 +1,12 @@
 import { Download, Dumbbell, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Card, EmptyState } from '../components/ui'
+import { Card, EmptyState, Failure } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
 import { useAction } from '../lib/useAction'
 import { useToday } from '../lib/useToday'
 import { useFitness } from './FitnessLayout'
-import { Failure, WorkoutList } from './fitness-ui'
+import { WorkoutList } from './fitness-ui'
 import { count } from './shared'
 
 const PAGE = 30

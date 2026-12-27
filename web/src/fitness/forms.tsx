@@ -3,7 +3,7 @@ import { Field, Form, Select, TextArea } from '../components/form'
 import { formatNumber } from '../lib/format'
 import { attempt } from '../lib/useRemote'
 import { BODY_FIELDS, BODY_KEYS, type Exercise, type ExerciseInput, type Goal, type GoalInput, type GoalStatus, type Kind, type Measurement, type MeasurementInput, type Metric, type Photo, type PhotoInput, type Pose } from './api'
-import { numberIn } from './draft'
+import { numberIn } from '../lib/numbers'
 import { BEST, GOAL_STATUSES, KINDS, MUSCLE_GROUPS, POSES, bestOf, count, formatBest, latestOf, type FitnessData } from './shared'
 
 const options = (labels: Record<string, string>) =>

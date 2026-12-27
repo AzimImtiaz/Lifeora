@@ -1,3 +1,4 @@
+import { numberIn } from '../lib/numbers'
 import type { Exercise, Kind, Plan, PlanItem, SetNumbers, WorkoutInput, WorkoutSet } from './api'
 import { BEST, type FitnessData } from './shared'
 
@@ -19,15 +20,6 @@ export const FIELDS: Record<SetKey, { unit: string; label: string; error: string
 }
 export const KEYS: Record<Kind, SetKey[]> = { weight: ['weight', 'reps'], reps: ['reps'], time: ['seconds'], distance: ['km', 'minutes'] }
 const EMPTY: SetText = { weight: '', reps: '', seconds: '', km: '', minutes: '' }
-
-/** null for an empty field, undefined when it cannot be used. */
-export function numberIn(text: string, { max, decimals, zero = false }: { max: number; decimals: number; zero?: boolean }): number | null | undefined {
-  const typed = text.trim().replace(',', '.')
-  if (!typed) return null
-  const value = Number(typed)
-  if (!/^\d+(\.\d+)?$/.test(typed) || (typed.split('.')[1]?.length ?? 0) > decimals || value > max || (!zero && value === 0)) return undefined
-  return value
-}
 
 export const toText = (set: SetNumbers): SetText => {
   const text = (value: number | null) => (value === null ? '' : String(value))

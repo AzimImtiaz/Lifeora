@@ -2,11 +2,10 @@ import { ClipboardList, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmButton } from '../components/Modal'
-import { Card, EmptyState } from '../components/ui'
+import { Card, EmptyState, Failure } from '../components/ui'
 import { useAction } from '../lib/useAction'
 import type { Plan, PlanItem } from './api'
 import { useFitness } from './FitnessLayout'
-import { Failure } from './fitness-ui'
 import { TEMPLATES, WEEKDAYS, count, formatSet } from './shared'
 
 const target = (item: PlanItem) => [item.sets && count(item.sets, 'set'), formatSet(item)].filter(Boolean).join(' of ')

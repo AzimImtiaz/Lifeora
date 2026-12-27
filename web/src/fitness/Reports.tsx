@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { BarChart } from '../components/BarChart'
 import { PeriodNav } from '../components/PeriodNav'
 import { Segments } from '../components/Tabs'
-import { Card, Figures, Meter } from '../components/ui'
+import { Card, Figures, HiddenTable, Meter } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
 import { formatDate, formatMinutes, formatNumber } from '../lib/format'
 import { bucketsOf, rangeOf } from '../lib/period'
@@ -166,36 +166,6 @@ export function FitnessReports() {
           )}
         </Card>
       </div>
-    </div>
-  )
-}
-
-/** The numbers of a chart for screen readers. */
-function HiddenTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: (string | number)[][] }) {
-  return (
-    <div className="sr-only">
-      <table>
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column} scope="col">
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([head, ...cells]) => (
-            <tr key={head}>
-              <th scope="row">{head}</th>
-              {cells.map((cell, index) => (
-                <td key={index}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   )
 }

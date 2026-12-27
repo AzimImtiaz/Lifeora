@@ -12,10 +12,19 @@ import { FitnessOverview } from './fitness/Overview'
 import { PlanPage } from './fitness/PlanPage'
 import { Plans } from './fitness/Plans'
 import { FitnessReports } from './fitness/Reports'
+import { Diary } from './food/Diary'
+import { FoodGoals } from './food/Goals'
+import { FoodHistory } from './food/History'
+import { FoodLayout } from './food/FoodLayout'
+import { FoodReports } from './food/Reports'
+import { Foods } from './food/Foods'
+import { MealPlanPage } from './food/MealPlanPage'
+import { MealPlans } from './food/MealPlans'
+import { MealPlanner } from './food/Planner'
+import { Water } from './food/Water'
 import { EditWorkoutPage, LogPage } from './fitness/WorkoutEditor'
 import { WorkoutPage } from './fitness/WorkoutPage'
 import { Workouts } from './fitness/Workouts'
-import { MODULES } from './modules'
 import { Budgets } from './money/Budgets'
 import { Categories } from './money/Categories'
 import { MoneyLayout } from './money/MoneyLayout'
@@ -23,7 +32,6 @@ import { MoneyOverview } from './money/Overview'
 import { Savings } from './money/Savings'
 import { Transactions } from './money/Transactions'
 import { Dashboard } from './pages/Dashboard'
-import { ModulePage } from './pages/ModulePage'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
 import { Settings } from './pages/Settings'
@@ -63,8 +71,7 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, element: <Dashboard /> },
-          ...MODULES.filter((module) => !['money', 'study', 'tasks', 'fitness'].includes(module.id)).map((module) => ({ path: module.id, element: <ModulePage key={module.id} module={module} /> })),
-          // With an account Study, Money, Tasks and Fitness are fully editable; without one they list the classic app's entries.
+          // With an account every module is fully editable; without one it lists the classic app's entries.
           {
             path: 'study',
             element: <StudyLayout />,
@@ -112,6 +119,22 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'fitness/classic', element: <ClassicEntries id="fitness" /> },
+          {
+            path: 'food',
+            element: <FoodLayout />,
+            children: [
+              { index: true, element: <Diary /> },
+              { path: 'planner', element: <MealPlanner /> },
+              { path: 'plans', element: <MealPlans /> },
+              { path: 'plans/:planId', element: <MealPlanPage /> },
+              { path: 'foods', element: <Foods /> },
+              { path: 'water', element: <Water /> },
+              { path: 'goals', element: <FoodGoals /> },
+              { path: 'history', element: <FoodHistory /> },
+              { path: 'reports', element: <FoodReports /> },
+            ],
+          },
+          { path: 'food/classic', element: <ClassicEntries id="food" /> },
           {
             path: 'tasks',
             element: <TasksLayout />,

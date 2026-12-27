@@ -1,28 +1,10 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatDate } from '../lib/format'
 import type { Kind, Workout } from './api'
 import { FIELDS, KEYS, type SetKey, type SetText } from './draft'
 import { useFitness } from './FitnessLayout'
 import { workoutSummary } from './shared'
-
-export function Failure({ children }: { children?: string }) {
-  return children ? (
-    <p className="error" role="alert">
-      {children}
-    </p>
-  ) : null
-}
-
-export function BackLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link to={to} className="back-link">
-      <ArrowLeft aria-hidden="true" />
-      {children}
-    </Link>
-  )
-}
 
 /** A small number field with its unit beside it. */
 export function UnitInput({ label, unit, value, onChange }: { label: string; unit: string; value: string; onChange: (value: string) => void }) {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { scaleOf } from '../components/LineChart'
 import type { Exercise, Goal, HistoryRow, Measurement, Workout } from './api'
-import { draftFromPlan, draftFromSets, emptyDraft, groupSets, lastTime, newGroup, numberIn, parseDraft, storeDraft, toNumbers, toText, toWorkout } from './draft'
+import { numberIn } from '../lib/numbers'
+import { draftFromPlan, draftFromSets, emptyDraft, groupSets, lastTime, newGroup, parseDraft, storeDraft, toNumbers, toText, toWorkout } from './draft'
 import { clock, formatSet, progressOf, recordsOf, type FitnessData } from './shared'
 
 const exercise = (values: Partial<Exercise>): Exercise => ({ id: 'bench', name: 'Bench press', muscle_group: 'Chest', kind: 'weight', notes: '', archived: false, ...values })

@@ -1,5 +1,6 @@
-import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { LogRecord } from '../modules'
 import { formatDate } from '../lib/format'
 
@@ -96,5 +97,52 @@ export function Figures({ figures }: { figures: [string, string | number][] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+export function Failure({ children }: { children?: string }) {
+  return children ? (
+    <p className="error" role="alert">
+      {children}
+    </p>
+  ) : null
+}
+
+export function BackLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="back-link">
+      <ArrowLeft aria-hidden="true" />
+      {children}
+    </Link>
+  )
+}
+
+/** The numbers of a chart for screen readers. */
+export function HiddenTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: (string | number)[][] }) {
+  return (
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([head, ...cells]) => (
+            <tr key={head}>
+              <th scope="row">{head}</th>
+              {cells.map((cell, index) => (
+                <td key={index}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
