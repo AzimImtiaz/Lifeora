@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
+import { card, closeApps, dialog, openApp, press, submit, PASSWORD, visit } from './app'
 import { ALICE, createDatabase } from './database'
 import { createTestServer, type TestServer } from './server'
 
@@ -150,10 +150,10 @@ describe('exercises and plans', () => {
     await type('Name', 'Push day')
     await press('Save plan')
     await card('Push day')
-    await router.navigate('/fitness')
+    await visit(router, '/fitness')
     expect(await screen.findByRole('link', { name: 'Start Push day' })).toBeVisible()
     expect(within(await card('Weekly schedule')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Sun 27Push day', 'Mon 28Rest', 'Tue 29Rest', 'Wed 30Push day', 'Thu 31Rest', 'Fri 1Rest', 'Sat 2Rest'])
-    await router.navigate('/fitness/plans')
+    await visit(router, '/fitness/plans')
     await press('Archive Push day')
     expect(await screen.findByText('No plans yet')).toBeVisible()
     await userEvent.selectOptions(screen.getByLabelText('Show'), 'Archived')
@@ -221,7 +221,7 @@ describe('workouts', () => {
     await press('Delete')
     await submit('Delete workout', {}, 'Delete workout')
     expect(await screen.findByText('2 workouts')).toBeVisible()
-    await router.navigate(`/fitness/exercises/${bench}`)
+    await visit(router, `/fitness/exercises/${bench}`)
     expect(await screen.findByText('45 kg × 8 / 45 kg × 6')).toBeVisible()
     // An exercise with recorded sets can be archived, not deleted, and keeps its type.
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
@@ -428,7 +428,7 @@ describe('privacy, failures and the classic app', () => {
       ['/fitness', 'No workouts yet'], ['/fitness/workouts', 'No workouts yet'], [`/fitness/workouts/${workout}/edit`, 'Workout not found'], ['/fitness/plans', 'No plans yet'], [`/fitness/plans/${plan}`, 'Plan not found'],
       ['/fitness/exercises', 'Your library is empty'], [`/fitness/exercises/${exercise}`, 'Exercise not found'], ['/fitness/body', 'No measurements yet'], ['/fitness/goals', 'No active goals'],
     ] as const) {
-      await router.navigate(path)
+      await visit(router, path)
       expect(await screen.findByText(text)).toBeVisible()
       expect(document.body).not.toHaveTextContent(/private (lift|workout|plan|note|goal)/i)
     }
@@ -437,7 +437,7 @@ describe('privacy, failures and the classic app', () => {
   it('shows an error with a way to retry, and keeps what was typed', async () => {
     const { router } = await openApp(server, '/settings', AMINA)
     server.auth.state.offline = true
-    await router.navigate('/fitness/log')
+    await visit(router, '/fitness/log')
     expect(await screen.findByRole('alert', undefined, RETRIES)).toHaveTextContent('could not reach the server')
     server.auth.state.offline = false
     await press('Try again')

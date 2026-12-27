@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -30,6 +30,9 @@ export async function openApp(server: TestServer, path: string, email?: string) 
   )
   return { ...view, router, client }
 }
+
+/** Changes the page and waits until the new one is shown, so nothing is read from the old one. */
+export const visit = (router: { navigate: (path: string) => Promise<void> }, path: string) => act(() => router.navigate(path))
 
 export async function closeApps() {
   for (const client of clients.splice(0)) await client.auth.dispose?.()

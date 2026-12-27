@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
+import { card, closeApps, dialog, openApp, press, submit, PASSWORD, visit } from './app'
 import { ALICE, createDatabase } from './database'
 import { createTestServer, type TestServer } from './server'
 
@@ -128,7 +128,7 @@ describe('diary and foods', () => {
     await press('Favorite: Oat bowl')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Favorite: Oat bowl' })).toHaveAttribute('aria-pressed', 'true'))
 
-    await router.navigate('/food?day=2026-12-26')
+    await visit(router, '/food?day=2026-12-26')
     await press('Add Oat bowl')
     await submit('Add food', { Quantity: '2', Meal: 'Breakfast' }, 'Save')
     expect(await items('Breakfast')).toEqual(['Oat bowl2 × 1 bowl · 700 kcal · Fiber 16 g'])
@@ -142,7 +142,7 @@ describe('diary and foods', () => {
     expect(await items('Snacks')).toEqual(['Tea30 kcal'])
     expect(await rows("select eaten_on::text, food_id is not null as linked from public.meals")).toEqual([{ eaten_on: '2026-12-26', linked: true }, { eaten_on: '2026-12-26', linked: true }])
 
-    await router.navigate('/food/foods')
+    await visit(router, '/food/foods')
     await userEvent.type(await screen.findByLabelText('Search'), 'oat')
     expect(await items('Saved foods')).toHaveLength(1)
     await press('Edit Oat bowl')
@@ -190,12 +190,12 @@ describe('planning', () => {
     await submit('Edit planned meal', { Quantity: '2' }, 'Save')
     expect(await screen.findByText('Dinner · 2 × serving · 300 kcal')).toBeVisible()
 
-    await router.navigate('/food')
+    await visit(router, '/food')
     expect(await screen.findByText('Planned: 200 kcal, 0 of 1 planned meal eaten.')).toBeVisible()
     await press('I ate Rice')
     expect(await screen.findByText('Planned: 200 kcal, 1 of 1 planned meal eaten.')).toBeVisible()
     expect(await items('Lunch')).toEqual(['Rice200 kcal'])
-    await router.navigate('/food/planner')
+    await visit(router, '/food/planner')
     expect(await screen.findByText('Eaten')).toBeVisible()
     await press('Delete Rice')
     await submit('Delete planned meal', {}, 'Delete planned meal')
@@ -235,7 +235,7 @@ describe('planning', () => {
     await press('New meal plan')
     await submit('New meal plan', { Name: 'By hand' }, 'Save meal plan')
     expect(await screen.findByRole('heading', { name: 'By hand' })).toBeVisible()
-    await router.navigate('/food/plans')
+    await visit(router, '/food/plans')
     expect(await screen.findByText('No meals yet')).toBeVisible()
   })
 })
@@ -287,7 +287,7 @@ describe('water, goals and reports', () => {
     await userEvent.clear(form.getByLabelText('Calories (kcal)'))
     await press('Save targets')
     await waitFor(async () => expect(await rows('select metric from public.goals')).toEqual([{ metric: 'water_ml' }]))
-    await router.navigate('/food')
+    await visit(router, '/food')
     expect(await screen.findByText('0 ml of 2.5 L, 2.5 L left')).toBeVisible()
     await press('Add 500 ml of water')
     expect(await screen.findByText('500 ml of 2.5 L, 2 L left')).toBeVisible()
@@ -355,18 +355,18 @@ describe('privacy, failures and the classic app', () => {
       ['/food', 'Set daily targets'], ['/food/plans', 'No meal plans yet'], ['/food/foods', 'No saved foods yet'], ['/food/water', 'No water recorded.'], ['/food/goals', 'Enter a target to follow it here.'],
       ['/food/history', 'No entries in this period'], ['/food/reports', '0 days with food'],
     ] as const) {
-      await router.navigate(path)
+      await visit(router, path)
       expect(await screen.findByText(text)).toBeVisible()
       expect(document.body).not.toHaveTextContent(/private|777/i)
     }
-    await router.navigate('/food/planner')
+    await visit(router, '/food/planner')
     expect(await screen.findAllByText('Nothing planned.')).toHaveLength(7)
   })
 
   it('shows an error with a way to retry', async () => {
     const { router } = await openApp(server, '/settings', AMINA)
     server.auth.state.offline = true
-    await router.navigate('/food')
+    await visit(router, '/food')
     expect(await screen.findByRole('alert', undefined, { timeout: 15_000 })).toHaveTextContent('could not reach the server')
     server.auth.state.offline = false
     await press('Try again')

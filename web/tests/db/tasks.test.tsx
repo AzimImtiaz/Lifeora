@@ -1,7 +1,7 @@
 import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
+import { card, closeApps, dialog, openApp, press, submit, PASSWORD, visit } from './app'
 import { ALICE, createDatabase } from './database'
 import { createTestServer, type TestServer } from './server'
 
@@ -367,7 +367,7 @@ describe('privacy, failures and the classic app', () => {
     const { router, client } = await openApp(server, `/tasks/item/${task}`, RAFI)
     expect(await screen.findByText('Task not found')).toBeVisible()
     for (const [path, text] of [['/tasks', 'No tasks yet'], ['/tasks/projects', 'No projects yet'], [`/tasks/projects/${project}`, 'Project not found'], ['/tasks/reports', 'No projects yet.']] as const) {
-      await router.navigate(path)
+      await visit(router, path)
       expect(await screen.findByText(text)).toBeVisible()
       expect(document.body).not.toHaveTextContent(/private/i)
     }
@@ -382,7 +382,7 @@ describe('privacy, failures and the classic app', () => {
   it('shows an error with a way to retry, and keeps what was typed', async () => {
     const { router } = await openApp(server, '/settings', AMINA)
     server.auth.state.offline = true
-    await router.navigate('/tasks')
+    await visit(router, '/tasks')
     expect(await screen.findByRole('alert', undefined, RETRIES)).toHaveTextContent('could not reach the server')
     server.auth.state.offline = false
     await press('Try again')

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
+import { card, closeApps, dialog, openApp, press, submit, PASSWORD, visit } from './app'
 import { ALICE, createDatabase } from './database'
 import { createTestServer, type TestServer } from './server'
 
@@ -482,7 +482,7 @@ describe('privacy, failures and the classic app', () => {
   it('shows an error with a way to retry when the page cannot load', async () => {
     const { router } = await openApp(server, '/settings', AMINA)
     server.auth.state.offline = true
-    await router.navigate('/study')
+    await visit(router, '/study')
     expect(await screen.findByRole('alert', undefined, RETRIES)).toHaveTextContent('could not reach the server')
     server.auth.state.offline = false
     await press('Try again')
