@@ -2,7 +2,7 @@
 
 27 December 2026, branch `feat/web-foundation`.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has the first 16 migrations. The 17th (`20261227180000`) is waiting for approval; without it, trackers, recurring payments, search and account deletion do not work there. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
+**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. No account exists there yet, and nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
