@@ -1,0 +1,11 @@
+{
+  // The public website: only the built files in dist/, no server code. The database and sign-in are at Supabase.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lifeora",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Addresses such as /study are pages of the app, so they work when opened directly or refreshed.
+    "not_found_handling": "single-page-application"
+  }
+}

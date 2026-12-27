@@ -31,8 +31,8 @@
 
 1. **Live project:** finish the checks above.
 2. **Email:** connect an SMTP provider. The built-in email reaches only your own team, two messages an hour.
-3. **Hosting:** choose one with HTTPS. It must answer every address without a file with `index.html`, and `/classic/` must keep working. Then add the address to `config.toml`.
-4. **Security headers:** the content policy is part of the build. `web/public/_headers` holds the rest for Cloudflare Pages and Netlify. On another host, set the same ones.
+3. **Hosting:** prepared for Cloudflare and tested on its local server; `docs/website.md` has the steps. It is not published yet.
+4. **Security headers:** the content policy is part of the build, and `web/public/_headers` sets the rest on Cloudflare.
 5. **Android:** the signed release starts on a phone with Android 15; app links and the back button work. Still to try there: backup and restore, and a link from a real email. Publishing steps are in `docs/store/submission.md`.
 6. **Privacy policy:** it is in the app at `/privacy`. It needs a contact address (`VITE_CONTACT_EMAIL`), a public website, and a check for your country.
 7. **Backups:** check what your Supabase plan includes, and restore one as a test. Uploaded files are not part of a database backup. The backups people make themselves in Settings do not replace this.
