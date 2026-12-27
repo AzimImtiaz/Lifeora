@@ -67,8 +67,8 @@ export const TABLES: Table[] = [
   { name: 'goal_progress', area: 'goals', refs: { goal_id: ['goals', out] } },
   { name: 'dashboard_widgets', area: 'other' },
 ]
-/** A running timer is only useful at that moment, so it is not part of a backup. */
-export const NOT_SAVED = ['study_timers']
+/** A running timer is only useful at that moment, and AI use is counted by the server, so neither is part of a backup. */
+export const NOT_SAVED = ['study_timers', 'ai_usage']
 /** Tables whose rows describe a file in the private storage. */
 export const WITH_FILES = ['task_attachments', 'progress_photos']
 /** The database fills these in itself. */

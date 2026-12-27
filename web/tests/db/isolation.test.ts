@@ -26,7 +26,7 @@ describe('the whole schema', () => {
     const { rows } = await database.db.query<{ name: string; kind: string }>(
       `select relname as name, relkind as kind from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v', 'm', 'p')`,
     )
-    expect(rows.filter((r) => r.kind !== 'v').map((r) => r.name).sort()).toEqual([...TABLES, 'profiles'].sort())
+    expect(rows.filter((r) => r.kind !== 'v').map((r) => r.name).sort()).toEqual([...TABLES, 'profiles', 'ai_usage'].sort())
     expect(rows.filter((r) => r.kind === 'v').map((r) => r.name).sort()).toEqual(VIEWS)
   })
 

@@ -1,5 +1,6 @@
 import type { Transaction } from '@electric-sql/pglite'
 import { createFakeSupabase } from '../../src/test/fakeSupabase.ts'
+import { createHandler } from '../../../supabase/functions/ai/handler.ts'
 import { createDatabase } from './database.ts'
 
 const name = (value: string) => `"${value.trim().replaceAll('"', '""')}"`
@@ -9,6 +10,8 @@ const OPERATORS: Record<string, string> = { eq: '=', neq: '<>', gt: '>', gte: '>
 const NOT_FILTERS = ['select', 'order', 'limit', 'offset', 'on_conflict', 'columns']
 /** Supabase returns at most this many rows at once unless a project changes it. */
 const MAX_ROWS = 1000
+/** Stands for the secret key, which only the server function has. */
+const SECRET = 'sb_secret_test'
 
 /** Arrays and objects are passed the way the data API passes them. */
 const literal = (value: unknown) => (Array.isArray(value) ? `{${value.join()}}` : typeof value === 'object' ? JSON.stringify(value) : String(value))
@@ -111,8 +114,21 @@ export async function createTestServer() {
     }
   }
 
+  /** The real server function "ai", with an imitation of Google. Undefined until a test installs it. */
+  const ai: { gemini?: (request: Request) => Response | Promise<Response>; secrets: Record<string, string> } = { secrets: { GEMINI_API_KEY: 'gemini-test-key' } }
+  const answerAi = createHandler({
+    env: (name) => ({ SUPABASE_URL: 'https://project.supabase.test', SUPABASE_SECRET_KEYS: JSON.stringify({ default: SECRET }), ...ai.secrets })[name],
+    fetch: async (input, init) => {
+      const request = new Request(input, init)
+      if (new URL(request.url).hostname === 'project.supabase.test') return handle(request)
+      if (!ai.gemini) throw new Error('No imitation of Google is installed')
+      return ai.gemini(request)
+    },
+  })
+
   async function handle(request: Request): Promise<Response> {
     const url = new URL(request.url)
+    if (url.pathname === '/functions/v1/ai' && ai.gemini && !auth.state.offline) return answerAi(request)
     if (!/^\/(rest|storage)\/v1\//.test(url.pathname)) return auth.handle(request)
     if (auth.state.offline) throw new TypeError('Failed to fetch')
     const reply = (body: string | null, status: number) => new Response(body, { status, headers: { 'content-type': 'application/json' } })
@@ -122,7 +138,14 @@ export async function createTestServer() {
     if (url.pathname.startsWith('/storage/')) return storage(request, decodeURIComponent(url.pathname.replace('/storage/v1/object/', '')), user, reply)
     const body = await request.text()
     try {
-      const result = await database.as(user, (tx) => run(tx, request.method, url, body, request.headers.get('prefer') ?? ''), token ?? {})
+      const work = (tx: Transaction) => run(tx, request.method, url, body, request.headers.get('prefer') ?? '')
+      const asServer = request.headers.get('apikey') === SECRET && !token
+      const result = asServer
+        ? await database.db.transaction(async (tx) => {
+            await tx.exec('set local role service_role')
+            return work(tx)
+          })
+        : await database.as(user, work, token ?? {})
       // The sign-in service and the database are one in the real thing.
       if (url.pathname.endsWith('/rpc/delete_my_account')) auth.accounts.splice(0, Infinity, ...auth.accounts.filter((account) => account.id !== user))
       if (!result) return reply(null, 204)
@@ -135,7 +158,7 @@ export async function createTestServer() {
       return reply(JSON.stringify({ code, message, details: null, hint: null }), code === '23505' ? 409 : code === '42501' ? 403 : 400)
     }
   }
-  return { handle, addUser, auth, database, files }
+  return { handle, addUser, auth, database, files, ai }
 }
 
 export type TestServer = Awaited<ReturnType<typeof createTestServer>>

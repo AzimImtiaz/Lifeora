@@ -14,3 +14,7 @@ enable_anonymous_sign_ins = false
 enable_confirmations = true
 double_confirm_changes = true
 secure_password_change = true
+
+# Supabase refuses requests without a valid sign-in before the function runs. The function checks again.
+[functions.ai]
+verify_jwt = true

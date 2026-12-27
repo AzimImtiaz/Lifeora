@@ -2149,3 +2149,8 @@ body:has(.backdrop.top)::after {
     display: none;
   }
 }
+
+.ai-answer {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

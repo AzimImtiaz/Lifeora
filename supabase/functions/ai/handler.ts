@@ -1,0 +1,139 @@
+import { FEATURES } from './features.ts'
+import { createGemini } from './providers/gemini.ts'
+import { AiError, type AiProvider } from './providers/provider.ts'
+
+const MODEL = 'gemini-3.5-flash-lite'
+/** In bytes. Enough for the longest prompt in any language. */
+const MAX_BODY = 20_000
+
+interface Surroundings {
+  env: (name: string) => string | undefined
+  fetch: typeof globalThis.fetch
+}
+interface Allowance {
+  allowed: boolean
+  per_day: number
+  remaining: number
+  resets_at: string
+  refused?: 'no_access' | 'too_fast' | 'daily_limit' | 'everyone_limit'
+  request?: string
+}
+
+// Any page may ask, because an answer needs the sign-in token, which other pages do not have.
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info, x-supabase-api-version',
+}
+const STATUS = { not_signed_in: 401, no_access: 403, invalid: 400, too_long: 413, too_fast: 429, daily_limit: 429, everyone_limit: 429, not_set_up: 503, blocked: 422, quota: 429, busy: 503, setup: 503, timeout: 504, unavailable: 502, failed: 500, wrong_method: 405 }
+type Code = keyof typeof STATUS
+
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } })
+const refuse = (code: Code, extra?: Partial<Allowance>) => reply({ error: code, ...extra }, STATUS[code])
+const allowanceOf = ({ allowed, per_day, remaining, resets_at }: Allowance) => ({ allowed, per_day, remaining, resets_at })
+
+/** Its message is for the server's log and holds nothing private. Messages of other errors can quote what they were reading. */
+class ServerError extends Error {}
+const describe = (error: unknown) => (error instanceof AiError || error instanceof ServerError ? error.message : error instanceof Error ? error.name : 'unknown error')
+
+/** The current kind of secret key comes as a list, the older kind on its own. */
+function secretKey(env: Surroundings['env']) {
+  const list = env('SUPABASE_SECRET_KEYS')
+  if (list) {
+    const keys = JSON.parse(list) as Record<string, string>
+    const key = keys.default ?? Object.values(keys)[0]
+    if (key) return key
+  }
+  return env('SUPABASE_SERVICE_ROLE_KEY')
+}
+
+export function createHandler({ env, fetch }: Surroundings) {
+  /** Calls one of the database functions that only the server may use. */
+  async function database(name: string, values: Record<string, unknown>): Promise<unknown> {
+    const key = secretKey(env) ?? ''
+    const response = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { apikey: key, 'content-type': 'application/json', ...(!key.startsWith('sb_') && { authorization: `Bearer ${key}` }) },
+      body: JSON.stringify(values),
+    })
+    if (!response.ok) throw new ServerError(`${name} answered ${response.status}`)
+    return response.status === 204 ? null : response.json()
+  }
+
+  /** The sign-in service itself says whose token this is, so a forged, expired or signed-out one gets nowhere. */
+  async function whoAsks(request: Request) {
+    const authorization = request.headers.get('authorization') ?? ''
+    if (!/^Bearer \S+$/i.test(authorization)) return undefined
+    const response = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { apikey: secretKey(env) ?? '', authorization } })
+    if (response.status >= 500) throw new ServerError(`sign-in service answered ${response.status}`)
+    if (!response.ok) return undefined
+    const { id } = (await response.json()) as { id?: unknown }
+    return typeof id === 'string' && id ? id : undefined
+  }
+
+  /** The one place that decides which service answers. */
+  function provider(): AiProvider | undefined {
+    const key = env('GEMINI_API_KEY')?.trim()
+    return key ? createGemini({ key, model: MODEL, fetch }) : undefined
+  }
+
+  async function readQuestion(request: Request) {
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY) return 'too_long'
+    const text = await request.text()
+    if (text.length > MAX_BODY) return 'too_long'
+    let body: unknown
+    try {
+      body = JSON.parse(text)
+    } catch {
+      return 'invalid'
+    }
+    if (typeof body !== 'object' || body === null || Object.keys(body).some((name) => !['feature', 'prompt'].includes(name))) return 'invalid'
+    const { feature: name, prompt: raw } = body as Record<string, unknown>
+    if (typeof name !== 'string' || !Object.hasOwn(FEATURES, name) || typeof raw !== 'string') return 'invalid'
+    // Invisible control characters can hide text from the person who pasted it.
+    const prompt = raw.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (character) => ('\n\t'.includes(character) ? character : '')).trim()
+    const feature = FEATURES[name]
+    if (!prompt || !feature) return 'invalid'
+    if (prompt.length > feature.maxPrompt) return 'too_long'
+    return { name, feature, prompt }
+  }
+
+  async function answer(request: Request): Promise<Response> {
+    if (!['GET', 'POST'].includes(request.method)) return refuse('wrong_method')
+    const person = await whoAsks(request)
+    if (!person) return refuse('not_signed_in')
+    if (request.method === 'GET') return reply(allowanceOf((await database('ai_status', { person })) as Allowance))
+
+    const question = await readQuestion(request)
+    if (typeof question === 'string') return refuse(question)
+    const service = provider()
+    if (!service) return refuse('not_set_up')
+    const { name, feature, prompt } = question
+    const reserved = (await database('reserve_ai_request', { person, for_feature: name })) as Allowance
+    if (reserved.refused) return refuse(reserved.refused, allowanceOf(reserved))
+    const finish = (outcome: string, inputTokens = 0, outputTokens = 0) =>
+      database('finish_ai_request', { request: reserved.request, outcome, used_provider: service.name, used_model: service.model, tokens_in: inputTokens, tokens_out: outputTokens })
+        // The count is already made; losing its details is no reason to lose the answer.
+        .catch(() => console.error('ai: usage details not saved'))
+    try {
+      const { text, cut, inputTokens, outputTokens } = await service.generate({ instructions: feature.instructions, prompt, maxOutputTokens: feature.maxOutputTokens })
+      await finish('done', inputTokens, outputTokens)
+      return reply({ text, cut, ...allowanceOf(reserved) })
+    } catch (error) {
+      const problem = error instanceof AiError ? error.problem : 'failed'
+      console.error('ai:', describe(error))
+      await finish(problem === 'blocked' ? 'blocked' : 'failed')
+      return refuse(problem)
+    }
+  }
+
+  return async (request: Request): Promise<Response> => {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
+    try {
+      return await answer(request)
+    } catch (error) {
+      console.error('ai:', describe(error))
+      return refuse('failed')
+    }
+  }
+}

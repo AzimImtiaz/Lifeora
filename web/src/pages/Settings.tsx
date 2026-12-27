@@ -1,5 +1,6 @@
 import { Archive, Download, Palette } from 'lucide-react'
 import { Link } from 'react-router'
+import { AiCard } from '../ai/AiCard'
 import { useAppearance } from '../appearance/context'
 import { useAuth } from '../auth/context'
 import { Card, Failure, PageHeader } from '../components/ui'
@@ -24,7 +25,8 @@ function downloadBackup() {
 export function Settings() {
   const { prefs, save } = useAppearance()
   const { failure, run } = useAction()
-  const { status } = useAuth()
+  const auth = useAuth()
+  const { status } = auth
   const hasData = useClassicData().status !== 'empty'
   return (
     <>
@@ -58,6 +60,7 @@ export function Settings() {
             <p className="muted">Sign in to back up your account.</p>
           )}
         </Card>
+        {auth.status === 'signedIn' && <AiCard client={auth.client} />}
         <Card title="Privacy">
           <p className="muted">What LIFEORA stores, who can see it, and how to delete it.</p>
           <p className="spaced">

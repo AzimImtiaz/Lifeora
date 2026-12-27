@@ -15,10 +15,10 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
 export function Privacy() {
   return (
     <>
-      <PageHeader title="Privacy policy" summary="In effect from 27 December 2026." />
+      <PageHeader title="Privacy policy" summary="In effect from 28 December 2026." />
       <div className="settings">
         <Part title="In short">
-          <p>LIFEORA keeps what you write so that you can use it on your devices. It shows no ads, contains no analytics or tracking, and your data is not sold or used for anything else.</p>
+          <p>LIFEORA keeps what you write so that you can use it on your devices. It shows no ads, contains no analytics or tracking, and LIFEORA does not sell your data or use it for anything else.</p>
         </Part>
         <Part title="What is stored">
           <ul>
@@ -26,6 +26,7 @@ export function Privacy() {
             <li>What you enter: study, tasks, projects, money, debts, tuition, food, water, workouts, body measurements and your own trackers.</li>
             <li>Photos and files you add. LIFEORA removes details such as the location from photos before they are uploaded; other files are stored as they are.</li>
             <li>Your settings and saved looks.</li>
+            <li>If your account has AI: how many requests you made, when, how long they were and whether they worked. LIFEORA does not store your questions or the answers.</li>
             <li>Technical records of the sign-in service, such as times, internet addresses and the type of device, which keep accounts safe.</li>
           </ul>
           <p>LIFEORA does not ask for your location, contacts, camera, microphone or phone data. Body, food and fitness entries are health information. You decide whether to enter them.</p>
@@ -34,6 +35,11 @@ export function Privacy() {
         <Part title="Where it is stored and who can see it">
           <p>Accounts, entries and files are stored with Supabase, the company that runs LIFEORA’s database, and travel over encrypted connections. Rules in the database let each account reach only its own data. The people who run LIFEORA can technically access the database, and do so only to keep it working, to help you when you ask, or when the law requires it.</p>
           <p>Your device keeps your sign-in and some settings. Signing out removes the sign-in from it.</p>
+        </Part>
+        <Part title="AI">
+          <p>AI is being tested and works only for accounts chosen for the test. Nothing goes to an AI service unless you write a question on the AI page and send it. Your entries, name and email address are not added to it.</p>
+          <p>The question goes through LIFEORA’s server to Google, whose Gemini service writes the answer. LIFEORA asks Google not to keep it for later requests. On the free plan used for the test, Google may still use questions and answers to improve its products, and people at Google may read them. So do not write anything personal, confidential or about other people there. You must be at least 18 to use it.</p>
+          <p>Counts of your requests are deleted with your account. Counts older than 90 days are deleted when you use AI again.</p>
         </Part>
         <Part title="Backups">
           <p>A backup is encrypted on your device with a password that LIFEORA never receives. It goes only where you save it. On the website you can choose Google Drive: LIFEORA then can see only the files it created there, and you can disconnect it at any time.</p>
