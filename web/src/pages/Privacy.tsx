@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Card, PageHeader } from '../components/ui'
 
-/** Set when the app is built. Without it the page says so instead of inventing an address. */
+/** Set when the app is built. Without it the page names the project on GitHub. */
 const CONTACT = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim()
 
-const Contact = () => (CONTACT ? <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : <>the developer contact on the LIFEORA store page</>)
+const Contact = () => (CONTACT ? <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : <a href="https://github.com/AzimImtiaz/Lifeora/issues">the LIFEORA project on GitHub</a>)
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <Card title={title}>
     <div className="prose">{children}</div>
@@ -54,7 +54,7 @@ export function Privacy() {
         </Part>
         <Part title="Questions and changes">
           <p>
-            Write to <Contact />. If this policy changes, the new version and its date appear on this page.
+            Write to <Contact />.{!CONTACT && ' Everyone can read what is written there, so leave out personal details.'} If this policy changes, the new version and its date appear on this page.
           </p>
         </Part>
       </div>
@@ -83,7 +83,7 @@ export function DeleteAccountHelp() {
         </Part>
         <Part title="If you cannot sign in">
           <p>
-            <Link to="/forgot-password">Reset your password</Link> first. If that does not work, write to <Contact /> from the email address of the account.
+            <Link to="/forgot-password">Reset your password</Link> first. If that does not work, write to <Contact />{CONTACT ? ' from the email address of the account.' : '. Everyone can read what is written there, so leave out your email address and other personal details.'}
           </p>
         </Part>
         <Part title="Deleting only some data">

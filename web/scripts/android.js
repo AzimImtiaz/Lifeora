@@ -1,5 +1,5 @@
 // Builds the Android app. `npm run android` makes an APK for testing; `npm run android -- release` makes the
-// release bundle for Google Play and a release APK. They are signed when LIFEORA_SIGNING names the signing file; see docs/android.md.
+// release APK and an app bundle. They are signed when LIFEORA_SIGNING names the signing file; see docs/android.md.
 // The result is copied to dist/android/ at the top of the repository.
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'

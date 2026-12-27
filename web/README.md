@@ -16,7 +16,6 @@ npm run dev
 | `npm run dev` | Starts the app, with the classic app at `/classic/` |
 | `npm test` | Runs all tests, including tests of the classic app |
 | `npm run typecheck` / `npm run lint` | Checks types / code quality |
-| `npm run check:site -- <address>` | Checks a published website |
 | `npm run build` | Builds `dist/`, including the classic app in `dist/classic/` |
 
 ## How it fits together
@@ -37,4 +36,4 @@ npm run dev
 
 ## Hosting
 
-The app uses normal addresses such as `/study`, so the host must send unknown paths to `index.html`. `wrangler.jsonc` does this on Cloudflare, and `public/_headers` sets the security headers. See `docs/website.md`. It is not deployed yet.
+The app uses normal addresses such as `/study`, so the host must send unknown paths to `index.html`. `public/_redirects` and `public/_headers` do this on hosts that read them; elsewhere, copy the same rules. There is no public website: LIFEORA is distributed as an Android app.

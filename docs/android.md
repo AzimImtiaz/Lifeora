@@ -1,6 +1,6 @@
 # LIFEORA for Android
 
-The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; it can no longer change once the app is in a store.
+The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; phones treat another id as another app.
 
 **Status:** the signed release 1.0.0 was built on 27 December 2026. The same code starts on a phone with Android 15, stays signed in, follows app links and handles the back button. Backup and restore have not been tried on a phone yet.
 
@@ -18,7 +18,7 @@ A debug APK is for trying the app on your own phone, not for giving to others.
 
 ## Release
 
-`npm run android -- release` makes `LIFEORA-release.aab` for Google Play and `LIFEORA-release.apk` for trying the same code on your own phone. Google does not accept the APK.
+`npm run android -- release` makes `LIFEORA-release.apk`, which is attached to the releases on GitHub, and `LIFEORA-release.aab`, a bundle for app stores. Phones install only the APK.
 
 Both are signed when the environment variable `LIFEORA_SIGNING` names a `keystore.properties` file outside this project:
 
@@ -29,11 +29,15 @@ keyAlias=lifeora-upload
 keyPassword=...
 ```
 
-`storeFile` is relative to that file. Without the variable, the results are called `-unsigned`. Git ignores keys and this file. **Keep copies of the signing folder in two safe places, and never share it.** With Play App Signing, Google holds the final key and can replace a lost upload key.
+`storeFile` is relative to that file. Without the variable, the results are called `-unsigned`. Git ignores keys and this file. **Keep copies of the signing folder in two safe places, and never share it.** **Phones accept an update only if it is signed with the same key.** If it is lost, everyone has to uninstall the app before installing a new version.
 
 A phone refuses to replace a debug version with a release version. Uninstall the first one; entries are in the account, and backups stay in Documents/LIFEORA.
 
-Publishing steps: [store/submission.md](store/submission.md).
+## Publish a new version
+
+1. Raise `versionCode` by 1 and set `versionName` in `web/android/app/build.gradle`.
+2. Build the release and try it on a phone.
+3. Create a release on GitHub with the tag `v` plus the version, and attach the APK with its SHA-256 checksum. Never attach the key.
 
 ## Sign-in emails
 
