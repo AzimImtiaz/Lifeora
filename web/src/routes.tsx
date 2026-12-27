@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { ClassicEntries } from './components/AccountModule'
 import { Account } from './auth/Account'
 import { AccountsReady, ForgotPassword, LogIn, RequireSignedOut, RequireSignIn, ResetPassword, SignUp } from './auth/pages'
+import { BackupPage } from './backup/BackupPage'
 import { Shell } from './components/Shell'
 import { Body } from './fitness/Body'
 import { ExercisePage } from './fitness/ExercisePage'
@@ -170,6 +171,7 @@ export const routes: RouteObject[] = [
                 element: <RequireSignIn />,
                 children: [
                   { path: 'account', element: <Account /> },
+                  { path: 'settings/backup', element: <BackupPage /> },
                   {
                     path: 'tuition',
                     element: <TuitionLayout />,

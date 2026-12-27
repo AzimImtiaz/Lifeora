@@ -104,7 +104,8 @@ export async function createTestServer() {
       const { rows } = await database.as(user, (tx) => tx.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [bucket, rest.join('/')]))
       const file = files.get(path)
       return rows.length && file ? new Response(file.bytes, { headers: { 'content-type': file.type } }) : denied()
-    } catch {
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') return reply('{"statusCode":"409","error":"Duplicate","message":"The resource already exists"}', 400)
       return denied()
     }
   }

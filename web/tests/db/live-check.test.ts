@@ -53,7 +53,7 @@ it('covers every table and view of the database', async () => {
 it('notices unsafe settings, open tables and a missing migration', async () => {
   settings = { external: { email: true, anonymous_users: true }, mailer_autoconfirm: true, disable_signup: false }
   const { db } = server.database
-  await db.exec('grant select on public.tasks to anon; alter table public.tasks disable row level security; alter table public.profiles drop column saved_themes; drop view public.study_history')
+  await db.exec('grant select on public.tasks to anon; alter table public.tasks disable row level security; alter table public.profiles drop column saved_themes; drop view public.study_history; drop function public.restore_backup')
   const { tables, views } = schema()
-  expect(not(await outcomes((report) => checkSetup(target, report)), 'pass').sort()).toEqual(['Anonymous sign-in is off', 'New accounts must confirm their email', `All ${tables.length} tables and ${views.length} views exist`, 'The appearance migration is applied', 'Visitors without an account can read none of them'].sort())
+  expect(not(await outcomes((report) => checkSetup(target, report)), 'pass').sort()).toEqual(['Anonymous sign-in is off', 'New accounts must confirm their email', `All ${tables.length} tables and ${views.length} views exist`, 'The appearance migration is applied', 'The backup migration is applied', 'Visitors without an account can read none of them'].sort())
 })

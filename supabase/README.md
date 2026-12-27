@@ -46,6 +46,16 @@ Use a new, empty project. If you already have one with data in it, stop and make
 
 **Email:** Supabase's built-in email is for trying things out. It sends only to members of your project's team, and at most two messages an hour, so both test accounts need team addresses. Connect your own SMTP provider under **Authentication** before inviting other people.
 
+## Google Drive backups (optional)
+
+Backups to a phone or computer need no setup beyond the migrations. For Google Drive, the app needs a client ID. This is separate from signing in: it only allows storing files.
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable the **Google Drive API**.
+2. Under **Google Auth Platform**, set the app name and contact address, and add the scope `https://www.googleapis.com/auth/drive.file`. While the app is in testing, add each person who may use it as a test user.
+3. Create a client of the type **Web application**. Under **Authorized JavaScript origins**, add `http://127.0.0.1:5173`, `http://localhost:5173` and later the address of the hosted app. No redirect address is needed.
+4. Put the **client ID** in `web/.env.local` as `VITE_GOOGLE_CLIENT_ID` and restart the app. It is public. The app does not use the client secret, so do not copy it anywhere.
+5. Try it with a real Google account: connect, save, restore, delete, disconnect. The automated tests only imitate Google.
+
 ## How data is kept apart
 
 - Each table has a `user_id`, and row-level security lets signed-in users read and change only their own rows. Visitors have no access.
@@ -60,11 +70,12 @@ Use a new, empty project. If you already have one with data in it, stop and make
 - An exercise with recorded sets can be archived, but not deleted.
 - Files attached to tasks, progress photos and own background images are in the private storage bucket `attachments`, at most 10 MB each, in a folder named after the user's id. Only that user can read, add or delete them. Deleting a user removes the database rows but not the files, so delete that user's folder in the Supabase dashboard as well.
 - The look of the app is in `profiles.appearance` and `profiles.saved_themes`. The rules of `profiles` apply: each user reads and changes only their own row.
+- `restore_backup` only adds rows, all of them or none. It cannot change or delete an entry; it replaces settings only when the person chose that.
 - Deleting an account deletes everything it owns.
 
 ## Adding a table
 
-Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its references, and call `private.protect_table('public.your_table')`. Then add a row for it in `web/tests/db/isolation.test.ts`; the tests fail until you do.
+Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its references, and call `private.protect_table('public.your_table')`. Then add a row for it in `web/tests/db/rows.ts`. So that backups hold it too, add it to `web/src/backup/tables.ts` and to the list in `restore_backup`, in a new migration that replaces the function. The tests fail until you do.
 
 ## Tables
 
@@ -79,7 +90,7 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
 | Summaries (views) | `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
-| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan` |
+| Functions | `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup` |
 
 The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.
 

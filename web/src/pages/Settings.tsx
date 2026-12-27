@@ -1,6 +1,7 @@
-import { Download, Palette } from 'lucide-react'
+import { Archive, Download, Palette } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAppearance } from '../appearance/context'
+import { useAuth } from '../auth/context'
 import { Card, Failure, PageHeader } from '../components/ui'
 import { CLASSIC_KEY } from '../data/classic'
 import { Wordmark } from '../components/Logo'
@@ -22,6 +23,7 @@ function downloadBackup() {
 export function Settings() {
   const { prefs, save } = useAppearance()
   const { failure, run } = useAction()
+  const { status } = useAuth()
   const hasData = useClassicData().status !== 'empty'
   return (
     <>
@@ -44,7 +46,18 @@ export function Settings() {
             Open Personalization
           </Link>
         </Card>
-        <Card title="Your data">
+        <Card title="Backup and restore">
+          <p className="muted">Keep an encrypted copy of your account on your device or in Google Drive, and restore it from there.</p>
+          {status === 'signedIn' ? (
+            <Link className="button" to="/settings/backup">
+              <Archive aria-hidden="true" />
+              Open Backup and restore
+            </Link>
+          ) : (
+            <p className="muted">Sign in to back up your account.</p>
+          )}
+        </Card>
+        <Card title="Classic entries">
           <p className="muted">Entries from the classic app are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>
           <button className="button" type="button" onClick={downloadBackup} disabled={!hasData}>
             <Download aria-hidden="true" />

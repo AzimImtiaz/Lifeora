@@ -2,7 +2,8 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { userMessage } from '../lib/useRemote'
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/** While `locked`, the dialog stays open, so nobody misses how something important ended. */
+export function Modal({ title, onClose, locked = false, children }: { title: string; onClose: () => void; locked?: boolean; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current
@@ -11,10 +12,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     element.querySelector<HTMLElement>('form :is(input:not([type=hidden]), select, textarea)')?.focus()
   }, [])
   return (
-    <dialog className="modal" ref={dialog} aria-label={title} onClose={onClose}>
+    <dialog className="modal" ref={dialog} aria-label={title} onCancel={(event) => locked && event.preventDefault()} onClose={() => (locked ? dialog.current?.showModal() : onClose())}>
       <div className="modal-head">
         <h2>{title}</h2>
-        <button className="icon-button" type="button" onClick={onClose} aria-label="Close">
+        <button className="icon-button" type="button" onClick={onClose} disabled={locked} aria-label="Close">
           <X aria-hidden="true" />
         </button>
       </div>

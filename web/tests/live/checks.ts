@@ -62,6 +62,9 @@ export async function checkSetup({ url, key, connect, fetch }: Target, report: R
   // PostgreSQL looks up the columns before the permission, so the refusal shows that they exist.
   const { error } = await visitor.from('profiles').select('appearance, saved_themes').limit(1)
   report('The appearance migration is applied', error?.code === '42501' ? 'pass' : error?.code === '42703' ? 'fail' : 'unclear', error?.code === '42501' ? undefined : said(error))
+  // A refusal shows that the function is there and closed to visitors. Without values it would change nothing anyway.
+  const restore = (await visitor.rpc('restore_backup', { owner: crypto.randomUUID(), entries: {} })).error
+  report('The backup migration is applied', restore?.code === '42501' ? 'pass' : 'fail', restore?.code === '42501' ? undefined : restore ? said(restore) : 'Visitors can call it.')
 }
 
 /** Uses two test accounts. Puts the first one's look back and removes the file it adds. */

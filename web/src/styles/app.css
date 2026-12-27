@@ -1983,3 +1983,21 @@ h2 {
   margin-top: 0;
   margin-bottom: 0;
 }
+
+.backup .card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.backup .card > * {
+  max-width: 100%;
+  margin: 0;
+}
+.backup .card > :is(.card-head, .summary, .form, .records) {
+  width: 100%;
+}
+.backup .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
