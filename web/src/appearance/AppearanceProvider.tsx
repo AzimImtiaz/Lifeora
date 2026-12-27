@@ -143,6 +143,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   return (
     <AppearanceContext value={{ prefs, themes, save, draft, setDraft, apply, image, systemIsLight, signedIn: api !== null }}>
       <Backdrop background={look.background} image={image} />
+      <Backdrop background={look.background} image={image} top />
       {children}
     </AppearanceContext>
   )
