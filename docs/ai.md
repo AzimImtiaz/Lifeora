@@ -2,7 +2,7 @@
 
 LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its own server function. So far there is a test page only. AI chat, plans from text or pictures, and automatic tasks do not exist yet.
 
-**Status on 28 December 2026:** Gemini has answered through the real service. ChatGPT, Claude and DeepSeek are tested only with imitations.
+**Status on 28 December 2026:** Gemini and ChatGPT have answered through the real services. Claude and DeepSeek are tested only with imitations.
 
 ## How a question travels
 

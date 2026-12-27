@@ -123,7 +123,7 @@ This does not replace backups of the Supabase database by whoever runs it.
 - Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
 - Daily backups are reminders, because the backup password is never stored.
 - Entries of the classic app cannot be imported into an account yet.
-- AI is a test page for chosen accounts only. Gemini works; ChatGPT, Claude and DeepSeek have been tested only with imitations.
+- AI is a test page for chosen accounts only. Gemini and ChatGPT have answered through the real services; Claude and DeepSeek have been tested only with imitations.
 - The interface is in English only.
 
 The full list with test results: [docs/production-readiness.md](docs/production-readiness.md).
