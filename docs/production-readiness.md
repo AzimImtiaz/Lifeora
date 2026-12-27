@@ -33,15 +33,15 @@
 2. **Email:** connect an SMTP provider. The built-in email reaches only your own team, two messages an hour.
 3. **Hosting:** choose one with HTTPS. It must answer every address without a file with `index.html`, and `/classic/` must keep working. Then add the address to `config.toml`.
 4. **Security headers:** the content policy is part of the build. `web/public/_headers` holds the rest for Cloudflare Pages and Netlify. On another host, set the same ones.
-5. **Android:** a debug APK builds, installs and starts on a real phone; try sign-in, backup and the back button there; see `docs/android.md`.
-6. **Privacy policy and terms:** there are none, and the app stores health and money data.
+5. **Android:** the signed release starts on a phone with Android 15; app links and the back button work. Still to try there: backup and restore, and a link from a real email. Publishing steps are in `docs/store/submission.md`.
+6. **Privacy policy:** it is in the app at `/privacy`. It needs a contact address (`VITE_CONTACT_EMAIL`), a public website, and a check for your country.
 7. **Backups:** check what your Supabase plan includes, and restore one as a test. Uploaded files are not part of a database backup. The backups people make themselves in Settings do not replace this.
 
 ## Soon after
 
 - **Sign-up abuse:** the app has no CAPTCHA. Review the rate limits in Supabase.
 - **Error reports:** nothing tells you when a user meets an error.
-- **Other browsers:** only Chrome was tested. Try Safari on an iPhone, Firefox and a real Android phone.
+- **Other browsers:** only Chrome and the Android app were tested. Try Safari on an iPhone and Firefox.
 - **Not built:** import of classic entries, and backups that run without a person. The backup password is never stored, so the app can only remind.
 
 ## Already in place
@@ -53,4 +53,4 @@
 
 ## Automated checks
 
-613 of 613 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.
+616 of 616 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.

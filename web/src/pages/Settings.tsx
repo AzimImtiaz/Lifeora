@@ -7,6 +7,7 @@ import { CLASSIC_KEY } from '../data/classic'
 import { Wordmark } from '../components/Logo'
 import { useClassicData } from '../data/useClassicData'
 import { TAGLINE } from '../lib/brand'
+import { isNative } from '../native'
 import { downloadFile } from '../lib/csv'
 import { dateKey } from '../lib/format'
 import { readStorage } from '../lib/storage'
@@ -47,7 +48,7 @@ export function Settings() {
           </Link>
         </Card>
         <Card title="Backup and restore">
-          <p className="muted">Keep an encrypted copy of your account on your device or in Google Drive, and restore it from there.</p>
+          <p className="muted">Keep an encrypted copy of your account on your device{!isNative() && ' or in Google Drive'}, and restore it from there.</p>
           {status === 'signedIn' ? (
             <Link className="button" to="/settings/backup">
               <Archive aria-hidden="true" />
@@ -57,14 +58,23 @@ export function Settings() {
             <p className="muted">Sign in to back up your account.</p>
           )}
         </Card>
-        <Card title="Classic entries">
+        <Card title="Privacy">
+          <p className="muted">What LIFEORA stores, who can see it, and how to delete it.</p>
+          <p className="spaced">
+            <Link to="/privacy">Privacy policy</Link>
+          </p>
+          <p>
+            <Link to="/delete-account">How to delete your account</Link>
+          </p>
+        </Card>
+        {!isNative() && <Card title="Classic entries">
           <p className="muted">Entries from the classic app are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>
           <button className="button" type="button" onClick={downloadBackup} disabled={!hasData}>
             <Download aria-hidden="true" />
             Download backup
           </button>
           {!hasData && <p className="muted">There is nothing to back up yet.</p>}
-        </Card>
+        </Card>}
       </div>
       <footer className="brand-footer">
         <Wordmark />

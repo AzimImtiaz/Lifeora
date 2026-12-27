@@ -121,6 +121,8 @@ export const routes: RouteObject[] = [
           { path: 'tasks/classic', element: <ClassicEntries id="tasks" /> },
           { path: 'settings/personalization', ...page(settings, 'Personalization') },
           { path: 'settings', ...page(settings, 'Settings') },
+          { path: 'privacy', ...page(settings, 'Privacy') },
+          { path: 'delete-account', ...page(settings, 'DeleteAccountHelp') },
           {
             element: <AccountsReady />,
             children: [

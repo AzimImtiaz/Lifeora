@@ -2,7 +2,7 @@
 
 The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; it can no longer change once the app is in a store.
 
-**Status:** a debug APK was built on 27 December 2026 and installs and starts on a phone with Android 15. Sign-in, backup and the back button have not been tried there yet.
+**Status:** the signed release 1.0.0 was built on 27 December 2026. The same code starts on a phone with Android 15, stays signed in, follows app links and handles the back button. Backup and restore have not been tried on a phone yet.
 
 ## Build it on GitHub
 
@@ -18,16 +18,22 @@ A debug APK is for trying the app on your own phone, not for giving to others.
 
 ## Release
 
-`npm run android -- release` makes `LIFEORA-release-unsigned.apk`. Android installs only signed apps. To sign, make a key with `keytool` and describe it in `web/android/keystore.properties`:
+`npm run android -- release` makes `LIFEORA-release.aab` for Google Play and `LIFEORA-release.apk` for trying the same code on your own phone. Google does not accept the APK.
+
+Both are signed when the environment variable `LIFEORA_SIGNING` names a `keystore.properties` file outside this project:
 
 ```
-storeFile=/path/to/lifeora.jks
+storeFile=lifeora-upload.jks
 storePassword=...
-keyAlias=lifeora
+keyAlias=lifeora-upload
 keyPassword=...
 ```
 
-Git ignores both files. **Keep the key and its passwords safe: without them, the app can never be updated.**
+`storeFile` is relative to that file. Without the variable, the results are called `-unsigned`. Git ignores keys and this file. **Keep copies of the signing folder in two safe places, and never share it.** With Play App Signing, Google holds the final key and can replace a lost upload key.
+
+A phone refuses to replace a debug version with a release version. Uninstall the first one; entries are in the account, and backups stay in Documents/LIFEORA.
+
+Publishing steps: [store/submission.md](store/submission.md).
 
 ## Sign-in emails
 

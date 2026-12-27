@@ -9,6 +9,8 @@ import { authMessage, emailError, passwordError } from './messages'
 /** Where the links in emails lead: to this website, or back into the Android app. */
 const pageUrl = (path: string) => (isNative() ? `${APP_LINK}${path}` : new URL(`${import.meta.env.BASE_URL}${path}`, window.location.origin).href)
 
+const OPEN_ON = isNative() ? 'on this phone' : 'in this browser'
+
 function useClient() {
   const auth = useAuth()
   if (auth.status === 'unavailable') throw new Error('Accounts are not set up')
@@ -62,7 +64,7 @@ export function SignUp() {
   const client = useClient()
   const [sentTo, setSentTo] = useState<string>()
   // The same message whether or not the address already has an account, so this page cannot be used to find out.
-  if (sentTo) return <Panel title="Check your email" summary={`If ${sentTo} can be used for a new account, a confirmation link is on its way. Open it in this browser.`} />
+  if (sentTo) return <Panel title="Check your email" summary={`If ${sentTo} can be used for a new account, a confirmation link is on its way. Open it ${OPEN_ON}.`} />
   return (
     <Panel title="Create your account" summary="One private place for your study, money, tasks, fitness, food and tuition.">
       <Form
@@ -85,6 +87,9 @@ export function SignUp() {
       <p>
         Already have an account? <Link to="/login">Sign in</Link>
       </p>
+      <p className="muted">
+        The <Link to="/privacy">privacy policy</Link> explains what LIFEORA stores.
+      </p>
     </Panel>
   )
 }
@@ -92,7 +97,7 @@ export function SignUp() {
 export function ForgotPassword() {
   const client = useClient()
   const [sentTo, setSentTo] = useState<string>()
-  if (sentTo) return <Panel title="Check your email" summary={`If ${sentTo} has an account, a reset link is on its way. Open it in this browser.`} />
+  if (sentTo) return <Panel title="Check your email" summary={`If ${sentTo} has an account, a reset link is on its way. Open it ${OPEN_ON}.`} />
   return (
     <Panel title="Reset your password" summary="We will email you a link to choose a new one.">
       <Form

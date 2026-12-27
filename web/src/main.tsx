@@ -21,8 +21,8 @@ const client = config && (await createAuthClient(config))
 const router = createBrowserRouter(routes)
 if (isNative()) {
   void connectPhone(
-    // A link from an email carries a code that has to be read when the app starts.
-    (address) => window.location.replace(address),
+    // A link from an email carries a code that has to be read when the app starts. Any other link is an ordinary page.
+    (address) => (/[?#]/.test(address) ? window.location.replace(address) : void router.navigate(address)),
     () => {
       const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
       if (open) {

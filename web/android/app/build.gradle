@@ -7,8 +7,8 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
-// Release signing. The key and this file stay outside Git; without them the release APK is built unsigned.
-def keystoreFile = rootProject.file('keystore.properties')
+// Release signing. LIFEORA_SIGNING names a keystore.properties outside the project. Without one, the release is built unsigned.
+def keystoreFile = System.getenv('LIFEORA_SIGNING') ? file(System.getenv('LIFEORA_SIGNING')) : rootProject.file('keystore.properties')
 def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
@@ -19,7 +19,7 @@ android {
         applicationId "com.lifeora.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -30,7 +30,7 @@ android {
     signingConfigs {
         if (keystoreFile.exists()) {
             release {
-                storeFile rootProject.file(keystore['storeFile'])
+                storeFile new File(keystoreFile.parentFile, keystore['storeFile'])
                 storePassword keystore['storePassword']
                 keyAlias keystore['keyAlias']
                 keyPassword keystore['keyPassword']

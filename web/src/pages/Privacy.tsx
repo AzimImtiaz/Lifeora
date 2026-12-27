@@ -1,0 +1,95 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { Card, PageHeader } from '../components/ui'
+
+/** Set when the app is built. Without it the page says so instead of inventing an address. */
+const CONTACT = (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim()
+
+const Contact = () => (CONTACT ? <a href={`mailto:${CONTACT}`}>{CONTACT}</a> : <>the developer contact on the LIFEORA store page</>)
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Card title={title}>
+    <div className="prose">{children}</div>
+  </Card>
+)
+
+export function Privacy() {
+  return (
+    <>
+      <PageHeader title="Privacy policy" summary="In effect from 27 December 2026." />
+      <div className="settings">
+        <Part title="In short">
+          <p>LIFEORA keeps what you write so that you can use it on your devices. It shows no ads, contains no analytics or tracking, and your data is not sold or used for anything else.</p>
+        </Part>
+        <Part title="What is stored">
+          <ul>
+            <li>Your email address, a protected form of your password, and your name if you give one.</li>
+            <li>What you enter: study, tasks, projects, money, debts, tuition, food, water, workouts, body measurements and your own trackers.</li>
+            <li>Photos and files you add. LIFEORA removes details such as the location from photos before they are uploaded; other files are stored as they are.</li>
+            <li>Your settings and saved looks.</li>
+            <li>Technical records of the sign-in service, such as times, internet addresses and the type of device, which keep accounts safe.</li>
+          </ul>
+          <p>LIFEORA does not ask for your location, contacts, camera, microphone or phone data. Body, food and fitness entries are health information. You decide whether to enter them.</p>
+          <p>If you write about other people, such as students or people you owe money to, enter only what you need and are allowed to keep.</p>
+        </Part>
+        <Part title="Where it is stored and who can see it">
+          <p>Accounts, entries and files are stored with Supabase, the company that runs LIFEORA’s database, and travel over encrypted connections. Rules in the database let each account reach only its own data. The people who run LIFEORA can technically access the database, and do so only to keep it working, to help you when you ask, or when the law requires it.</p>
+          <p>Your device keeps your sign-in and some settings. Signing out removes the sign-in from it.</p>
+        </Part>
+        <Part title="Backups">
+          <p>A backup is encrypted on your device with a password that LIFEORA never receives. It goes only where you save it. On the website you can choose Google Drive: LIFEORA then can see only the files it created there, and you can disconnect it at any time.</p>
+          <p>The readable export is not encrypted. Keep it somewhere safe.</p>
+        </Part>
+        <Part title="Your choices">
+          <ul>
+            <li>See and change your entries in the app at any time.</li>
+            <li>Take a copy with you under Settings, Backup and restore.</li>
+            <li>
+              <Link to="/delete-account">Delete your account</Link> with everything in it.
+            </li>
+          </ul>
+          <p>Data is kept until you delete it. Safety copies made by the hosting company can hold deleted data for a limited time before they are replaced.</p>
+        </Part>
+        <Part title="Children">
+          <p>LIFEORA is not meant for children under 13. If a child has made an account, write to us and it will be deleted.</p>
+        </Part>
+        <Part title="Questions and changes">
+          <p>
+            Write to <Contact />. If this policy changes, the new version and its date appear on this page.
+          </p>
+        </Part>
+      </div>
+    </>
+  )
+}
+
+/** Also for people who no longer have the app, so it can be read without signing in. */
+export function DeleteAccountHelp() {
+  return (
+    <>
+      <PageHeader title="Delete your LIFEORA account" summary="You can do this yourself at any time." />
+      <div className="settings">
+        <Part title="In the app or on the website">
+          <ol>
+            <li>
+              <Link to="/account">Open Account</Link> and sign in if asked.
+            </li>
+            <li>Choose Delete my account.</li>
+            <li>Enter your password, type DELETE, and confirm.</li>
+          </ol>
+        </Part>
+        <Part title="What is deleted">
+          <p>Your account, name and email address, all entries of every module, your settings, and all photos and files. This happens at once and cannot be undone.</p>
+          <p>Backups you saved on your devices or in Google Drive stay there until you delete them. Safety copies made by the hosting company can hold deleted data for a limited time before they are replaced.</p>
+        </Part>
+        <Part title="If you cannot sign in">
+          <p>
+            <Link to="/forgot-password">Reset your password</Link> first. If that does not work, write to <Contact /> from the email address of the account.
+          </p>
+        </Part>
+        <Part title="Deleting only some data">
+          <p>Every entry, photo and file can be deleted on its own in the app, without deleting the account.</p>
+        </Part>
+      </div>
+    </>
+  )
+}

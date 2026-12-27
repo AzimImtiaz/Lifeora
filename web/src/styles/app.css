@@ -2099,6 +2099,34 @@ h2 {
 body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
+/* Keeps the page from showing through behind the clock while scrolling. */
+body::after {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  content: '';
+}
 .menu-head {
   padding-top: env(safe-area-inset-top);
+}
+
+.prose > * + * {
+  margin-top: 10px;
+}
+.prose :is(ul, ol) {
+  padding-left: 20px;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose li + li {
+  margin-top: 6px;
+}
+/* While typing on a touch screen, the keyboard needs the room of the quick links. */
+@media (max-width: 720px) and (pointer: coarse) {
+  body:has(main :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']), textarea):focus) .bottom-bar {
+    display: none;
+  }
 }

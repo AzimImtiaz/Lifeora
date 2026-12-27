@@ -74,3 +74,10 @@ it('opens only its own links, goes back, and leaves the app at the start', async
   expect(phone.minimized).toBe(1)
   expect(phone.bars).toEqual(['DARK'])
 })
+it('follows the link that started the app once, not again after each reload', async () => {
+  const opened: string[] = []
+  phone.launch = 'com.lifeora.app://open/reset-password?code=once'
+  await connectPhone((address) => opened.push(address), () => true)
+  await connectPhone((address) => opened.push(address), () => true)
+  expect(opened).toEqual(['/reset-password?code=once'])
+})

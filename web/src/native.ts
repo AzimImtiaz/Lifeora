@@ -7,6 +7,7 @@ export const isNative = () => (window as { Capacitor?: Bridge }).Capacitor?.isNa
 /** Opens the app from the links in LIFEORA's emails. */
 export const APP_LINK = 'com.lifeora.app://open/'
 
+const FOLLOWED = 'lifeora-followed-link'
 const PART = 3 * 256 * 1024
 const base64 = (part: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -60,5 +61,9 @@ export async function connectPhone(open: (address: string) => void, back: () => 
     if (!back()) void App.minimizeApp()
   })
   await App.addListener('appUrlOpen', ({ url }) => follow(url))
-  follow((await App.getLaunchUrl())?.url)
+  // The phone keeps naming the link that started the app, also after a reload. It is followed once.
+  const first = (await App.getLaunchUrl())?.url
+  if (!first || sessionStorage.getItem(FOLLOWED) === first) return
+  sessionStorage.setItem(FOLLOWED, first)
+  follow(first)
 }
