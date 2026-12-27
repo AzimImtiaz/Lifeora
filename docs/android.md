@@ -2,7 +2,7 @@
 
 The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; it can no longer change once the app is in a store.
 
-**Status:** the project is ready, but no APK has been built or tried on a phone yet.
+**Status:** a debug APK was built on 27 December 2026. It has not been installed or tried on a phone yet.
 
 ## Build it on GitHub
 
@@ -37,6 +37,6 @@ Links in emails open the app through `com.lifeora.app://open/...`. These two add
 
 - Backups are saved in **Documents/LIFEORA** on the phone. CSV and other exports open the phone's share window.
 - Google Drive backup is only on the website, because Google does not allow its permission window inside apps like this one.
-- The classic app is not included, as its entries exist only in the browser that made them.
+- The classic app has no link there, as its entries exist only in the browser that made them.
 - Task notifications of the browser are not available. The reminders inside LIFEORA are.
 - The phone's cloud copy leaves the app out, so the sign-in stays on the phone. Entries are in the account anyway.

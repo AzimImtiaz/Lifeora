@@ -33,7 +33,7 @@
 2. **Email:** connect an SMTP provider. The built-in email reaches only your own team, two messages an hour.
 3. **Hosting:** choose one with HTTPS. It must answer every address without a file with `index.html`, and `/classic/` must keep working. Then add the address to `config.toml`.
 4. **Security headers:** the content policy is part of the build. `web/public/_headers` holds the rest for Cloudflare Pages and Netlify. On another host, set the same ones.
-5. **Android:** build the APK and try it on a real phone; see `docs/android.md`.
+5. **Android:** a debug APK builds; try it on a real phone; see `docs/android.md`.
 6. **Privacy policy and terms:** there are none, and the app stores health and money data.
 7. **Backups:** check what your Supabase plan includes, and restore one as a test. Uploaded files are not part of a database backup. The backups people make themselves in Settings do not replace this.
 
