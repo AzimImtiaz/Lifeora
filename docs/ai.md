@@ -2,12 +2,12 @@
 
 LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its own server function. People meet it as the **AI Assistant**, a chat that helps with study plans, tasks and time. It can turn a chat into tasks and study plans, which the person checks and adds. Plans from pictures do not exist, and AI never saves anything by itself.
 
-**Status on 28 December 2026:** Gemini and ChatGPT have answered single questions through the real services. The chat has been tested only with imitations; its server function is not online yet. Claude and DeepSeek are tested only with imitations.
+**Status on 28 December 2026:** the assistant is online for chosen accounts. The chat and its suggested entries have worked on a phone with Gemini and ChatGPT. Claude, DeepSeek and people's own keys are tested only with imitations, except that all four companies' refusal of a made-up key was checked for real.
 
 ## How a question travels
 
 1. The page sends a feature's name and the text to the Supabase Edge Function `ai`, with the person's sign-in.
-2. The function asks the sign-in service whose token it is, checks the request, and asks the database to count it. Without access, or past a limit, it stops here.
+2. The function asks the sign-in service whose token it is, checks the request, and asks the database to count it. Without access, or past a limit, it stops here. With a person's own key, it neither needs access nor counts.
 3. It sends LIFEORA's rules and the text, separately, to the chosen service.
 4. The answer goes back as plain text. Only counts are stored: person, feature, time, status, model, tokens.
 
@@ -28,6 +28,18 @@ LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its 
 **A new feature:** add it to `features.ts` and call `createAiApi(client).ask({ feature: 'its_name', prompt: text })`. Pictures and answers as JSON are already part of `provider.ts`, but the function accepts neither from the app until a feature needs them.
 
 **Another AI service:** add a file next to `gemini.ts`, a line in `services.ts`, and what people should know about it in `web/src/ai/services.ts`.
+
+## People's own keys
+
+Anybody with an account can use the assistant with a key of their own (**Settings, Your own AI keys**). It costs the owner of LIFEORA nothing.
+
+- **Where the key is:** only on the person's device, encrypted with a key that the browser or phone lets LIFEORA use but not read out (`web/src/ai/ownKeys.ts`). It is in no backup. Removing it, deleting all data or deleting the account in the app removes it. It stays after signing out, for the same person.
+- **How it travels:** with each question, in the encrypted request to the function `ai`, which uses it for that request and sends it to the one company it belongs to. The function neither stores nor logs it, and an error message never repeats it.
+- **Limits:** none from LIFEORA, and no counts are stored. The rules for the AI are the same as for everybody.
+- **What this does not protect against:** somebody who controls the unlocked device, or a changed copy of the app or server. A spending limit at the company is the best protection.
+- **Turning it off for everybody:** add a secret `AI_OWN_KEYS` with the value `off`. `enabled = false` below stops only requests with the server's keys.
+
+The person has their own contract with the company, including its rules about age and country.
 
 ## The services
 

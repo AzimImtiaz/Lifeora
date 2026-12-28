@@ -5,7 +5,7 @@ const TIMEOUT_MS = 40_000
 const word = (value: unknown) => (typeof value === 'string' && /^\w{1,60}$/.test(value) ? value : '')
 
 interface Failure {
-  error?: { code?: unknown; type?: unknown; details?: { error_code?: unknown } | null }
+  error?: { code?: unknown; type?: unknown; details?: { error_code?: unknown } | { reason?: unknown }[] | null }
 }
 
 /**
@@ -36,8 +36,9 @@ export async function post<T>(
     throw new AiError(name === 'TimeoutError' ? 'timeout' : 'unavailable', `${service}: ${name}`)
   }
   if (response.ok) return (answer ?? {}) as T
-  const { code, type, details } = (answer as Failure | null)?.error ?? {}
-  const codes = [code, type, details?.error_code].map(word).filter(Boolean)
+  // Google puts some errors into a list, and the reason into a list of details.
+  const { code, type, details } = ((Array.isArray(answer) ? answer[0] : answer) as Failure | null)?.error ?? {}
+  const codes = [code, type, ...(Array.isArray(details) ? details.map((one) => one?.reason) : [details?.error_code])].map(word).filter(Boolean)
   throw new AiError(problemOf(codes, response.status) ?? byStatus(response.status), `${service}: ${response.status} ${codes.join(' ') || 'unknown'}`)
 }
 

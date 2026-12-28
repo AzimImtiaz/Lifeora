@@ -8,12 +8,13 @@ import { RemoteView } from '../components/RemoteView'
 import { Card, Failure, PageHeader } from '../components/ui'
 import { localTime } from '../lib/format'
 import { remember } from '../lib/saved'
-import { attempt, useRemote, userMessage } from '../lib/useRemote'
+import { attempt, useRemote, userMessage, UserError } from '../lib/useRemote'
 import { createAiApi, MAX_EARLIER, MAX_PROMPT, type Allowance, type ChatMessage } from './api'
 import { readChoice, saveChoice } from './choice'
 import { readEntries } from './entries'
 import { ProposalCard } from './ProposalCard'
 import { proposalPrompt, readProposal, type Proposed } from './proposal'
+import { readOwnKey } from './ownKeys'
 import { SERVICES } from './services'
 
 interface Shown extends ChatMessage {
@@ -59,17 +60,26 @@ function Ready({ client, userId }: { client: SupabaseClient; userId: string }) {
   return (
     <RemoteView remote={remote}>
       {(allowance) => {
-        if (!allowance.allowed) return <p>AI is not available for this account. It is being tested with a few chosen accounts first.</p>
-        // Services that this version of the app cannot explain are left out.
-        const offered = (allowance.services ?? ['gemini']).filter((id) => SERVICES[id])
-        if (!offered.length) return <p>No AI service is set up on the server yet.</p>
-        return <Chat client={client} userId={userId} api={api} allowance={allowance} offered={offered} refresh={remote.reload} />
+        const own = readChoice(userId).own.filter((id) => allowance.own?.includes(id))
+        const shared = allowance.allowed ? (allowance.services ?? ['gemini']) : []
+        // The person's own keys first. Services that this version of the app cannot explain are left out.
+        const offered = [...new Set([...own, ...shared])].filter((id) => SERVICES[id])
+        if (offered.length) return <Chat client={client} userId={userId} api={api} allowance={allowance} offered={offered} own={own} refresh={remote.reload} />
+        if (!allowance.own?.length) return <p>{allowance.allowed ? 'No AI service is set up on the server yet.' : 'AI is not available for this account. It is being tested with a few chosen accounts first.'}</p>
+        return (
+          <Card title="Use your own key">
+            <p>The AI Assistant works with your own account at Google, OpenAI, Anthropic or DeepSeek. Google has a free plan.</p>
+            <Link className="button primary spaced" to="/settings/ai-keys">
+              Add a key
+            </Link>
+          </Card>
+        )
       }}
     </RemoteView>
   )
 }
 
-function Chat({ client, userId, api, allowance, offered, refresh }: { client: SupabaseClient; userId: string; api: ReturnType<typeof createAiApi>; allowance: Allowance; offered: string[]; refresh: () => void }) {
+function Chat({ client, userId, api, allowance, offered, own, refresh }: { client: SupabaseClient; userId: string; api: ReturnType<typeof createAiApi>; allowance: Allowance; offered: string[]; own: string[]; refresh: () => void }) {
   /** Only in memory while the app is open, and gone after signing out. */
   const kept = useMemo(() => remember<Shown[]>(client, userId, 'assistant'), [client, userId])
   const [messages, setMessages] = useState<Shown[]>(() => kept.read()?.data ?? [])
@@ -89,6 +99,14 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
   const id = useId()
   const serviceId = offered.includes(picked) ? picked : (offered[0] ?? '')
   const service = SERVICES[serviceId]
+  const ownKey = own.includes(serviceId)
+  /** Which service answers, and the person's own key if there is one. */
+  const withKey = async () => {
+    if (!ownKey) return { service: serviceId }
+    const key = await readOwnKey(userId, serviceId).catch(() => undefined)
+    if (!key) throw new UserError('Your key could not be read on this device. Enter it again under Settings, Your own AI keys.')
+    return { service: serviceId, key }
+  }
   useEffect(() => {
     if (messages.length || waiting) end.current?.scrollIntoView?.({ block: 'end' })
   }, [messages, waiting])
@@ -135,7 +153,7 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
       const answer = await api.ask({
         feature: 'chat',
         prompt,
-        service: serviceId,
+        ...(await withKey()),
         ...(before.length > 0 && { earlier: before }),
         ...(withEntries && { entries: entries.text }),
       })
@@ -169,7 +187,7 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
     setProposed(undefined)
     setCollecting(true)
     try {
-      const answer = await api.ask({ feature: 'entries', prompt: proposalPrompt(), service: serviceId, earlier: earlier() })
+      const answer = await api.ask({ feature: 'entries', prompt: proposalPrompt(), ...(await withKey()), earlier: earlier() })
       if (round.current === current) setProposed(readProposal(answer.text))
     } catch (error) {
       if (round.current === current) setFailure(userMessage(error))
@@ -242,13 +260,13 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
       </Card>
     )
 
-  const used = allowance.remaining <= 0
+  const used = !ownKey && allowance.remaining <= 0
   const shown = waiting ? [...messages, waiting] : messages
   return (
     <>
       <div className="assistant-bar">
         {serviceChoice}
-        <p className="muted">{`${allowance.remaining} of ${allowance.per_day} left today`}</p>
+        <p className="muted">{ownKey ? <Link to="/settings/ai-keys">Your own key</Link> : `${allowance.remaining} of ${allowance.per_day} left today`}</p>
         {shown.length > 0 && (
           <button
             className="button"

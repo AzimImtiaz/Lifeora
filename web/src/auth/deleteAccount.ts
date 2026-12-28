@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { forgetOwnKeys } from '../ai/ownKeys'
 import { clearWaiting } from '../lib/waiting'
 import { rememberedUser } from './client'
 import { callServer, provePassword, removeFiles } from './proof'
@@ -12,6 +13,9 @@ export async function deleteAccount(client: SupabaseClient, email: string, passw
   // Files first: once the account is gone, nobody could delete them any more.
   await removeFiles(client, MISSING, 'Your files could not all be deleted, so the account is still there. Try again in a moment.')
   await callServer(client, 'delete_my_account', MISSING)
-  if (user) clearWaiting(user.id)
+  if (user) {
+    clearWaiting(user.id)
+    await forgetOwnKeys(user.id).catch(() => undefined)
+  }
   await client.auth.signOut({ scope: 'local' })
 }

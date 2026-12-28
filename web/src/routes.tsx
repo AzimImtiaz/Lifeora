@@ -12,6 +12,7 @@ const accounts = () => import('./auth/account-pages')
 const settings = () => import('./pages/settings-pages')
 const backup = () => import('./backup/BackupPage')
 const ai = () => import('./ai/AssistantPage')
+const aiKeys = () => import('./ai/OwnKeysPage')
 const waiting = () => import('./waiting/WaitingPage')
 const reminder = () => import('./reminders/DailyReminderPage')
 const lock = () => import('./lock/AppLockPage')
@@ -153,6 +154,7 @@ export const routes: RouteObject[] = [
                   { path: 'settings/app-lock', ...page(lock, 'AppLockPage') },
                   { path: 'waiting', ...page(waiting, 'WaitingPage') },
                   { path: 'assistant', ...page(ai, 'AssistantPage') },
+                  { path: 'settings/ai-keys', ...page(aiKeys, 'OwnKeysPage') },
                   // Its address before there was a chat.
                   { path: 'settings/ai-test', element: <Navigate to="/assistant" replace /> },
                   {

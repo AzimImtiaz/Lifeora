@@ -9,8 +9,10 @@ export interface Allowance {
   resets_at: string
   /** The AI services one can choose from. A server from before there was a choice does not say. */
   services?: string[]
+  /** The services that a person's own key may be used for. */
+  own?: string[]
 }
-export interface AiAnswer extends Allowance {
+export interface AiAnswer extends Partial<Allowance> {
   text: string
   /** The answer reached its length limit and stops early. */
   cut: boolean
@@ -25,6 +27,8 @@ interface Question {
   feature: string
   prompt: string
   service?: string
+  /** The person's own key for that service, used by the server for this request only. */
+  key?: string
   /** Only for the chat: what was said before, and entries the person chose to add. */
   earlier?: ChatMessage[]
   entries?: string
@@ -50,10 +54,22 @@ const MESSAGES: Record<string, (allowance: Partial<Allowance>) => string> = {
   timeout: () => 'The answer took too long. Try again, or ask something shorter.',
   unavailable: () => 'The AI service did not answer. Try again in a moment.',
   not_set_up: () => 'AI is not set up on the server yet. The key of an AI service is missing.',
+  own_refused: () => 'The AI service does not accept your key. Check it under Settings, Your own AI keys.',
+  own_credit: () => 'Your account with this AI service has no credit left. Top it up there, or choose another service.',
+  own_quota: () => 'The free allowance of your key is used up for now. Try again later.',
   setup: () => 'The AI service refused the key or the settings of the server. The owner of LIFEORA needs to check them.',
 }
 
-/** The one way the app reaches AI. The key and the rules are on the server; the app sends only a feature's name and the text. */
+/** Says as well what went wrong, for pages that treat one problem differently. */
+export class AiFailure extends UserError {
+  code: string
+  constructor(code: string, message: string) {
+    super(message)
+    this.code = code
+  }
+}
+
+/** The one way the app reaches AI. The rules are on the server; the app sends only a feature's name, the text and, if the person uses one, their own key. */
 export function createAiApi(client: SupabaseClient) {
   async function call<T>(options: { method: 'GET' } | { method: 'POST'; body: Question }): Promise<T> {
     const { data, error } = (await client.functions.invoke('ai', { ...options, timeout: 60_000 })) as { data: T; error: { name: string; context?: unknown } | null }
@@ -62,7 +78,7 @@ export function createAiApi(client: SupabaseClient) {
     const response = error.context
     const body = (await response.json().catch(() => null)) as ({ error?: string } & Partial<Allowance>) | null
     const message = body?.error && Object.hasOwn(MESSAGES, body.error) ? MESSAGES[body.error] : undefined
-    if (message) throw new UserError(message(body ?? {}))
+    if (body?.error && message) throw new AiFailure(body.error, message(body))
     if (response.status === 404) throw new UserError('AI is not set up on the server yet. The server function is missing.')
     if (response.status === 401) throw new UserError('Your sign-in has ended. Sign in again.')
     throw new UserError('That did not work. Try again in a moment.')

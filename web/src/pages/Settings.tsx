@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { createAiApi } from '../ai/api'
 import { readChoice, saveChoice } from '../ai/choice'
+import { SERVICES } from '../ai/services'
 import { useAppearance } from '../appearance/context'
 import { useAuth } from '../auth/context'
 import { readAutomatic } from '../backup/automatic'
@@ -166,27 +167,35 @@ export function Settings() {
   )
 }
 
-/** Only for accounts that have AI, or that turned it off here. */
 function AssistantCard({ client, userId }: { client: SupabaseClient; userId: string }) {
   const [choice, setChoice] = useState(() => readChoice(userId))
-  const { off } = choice
+  const { off, own } = choice
   const { data } = useRemote(
     useCallback(async () => {
       // Turned off means that nothing at all is sent.
       if (off) return null
-      const { allowed } = await createAiApi(client).allowance()
-      saveChoice(userId, { offered: allowed, asked: Date.now() })
-      return allowed
+      const found = await createAiApi(client).allowance()
+      saveChoice(userId, { offered: found.allowed, asked: Date.now() })
+      return found
     }, [client, userId, off]),
   )
-  if (!off && !(data ?? choice.offered)) return null
+  const ready = (data ? data.allowed : choice.offered) || own.length > 0
+  const ownPossible = own.length > 0 || (data?.own?.length ?? 0) > 0
+  if (!off && !ready && !ownPossible) return null
   return (
     <Card title="AI Assistant">
       {!off && (
         <ul className="setting-rows">
-          <Row to="/assistant" icon={Sparkles} label="Open AI Assistant">
-            Help with study plans, tasks and your time
-          </Row>
+          {ready && (
+            <Row to="/assistant" icon={Sparkles} label="Open AI Assistant">
+              Help with study plans, tasks and your time
+            </Row>
+          )}
+          {ownPossible && (
+            <Row to="/settings/ai-keys" icon={KeyRound} label="Your own AI keys">
+              {own.length ? `Saved for ${own.map((id) => SERVICES[id]?.name ?? id).join(', ')}` : 'Use AI with your own account at an AI company'}
+            </Row>
+          )}
         </ul>
       )}
       <label className={off ? 'check-line' : 'check-line after'}>

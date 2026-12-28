@@ -27,7 +27,7 @@ export const createGemini: Connect = ({ key, model, fetch }) => ({
         // Google keeps requests for later turns unless told not to.
         store: false,
       },
-      problemOf: (codes) => (codes.some((code) => BLOCKED.includes(code)) ? 'blocked' : codes.includes('quota_exceeded') ? 'quota' : undefined),
+      problemOf: (codes) => (codes.some((code) => BLOCKED.includes(code)) ? 'blocked' : codes.includes('quota_exceeded') ? 'quota' : codes.includes('API_KEY_INVALID') ? 'setup' : undefined),
     })
     const text = steps
       .filter((step) => step.type === 'model_output')

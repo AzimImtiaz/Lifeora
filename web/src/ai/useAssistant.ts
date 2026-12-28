@@ -29,6 +29,6 @@ export function useAssistant(): boolean {
     }, PATIENCE)
     return () => clearTimeout(timer)
   }, [client, userId])
-  const { off, offered } = readChoice(userId)
-  return userId !== '' && offered && !off
+  const { off, offered, own } = readChoice(userId)
+  return userId !== '' && (offered || own.length > 0) && !off
 }

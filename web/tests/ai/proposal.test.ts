@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { FEATURES } from '../../../supabase/functions/ai/features'
-import { readProposal } from './proposal'
+import { readProposal } from '../../src/ai/proposal'
 
 test('keeps the days and times of a suggested routine', () => {
   const day = '2026-12-29'

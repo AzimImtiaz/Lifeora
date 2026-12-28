@@ -348,7 +348,7 @@ it('lets people choose a service, with its own notice and a new tick', async () 
 })
 
 it('says when no service has a key', async () => {
-  server.ai.secrets = {}
+  server.ai.secrets = { AI_OWN_KEYS: 'off' }
   await openApp(server, '/assistant', OWNER)
   expect(await screen.findByText(/No AI service is set up/)).toBeInTheDocument()
 })
@@ -381,7 +381,8 @@ it('can be turned off, and then sends nothing', async () => {
   expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument()
 })
 
-it('is hidden from other accounts, and says so at its address', async () => {
+it('is hidden from other accounts when own keys are turned off, and says so at its address', async () => {
+  server.ai.secrets.AI_OWN_KEYS = 'off'
   const { router } = await openApp(server, '/settings', OTHER)
   await screen.findByRole('link', { name: /^Backup and restore/ })
   // Long enough for the answer to have arrived; the owner's link appears well within it.

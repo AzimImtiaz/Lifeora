@@ -50,11 +50,25 @@ export function ProposalCard({ client, userId, proposed, onClose }: { client: Su
                 <>
                   <Field label="Title" value={item.title} maxLength={200} disabled={busy} error={item.title.trim() ? undefined : 'Enter a title.'} onChange={(event) => change(index, { title: event.target.value })} />
                   <div className="field-row">
-                    <Field label={item.kind === 'task' ? 'Due date' : 'Date'} type="date" value={item.day} disabled={busy} error={item.kind === 'plan' && !item.day ? 'Choose the date.' : undefined} onChange={(event) => change(index, { day: event.target.value })} />
+                    <Field
+                      label={item.kind === 'task' ? 'Due date' : 'Date'}
+                      type="date"
+                      value={item.day}
+                      disabled={busy}
+                      error={item.kind === 'plan' && !item.day ? 'Choose the date.' : undefined}
+                      onChange={(event) => change(index, { day: event.target.value })}
+                    />
                     {item.kind === 'plan' && (
                       <>
                         <Field label="Starts at" type="time" value={item.time} disabled={busy} onChange={(event) => change(index, { time: event.target.value })} />
-                        <Field label="Minutes" inputMode="numeric" value={item.minutes || ''} disabled={busy} error={wrong(item) && item.title.trim() && item.day ? 'From 1 to 1440.' : undefined} onChange={(event) => change(index, { minutes: Number(event.target.value.replace(/\D/g, '')) })} />
+                        <Field
+                          label="Minutes"
+                          inputMode="numeric"
+                          value={item.minutes || ''}
+                          disabled={busy}
+                          error={wrong(item) && item.title.trim() && item.day ? 'From 1 to 1440.' : undefined}
+                          onChange={(event) => change(index, { minutes: Number(event.target.value.replace(/\D/g, '')) })}
+                        />
                       </>
                     )}
                   </div>
@@ -66,7 +80,8 @@ export function ProposalCard({ client, userId, proposed, onClose }: { client: Su
       </ul>
       {total > 0 && (
         <p role="status">
-          Added {[added.task && count(added.task, 'task'), added.plan && count(added.plan, 'study plan')].filter(Boolean).join(' and ')}. {added.task > 0 && <Link to="/tasks">View tasks</Link>} {added.plan > 0 && <Link to="/study/planner">View planner</Link>}
+          Added {[added.task && count(added.task, 'task'), added.plan && count(added.plan, 'study plan')].filter(Boolean).join(' and ')}. {added.task > 0 && <Link to="/tasks">View tasks</Link>}{' '}
+          {added.plan > 0 && <Link to="/study/planner">View planner</Link>}
         </p>
       )}
       <Failure>{failure}</Failure>

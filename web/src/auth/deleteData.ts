@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { forgetOwnKeys } from '../ai/ownKeys'
 import { turnOffAutomatic } from '../backup/automatic'
 import { clearDraft } from '../fitness/draft'
 import { forgetSaved } from '../lib/saved'
@@ -17,6 +18,7 @@ export async function deleteAllData(client: SupabaseClient, userId: string, emai
   const removed = await callServer<number>(client, 'delete_my_data', MISSING)
   forgetSaved(client)
   clearWaiting(userId)
+  await forgetOwnKeys(userId).catch(() => undefined)
   clearDraft()
   await removeFiles(client, MISSING, 'Your entries are deleted, but some files are not yet. Try again in a moment to delete them too.')
   if (isNative()) {

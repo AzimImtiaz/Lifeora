@@ -38,7 +38,7 @@ Google Play is not needed, so there are also no automatic updates: new versions 
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
 | Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |
-| AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, for chosen accounts only |
+| AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, with a key of your own from Google, OpenAI, Anthropic or DeepSeek |
 | Without a connection | New entries wait on the device and are sent later |
 
 Also: search across all modules (Ctrl+K), deleting all data or the account, and full use by keyboard and screen reader.
@@ -103,7 +103,7 @@ The published APK contains the project URL and publishable key of the official L
 
 `supabase/migrations/` holds the whole schema as 19 files that run in order. Never edit a migration that has been applied; add a new one. Details, security rules and Google Drive setup: [supabase/README.md](supabase/README.md).
 
-The optional AI Assistant (Gemini, ChatGPT, Claude or DeepSeek) has its own server function and is off for every account until the project's owner allows it: [docs/ai.md](docs/ai.md).
+The optional AI Assistant (Gemini, ChatGPT, Claude or DeepSeek) has its own server function and works for accounts the project's owner allows, and for anybody with a key of their own: [docs/ai.md](docs/ai.md).
 
 ## Android
 
@@ -126,7 +126,7 @@ This does not replace backups of the Supabase database by whoever runs it.
 - Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
 - Daily reminder, app lock and automatic backup are new and have not run on a real phone yet: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
 - Entries of the classic app cannot be imported into an account yet.
-- The AI Assistant is for chosen accounts only, and its chat has been tested only with imitations. For single questions, Gemini and ChatGPT have answered through the real services; Claude and DeepSeek have been tested only with imitations.
+- The AI Assistant needs a key of your own, unless the owner chose your account. Its chat has worked with the real Gemini and ChatGPT; Claude, DeepSeek and own keys have been tested only with imitations.
 - The interface is in English only.
 
 The full list with test results: [docs/production-readiness.md](docs/production-readiness.md).

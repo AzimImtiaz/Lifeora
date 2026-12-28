@@ -41,8 +41,8 @@ export function Privacy() {
           <p>App lock uses the fingerprint check of your phone. The phone tells LIFEORA only whether it matched; LIFEORA never sees or stores your fingerprint. The daily reminder is planned on your phone, shows numbers only and is not sent over the internet.</p>
         </Part>
         <Part title="AI">
-          <p>AI is being tested and works only for accounts chosen for the test. Nothing goes to an AI service unless you write a message to the AI Assistant and send it. Your name and email address are not added to it. Your open tasks and study plans go along only with a message for which you tick that, and you can read them before you send it. This is offered only with services that do not train on them.</p>
-          <p>The message, with the earlier part of the same chat, goes through LIFEORA’s server to the AI service you chose on the page, which writes the answer. Only services that LIFEORA has set up can be chosen:</p>
+          <p>AI works for accounts chosen for a test, and for everyone who enters a key of their own from an AI company. Nothing goes to an AI service unless you write a message to the AI Assistant and send it. Your name and email address are not added to it. Your open tasks and study plans go along only with a message for which you tick that, and you can read them before you send it. This is offered only with services that do not train on them.</p>
+          <p>The message, with the earlier part of the same chat, goes through LIFEORA’s server to the AI service you chose on the page, which writes the answer. These services exist:</p>
           <ul>
             {Object.values(SERVICES).map(({ name, company, note }) => (
               <li key={name}>
@@ -50,6 +50,7 @@ export function Privacy() {
               </li>
             ))}
           </ul>
+          <p>Your own key is kept encrypted on your device only. With each message it passes through LIFEORA’s server to its company, and the server neither saves nor logs it. When you save a key, one short test question without anything about you goes to that company. Requests with your own key belong to your account there, under the terms you accepted with that company. Removing the key, deleting all data or deleting your account in the app removes it from the device.</p>
           <p>So do not write anything personal, confidential or about other people there. You must be at least 18 to use it.</p>
           <p>Counts of your requests are deleted with your account. Counts older than 90 days are deleted when you use AI again.</p>
         </Part>
