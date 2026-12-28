@@ -32,7 +32,14 @@ Settings, Backup and restore. On Android, every day or every week, soon after LI
 
 ## Without a connection
 
-New tasks, study plans, study time, assignments, money entries, meals, water and tracker entries can be added without a connection (`web/src/lib/waiting.ts`). They wait on the device and are sent when the connection is back, when the app opens, and every 30 seconds while it is open.
+The Android app keeps a copy of the account, so every page works without a connection, also after the app was closed: lists, reports, search, and adding, changing and deleting everything, with photos and files. The details are in [offline.md](offline.md). It can be turned off under Settings, Without a connection.
+
+- **Needs a connection:** the AI Assistant, signing in and up, restoring a backup, deleting all data or the account.
+- **Changed on two devices:** different parts of an entry are joined. If both changed the same part, the page shows both versions and the person decides.
+
+### Where there is no copy
+
+New tasks, study plans, study time, assignments, money entries, meals, water and tracker entries can also be added without that copy, as on the website (`web/src/lib/waiting.ts`). They wait on the device and are sent when the connection is back, when the app opens, and every 30 seconds while it is open.
 
 - Every entry gets its number on the device, so it is never saved twice, even when only the server's answer was lost.
 - A bar at the top says how many wait. The page behind it lists them, can remove them, and has a short form that works when no other page can load.

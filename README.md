@@ -39,7 +39,7 @@ Google Play is not needed, so there are also no automatic updates: new versions 
 | Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |
 | AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, with a key of your own from Google, OpenAI, Anthropic or DeepSeek |
-| Without a connection | New entries wait on the device and are sent later |
+| Without a connection | The Android app works from an encrypted copy, and sends changes later: [docs/offline.md](docs/offline.md) |
 
 Also: search across all modules (Ctrl+K), deleting all data or the account, and full use by keyboard and screen reader.
 

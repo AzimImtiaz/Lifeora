@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { rememberedUser } from '../auth/client'
+import { offlineOf } from '../offline/offline'
 import { check, type Answer } from './database'
 import { readStorage } from './storage'
 
@@ -61,6 +62,8 @@ const NO_ANSWER = { data: null, error: { message: 'fetch: no answer in time' } }
 const unreachable = ({ error }: Answer<unknown>) => !!error && !error.code && /fetch|network|abort/i.test(error.message)
 
 async function insert(client: SupabaseClient, table: WaitingTable, rows: object[]): Promise<Answer<unknown>> {
+  // With a copy on this device, the answer comes from there.
+  if (offlineOf(client)?.read().copiedAt) return client.from(table).insert(rows)
   if (!navigator.onLine) return NO_ANSWER
   let timer: ReturnType<typeof setTimeout> | undefined
   const late = new Promise<Answer<unknown>>((resolve) => (timer = setTimeout(() => resolve(NO_ANSWER), PATIENCE)))

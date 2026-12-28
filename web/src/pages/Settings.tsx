@@ -1,4 +1,4 @@
-import { Archive, Bell, ChevronRight, CircleUserRound, Download, FileText, Fingerprint, KeyRound, ListChecks, Palette, Sparkles, Trash2, UserX, type LucideIcon } from 'lucide-react'
+import { Archive, Bell, ChevronRight, CircleUserRound, Download, FileText, Fingerprint, KeyRound, ListChecks, Palette, Sparkles, Trash2, UserX, type LucideIcon, CloudOff } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -15,6 +15,7 @@ import { Wordmark } from '../components/Logo'
 import { useClassicData } from '../data/useClassicData'
 import { TAGLINE } from '../lib/brand'
 import { isNative } from '../native'
+import { useOffline } from '../offline/offline'
 import { downloadFile } from '../lib/csv'
 import { dateKey, formatDate, localDay } from '../lib/format'
 import { readStorage } from '../lib/storage'
@@ -59,6 +60,7 @@ export function Settings() {
   const auth = useAuth()
   const userId = auth.status === 'signedIn' ? auth.user.id : null
   const hasData = useClassicData().status !== 'empty'
+  const offline = useOffline()
   const reminder = userId ? readReminders(userId) : null
   return (
     <>
@@ -129,6 +131,11 @@ export function Settings() {
         )}
         <Card title="Data and privacy">
           <ul className="setting-rows">
+            {userId && (
+              <Row to="/waiting" icon={CloudOff} label="Without a connection">
+                {!isNative() && !offline.wanted ? 'In the Android app' : !offline.wanted ? 'Off' : offline.problems.length ? 'Needs your decision' : offline.copiedAt ? 'Every page works offline' : 'No copy yet'}
+              </Row>
+            )}
             {userId && (
               <Row to="/settings/backup" icon={Archive} label="Backup and restore">
                 {backupState(userId)}

@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { offlineDatabase } from './scripts/offline-database.ts'
 import { readSupabaseConfig } from './src/lib/supabaseConfig.ts'
 
 const repoRoot = resolve(import.meta.dirname, '..')
@@ -59,7 +60,8 @@ function contentPolicy(supabaseUrl: string | undefined): Plugin {
         const server = supabaseUrl ? new URL(supabaseUrl).origin : ''
         const policy = {
           'default-src': ["'self'"],
-          'script-src': ["'self'", ...inline, 'https://accounts.google.com/gsi/client'],
+          // The offline database is a WebAssembly program of the app itself. This allows no other code.
+          'script-src': ["'self'", "'wasm-unsafe-eval'", ...inline, 'https://accounts.google.com/gsi/client'],
           // The chosen colors and sizes are written as styles on elements.
           'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
           'img-src': ["'self'", 'data:', 'blob:'],
@@ -84,7 +86,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_SUPABASE_')
   readSupabaseConfig(env)
   return {
-    plugins: [react(), classicApp(), contentPolicy(env.VITE_SUPABASE_URL)],
+    worker: { format: 'es' },
+    // Loads its own parts beside itself.
+    optimizeDeps: { exclude: ['@electric-sql/pglite'] },
+    plugins: [react(), offlineDatabase(), classicApp(), contentPolicy(env.VITE_SUPABASE_URL)],
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',

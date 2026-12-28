@@ -9,6 +9,7 @@ import { remember } from '../lib/saved'
 import { deleteAccount } from './deleteAccount'
 import { attempt } from '../lib/useRemote'
 import { isNative } from '../native'
+import { useOffline } from '../offline/offline'
 import { useWaiting } from '../waiting/useWaiting'
 import { useAuth } from './context'
 import { authMessage } from './messages'
@@ -37,6 +38,7 @@ export function Account() {
 function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
   const saved: unknown = useLocation().state?.saved
   const waiting = useWaiting()
+  const offline = useOffline()
   const [signOutError, setSignOutError] = useState<string>()
   const signOut = async () => {
     const { error } = await client.auth.signOut({ scope: 'local' })
@@ -74,6 +76,11 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
               Sign out
             </button>
           </div>
+          {offline.steps > 0 && (
+            <p className="notice">
+              {offline.steps === 1 ? '1 change is' : `${offline.steps} changes are`} not in your account yet. If you sign out, {offline.steps === 1 ? 'it stays' : 'they stay'} encrypted on this device until you sign in again. <Link to="/waiting">Details</Link>
+            </p>
+          )}
           {waiting.length > 0 && (
             <p className="muted">
               {waiting.length === 1 ? '1 entry is' : `${waiting.length} entries are`} not in your account yet. If you sign out, {waiting.length === 1 ? 'it stays' : 'they stay'} on this device until you sign in again. <Link to="/waiting">See entries</Link>

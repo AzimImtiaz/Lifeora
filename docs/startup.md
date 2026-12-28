@@ -29,4 +29,4 @@ Measured on 28 December 2026 with the finished app in Chrome at phone size, the 
 
 ## What stays on the device
 
-Until the next visit, for at most seven days: the due tasks, today's study plan and totals, the list of trackers, the currency and the first day of the week. **Money, tuition, fitness and food are kept only while the app is open.** Signing out, or signing in as somebody else, removes everything.
+Until the next visit, for at most seven days: the due tasks, today's study plan and totals, the list of trackers, the currency and the first day of the week. **Money, tuition, fitness and food are kept only while the app is open.** This is about the quick lists; the encrypted copy of the Android app is described in [offline.md](offline.md). Signing out, or signing in as somebody else, removes everything.

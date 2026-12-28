@@ -5,6 +5,7 @@ import { clearDraft } from '../fitness/draft'
 import { forgetSaved } from '../lib/saved'
 import { clearWaiting } from '../lib/waiting'
 import { isNative } from '../native'
+import { offlineOf } from '../offline/offline'
 import { callServer, provePassword, removeFiles } from './proof'
 
 const MISSING = 'Deleting all data is not set up in this LIFEORA database yet, so nothing was deleted. Its owner needs to apply the latest migration.'
@@ -17,6 +18,7 @@ export async function deleteAllData(client: SupabaseClient, userId: string, emai
   // Entries first, all of them in one step. Files can be deleted later as well, because the account is still there.
   const removed = await callServer<number>(client, 'delete_my_data', MISSING)
   forgetSaved(client)
+  await offlineOf(client)?.forgetAll(userId, true)
   clearWaiting(userId)
   await forgetOwnKeys(userId).catch(() => undefined)
   clearDraft()

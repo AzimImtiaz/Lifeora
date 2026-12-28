@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router'
+import { useOffline } from '../offline/offline'
 import type { Remote } from '../lib/useRemote'
 
 /** After this, waiting is explained. It changes nothing about the request itself. */
@@ -18,7 +19,8 @@ function watchConnection(onChange: () => void) {
 export function Loading({ label = 'Loading' }: { label?: string }) {
   const [slow, setSlow] = useState(false)
   const online = useSyncExternalStore(watchConnection, () => navigator.onLine)
-  const note = !online ? 'You are offline. This loads when you are connected again.' : slow ? 'Still loading. Your connection seems slow.' : undefined
+  const { copiedAt } = useOffline()
+  const note = !online && !copiedAt ? 'You are offline. This loads when you are connected again.' : slow ? 'Still loading. Your connection seems slow.' : undefined
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), SLOW)
     return () => clearTimeout(timer)

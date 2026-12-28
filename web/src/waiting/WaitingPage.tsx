@@ -7,6 +7,8 @@ import { Card, PageHeader } from '../components/ui'
 import { MONEY_ERROR, money } from '../lib/amounts'
 import { dateKey, formatDate, formatMinutes } from '../lib/format'
 import { readStorage, writeStorage } from '../lib/storage'
+import { OfflineCard } from '../offline/OfflineCard'
+import { useOffline } from '../offline/offline'
 import { attempt } from '../lib/useRemote'
 import { removeWaiting, sendWaiting, type Waiting, type WaitingTable } from '../lib/waiting'
 import { createMoneyApi } from '../money/api'
@@ -48,6 +50,7 @@ export function WaitingPage() {
 function Page({ client, userId }: { client: SupabaseClient; userId: string }) {
   const waiting = useWaiting()
   const online = useOnline()
+  const { copiedAt } = useOffline()
   const [state, setState] = useState('')
   const send = async () => {
     setState('Sending')
@@ -56,36 +59,46 @@ function Page({ client, userId }: { client: SupabaseClient; userId: string }) {
   }
   return (
     <>
-      <PageHeader title="Without a connection" summary="Add entries now. They go to your account when the connection is back." />
+      <PageHeader title="Without a connection" summary="What you do now goes to your account when the connection is back." />
       <div className="settings">
-        <Card title="Waiting on this device">
-          {waiting.length === 0 ? (
-            <p className="muted">Nothing is waiting. Every entry is in your account.</p>
-          ) : (
-            <>
-              <ul className="records">
-                {waiting.map((item) => {
-                  const { title, detail } = describe(item)
-                  return (
-                    <li key={item.id}>
-                      <div>
-                        <strong>{title}</strong>
-                        <span>{detail}</span>
-                        {item.problem && <span className="error">{item.problem}</span>}
-                      </div>
-                      <ConfirmButton label="Remove" ariaLabel={`Remove ${title}`} title="Remove this entry" message="It is not in your account yet, so it will be gone." className="button" onConfirm={() => Promise.resolve(removeWaiting(userId, item.id))} />
-                    </li>
-                  )
-                })}
-              </ul>
-              <button className="button spaced" type="button" onClick={() => void send()} disabled={state === 'Sending' || !online}>
-                Send now
-              </button>
-              <p className="muted">They are stored on this device without encryption and also stay after signing out, until you sign in again or remove them.</p>
-            </>
-          )}
-          {state && <p role="status">{state}</p>}
-        </Card>
+        <OfflineCard />
+        {(waiting.length > 0 || !copiedAt) && (
+          <Card title="Waiting on this device">
+            {waiting.length === 0 ? (
+              <p className="muted">Nothing is waiting. Every entry is in your account.</p>
+            ) : (
+              <>
+                <ul className="records">
+                  {waiting.map((item) => {
+                    const { title, detail } = describe(item)
+                    return (
+                      <li key={item.id}>
+                        <div>
+                          <strong>{title}</strong>
+                          <span>{detail}</span>
+                          {item.problem && <span className="error">{item.problem}</span>}
+                        </div>
+                        <ConfirmButton
+                          label="Remove"
+                          ariaLabel={`Remove ${title}`}
+                          title="Remove this entry"
+                          message="It is not in your account yet, so it will be gone."
+                          className="button"
+                          onConfirm={() => Promise.resolve(removeWaiting(userId, item.id))}
+                        />
+                      </li>
+                    )
+                  })}
+                </ul>
+                <button className="button spaced" type="button" onClick={() => void send()} disabled={state === 'Sending' || !online}>
+                  Send now
+                </button>
+                <p className="muted">They are stored on this device without encryption and also stay after signing out, until you sign in again or remove them.</p>
+              </>
+            )}
+            {state && <p role="status">{state}</p>}
+          </Card>
+        )}
         <Card title="Add an entry">
           <AddForm client={client} userId={userId} />
         </Card>
@@ -96,6 +109,7 @@ function Page({ client, userId }: { client: SupabaseClient; userId: string }) {
 
 /** Asks only for what can be typed without lists from the server. Details can be added later. */
 function AddForm({ client, userId }: { client: SupabaseClient; userId: string }) {
+  const copied = useOffline().copiedAt !== undefined
   const [kind, setKind] = useState<Kind>('task')
   const [round, setRound] = useState(0)
   const [saved, setSaved] = useState('')
@@ -108,7 +122,8 @@ function AddForm({ client, userId }: { client: SupabaseClient; userId: string })
     const text = v.text?.trim() ?? ''
     const minutes = Number(v.minutes)
     if (kind === 'task') await createTasksApi(client, userId).addTask({ title: text, notes: '', project_id: null, category: null, tags: [], priority: 'normal', status: 'todo', start_on: null, due_on: day || null, completed_on: null })
-    else if (kind === 'plan') await createStudyApi(client).addPlans([{ title: text, subject_id: null, chapter_id: null, exam_id: null, planned_on: day, starts_at: null, ends_at: null, minutes, priority: 'medium', notes: '', series_id: null }])
+    else if (kind === 'plan')
+      await createStudyApi(client).addPlans([{ title: text, subject_id: null, chapter_id: null, exam_id: null, planned_on: day, starts_at: null, ends_at: null, minutes, priority: 'medium', notes: '', series_id: null }])
     else if (kind === 'session') await createStudyApi(client).saveSession({ subject_id: null, chapter_id: null, plan_id: null, studied_on: day, started_at: null, minutes, break_minutes: 0, notes: text }, [])
     else {
       const currency = v.currency ?? 'BDT'
@@ -120,7 +135,14 @@ function AddForm({ client, userId }: { client: SupabaseClient; userId: string })
   }
   return (
     <>
-      <Select label="What" value={kind} onChange={(event) => { setKind(event.target.value as Kind); setSaved('') }}>
+      <Select
+        label="What"
+        value={kind}
+        onChange={(event) => {
+          setKind(event.target.value as Kind)
+          setSaved('')
+        }}
+      >
         {Object.entries(ADD).map(([value, label]) => (
           <option key={value} value={value}>
             {label}
@@ -155,7 +177,7 @@ function AddForm({ client, userId }: { client: SupabaseClient; userId: string })
         </Form>
       </div>
       {saved && <p role="status">{saved}</p>}
-      <p className="muted">Subjects, categories and other details can be added later, when you are connected.</p>
+      {!copied && <p className="muted">Subjects, categories and other details can be added later, when you are connected.</p>}
     </>
   )
 }

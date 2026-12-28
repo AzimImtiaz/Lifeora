@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { forgetOwnKeys } from '../ai/ownKeys'
 import { clearWaiting } from '../lib/waiting'
+import { offlineOf } from '../offline/offline'
 import { rememberedUser } from './client'
 import { callServer, provePassword, removeFiles } from './proof'
 
@@ -15,6 +16,7 @@ export async function deleteAccount(client: SupabaseClient, email: string, passw
   await callServer(client, 'delete_my_account', MISSING)
   if (user) {
     clearWaiting(user.id)
+    await offlineOf(client)?.forgetAll(user.id, false)
     await forgetOwnKeys(user.id).catch(() => undefined)
   }
   await client.auth.signOut({ scope: 'local' })

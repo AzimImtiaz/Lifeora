@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { forgetDrive } from '../backup/drive'
 import { forgetSaved } from '../lib/saved'
 import { RECONNECTED } from '../lib/useRemote'
+import { offlineOf } from '../offline/offline'
 import { rememberedUser } from './client'
 import { AuthContext, type AuthState } from './context'
 
@@ -30,6 +31,7 @@ export function AuthProvider({ client, children }: { client: SupabaseClient | nu
         forgetDrive()
       }
       forgetSaved(client, user?.id)
+      void offlineOf(client)?.signedIn(user?.id)
       // Token refreshes repeat the same user; keeping the state avoids needless reloads.
       setState((current) => (!user ? { status: 'signedOut', client } : sameUser(current, user) ? current : { status: 'signedIn', client, user }))
       if (event === 'TOKEN_REFRESHED') window.dispatchEvent(new Event(RECONNECTED))

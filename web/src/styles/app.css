@@ -2348,6 +2348,11 @@ input[readonly] {
   height: 18px;
   color: var(--muted);
 }
+.offline-question {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
 .make-entries,
 .proposal {
   margin-top: 12px;
