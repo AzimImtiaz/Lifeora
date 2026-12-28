@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Form, Select } from '../components/form'
 import { Card } from '../components/ui'
 import { useAction } from '../lib/useAction'
 import { attempt } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
+import { isNative } from '../native'
 import { notificationState, setNotifications, type NotificationState } from './reminders'
 import { remindersOf, reminderText } from './shared'
 import { useTasks } from './TasksLayout'
@@ -64,6 +66,14 @@ export function RemindersPage() {
           </p>
         )}
       </Card>
+      {isNative() ? (
+        <Card title="Notification">
+          <p className="muted card-line">The daily reminder can count your tasks every day at a time you choose.</p>
+          <Link className="button" to="/settings/daily-reminder">
+            Open Daily reminder
+          </Link>
+        </Card>
+      ) : (
       <Card title="Browser notifications">
         <p className="card-line" role="status">
           {STATES[state]}
@@ -75,6 +85,7 @@ export function RemindersPage() {
           </button>
         )}
       </Card>
+      )}
     </div>
   )
 }

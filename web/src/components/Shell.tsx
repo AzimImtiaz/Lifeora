@@ -6,6 +6,7 @@ import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
 import { isNative } from '../native'
+import { useDailyReminder } from '../reminders/useDailyReminder'
 import { useTaskReminders } from '../tasks/reminders'
 import { Logo, Wordmark } from './Logo'
 import { Loading } from './RemoteView'
@@ -74,6 +75,7 @@ function Frame() {
   /** Alternates, so the page transition starts again on every page without loading anything twice. */
   const [turn, setTurn] = useState(0)
   const taskCount = useTaskReminders()?.total ?? 0
+  useDailyReminder()
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
   const menu = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
