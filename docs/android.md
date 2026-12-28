@@ -41,7 +41,7 @@ A phone refuses to replace a debug version with a release version. Uninstall the
 
 ## Sign-in emails
 
-Links in emails open the app through `com.lifeora.app://open/...`. These two addresses are in `supabase/config.toml` and must be applied to the project with `npx supabase config push`. Open the email on the same phone.
+People enter the code from the email in the app, so they can read the email on any device. Versions before 1.0.7 do not ask for a code and need the link in the same email. Those links open the app through `com.lifeora.app://open/...`. These two addresses are in `supabase/config.toml` and must be applied to the project with `npx supabase config push`. Open the email on the same phone.
 
 ## What differs from the website
 

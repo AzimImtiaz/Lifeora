@@ -2,7 +2,8 @@ export const MIN_PASSWORD = 10
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'The email or password is incorrect.',
-  email_not_confirmed: 'Confirm your email first, using the link we sent you.',
+  email_not_confirmed: 'Confirm your email first, using the code we sent you.',
+  otp_expired: 'This code is wrong, has expired or was already used. Use the newest email, or send a new code.',
   weak_password: 'This password is too easy to guess. Use a longer or less common one.',
   same_password: 'Choose a password that is different from your current one.',
   user_already_exists: 'This account could not be created. Try signing in instead.',
@@ -25,4 +26,7 @@ export function authMessage(error: { code?: string; name?: string; message?: str
 }
 
 export const emailError = (email: string) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? undefined : 'Enter a valid email address.')
+/** People copy codes with spaces. */
+export const plainCode = (code: string) => code.replace(/\s/g, '')
+export const codeError = (code: string) => (/^\d{6,10}$/.test(plainCode(code)) ? undefined : 'Enter the numbers from the email.')
 export const passwordError = (password: string) => (password.length >= MIN_PASSWORD ? undefined : `Use at least ${MIN_PASSWORD} characters.`)

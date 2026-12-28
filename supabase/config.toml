@@ -15,6 +15,15 @@ enable_confirmations = true
 double_confirm_changes = true
 secure_password_change = true
 
+# Both emails carry a code to enter in the app. Supabase allows own texts only with an own email service.
+[auth.email.template.confirmation]
+subject = "Your code for LIFEORA"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your LIFEORA password"
+content_path = "./supabase/templates/recovery.html"
+
 # Supabase refuses requests without a valid sign-in before the function runs. The function checks again.
 [functions.ai]
 verify_jwt = true

@@ -60,7 +60,10 @@ export function createFakeSupabase() {
           const code = codes.get(body.auth_code)
           codes.delete(body.auth_code)
           const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.code_verifier)))
-          const challenge = btoa(String.fromCharCode(...digest)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+          const challenge = btoa(String.fromCharCode(...digest))
+            .replace(/=/g, '')
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
           if (!code || ![challenge, body.code_verifier].includes(code.challenge)) return failure('bad_code_verifier')
           code.account.confirmed = true
           return json(session(code.account))
@@ -77,6 +80,17 @@ export function createFakeSupabase() {
         const account = find()
         if (account) codes.set('recover', { account, challenge: body.code_challenge })
         return json({})
+      }
+      case 'POST /auth/v1/resend':
+        return json({})
+      case 'POST /auth/v1/verify': {
+        // The code in the email belongs to one address and one purpose, and works once.
+        const kind = body.type === 'recovery' ? 'recover' : 'confirm'
+        const sent = codes.get(kind)
+        if (!sent || sent.account.email !== body.email || body.token !== (kind === 'recover' ? '87654321' : '12345678')) return failure('otp_expired', 403)
+        codes.delete(kind)
+        sent.account.confirmed = true
+        return json(session(sent.account))
       }
       case 'POST /auth/v1/logout':
         return new Response(null, { status: 204 })

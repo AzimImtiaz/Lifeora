@@ -2,7 +2,7 @@
 
 Supabase's own email service [sends only to members of the project's team, at most two an hour](https://supabase.com/docs/guides/auth/auth-smtp). With an email account of its own, LIFEORA can send confirmation and password links to everyone. Nothing in the app has to change.
 
-**Status on 28 December 2026:** not set up. The addresses with which links open the Android app are in `supabase/config.toml` but not on the live project yet. Without them, a link leads to an address that works only on the developer's computer.
+**Status on 28 December 2026:** set up with a Gmail account made for LIFEORA. A confirmation email arrived and confirmed a new account.
 
 ## Which service
 
@@ -35,11 +35,13 @@ Never write the password in a chat, a file of this project or GitHub. It goes on
 
 6. Put the addresses of the app on the live project, in the main folder of this project: `npx supabase config push`. It shows what changes and asks first.
 
+The texts of the emails are in `supabase/templates/`. `npx supabase config push` applies them.
+
 ## Trying it
 
 1. On a phone with LIFEORA, sign out and create an account with an address that is **not** in the Supabase team.
 2. The email should arrive within a few minutes. Look in Spam as well.
-3. Open the link on the same phone. LIFEORA should open and say that the address is confirmed.
+3. Enter the code from the email in LIFEORA. The email may be open on any device.
 4. Try **Forgot password** in the same way.
 
 If no email arrives, open **Logs, Auth** in the dashboard. `535 Username and Password not accepted` means that Gmail refused the sign-in: the username has to be the full address, and the password an app password made in that same account.

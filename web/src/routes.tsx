@@ -136,6 +136,7 @@ export const routes: RouteObject[] = [
                   { path: 'login', ...page(accounts, 'LogIn') },
                   { path: 'signup', ...page(accounts, 'SignUp') },
                   { path: 'forgot-password', ...page(accounts, 'ForgotPassword') },
+                  { path: 'confirm-email', ...page(accounts, 'ConfirmEmail') },
                 ],
               },
               { path: 'reset-password', ...page(accounts, 'ResetPassword') },
