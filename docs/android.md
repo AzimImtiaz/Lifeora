@@ -2,7 +2,7 @@
 
 The Android app holds the same built app as the website, through [Capacitor](https://capacitorjs.com). It needs Android 8 or newer. The app's id is `com.lifeora.app`; phones treat another id as another app.
 
-**Status:** the signed release 1.0.0 was built on 27 December 2026. The same code starts on a phone with Android 15, stays signed in, follows app links and handles the back button. Backup and restore have not been tried on a phone yet.
+**Status:** the signed release 1.0.9 was built on 28 December 2026 and installed over earlier versions on a phone with Android 15. Signing up and resetting a password with a code, the AI Assistant with Gemini and ChatGPT, and adding a photo without a connection have worked there. Backup and restore have not been tried on a phone yet.
 
 ## Build it on GitHub
 

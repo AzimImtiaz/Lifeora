@@ -1,8 +1,8 @@
 # LIFEORA production readiness
 
-27 December 2026, branch `feat/web-foundation`.
+28 December 2026, version 1.0.9.
 
-**Not ready for the public yet.** The app and its database rules pass every local test. A live Supabase project has all 17 migrations. Its sign-in settings are applied and the setup check passes. Two test accounts passed the checks of data, backup, restore and privacy. Nothing below marked "Waiting" may be counted as working.
+**An early version that people can try.** The app and its database rules pass every local test, and the live project passes the setup check. It has been used by one person on one phone, so nothing here shows how it holds up with many users. Nothing below marked "Waiting" may be counted as working.
 
 ## Live checks
 
@@ -17,7 +17,11 @@
 | Backup to Google Drive | Imitated | Waiting, needs a Google client ID |
 | Sign-up with a real confirmation email | Imitated | Pass |
 | Sign-in, sign-out, wrong password | Pass | Sign-in passes, the rest is waiting |
-| Password reset with a real email | Imitated | Waiting, by hand |
+| Password reset with a code from a real email | Imitated | Pass |
+| Sign-up with a code from a real email | Imitated | Pass |
+| AI Assistant with the server's keys | Imitated | Pass with Gemini and ChatGPT |
+| AI Assistant with a person's own key | Imitated | Waiting |
+| Reading and changing everything without a connection | Pass, also in Chrome with the server blocked | On a phone: adding a photo and sending it passes, the rest is waiting |
 | Look and saved themes on a second device | Pass | Waiting |
 | Look kept after signing out and in | Pass | Waiting |
 | Bahnschrift saved and loaded | Pass | Waiting |
@@ -42,7 +46,7 @@
 - **Sign-up abuse:** the app has no CAPTCHA. Review the rate limits in Supabase.
 - **Error reports:** nothing tells you when a user meets an error.
 - **Other browsers:** only Chrome and the Android app were tested. Try Safari on an iPhone and Firefox.
-- **Not built:** import of classic entries, and backups that run without a person. The backup password is never stored, so the app can only remind.
+- **Not built:** import of classic entries, and backups while the app is closed.
 
 ## Already in place
 
@@ -53,4 +57,4 @@
 
 ## Automated checks
 
-616 of 616 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.
+812 of 812 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.

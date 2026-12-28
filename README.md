@@ -38,7 +38,7 @@ Google Play is not needed, so there are also no automatic updates: new versions 
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
 | Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |
-| AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, with a key of your own from Google, OpenAI, Anthropic or DeepSeek |
+| AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, with a key of your own from Google (has a free plan), OpenAI, Anthropic or DeepSeek |
 | Without a connection | The Android app works from an encrypted copy, and sends changes later: [docs/offline.md](docs/offline.md) |
 
 Also: search across all modules (Ctrl+K), deleting all data or the account, and full use by keyboard and screen reader.
@@ -107,7 +107,7 @@ The optional AI Assistant (Gemini, ChatGPT, Claude or DeepSeek) has its own serv
 
 ## Android
 
-[docs/android.md](docs/android.md) explains the tools, the debug APK, the signed release and the signing key. 
+[docs/android.md](docs/android.md) explains the tools, the debug APK, the signed release and the signing key.
 
 ## Backup and restore
 
@@ -124,7 +124,8 @@ This does not replace backups of the Supabase database by whoever runs it.
 
 - **A limited number of sign-ups.** Emails with codes come from a Gmail account, which sends only so many a day: [docs/email.md](docs/email.md).
 - Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
-- Daily reminder, app lock and automatic backup are new and have not run on a real phone yet: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
+- Working without a connection has been tried on one phone; daily reminder, app lock and automatic backup have not been checked in full on a real phone: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
+- The first start needs a connection, to sign in and to make the copy. The AI Assistant always needs one.
 - Entries of the classic app cannot be imported into an account yet.
 - The AI Assistant needs a key of your own, unless the owner chose your account. Its chat has worked with the real Gemini and ChatGPT; Claude, DeepSeek and own keys have been tested only with imitations.
 - The interface is in English only.
