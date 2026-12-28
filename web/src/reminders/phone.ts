@@ -23,31 +23,32 @@ function lastPlan(): LastPlan | null {
   }
 }
 
-const plugin = async () => (await import('@capacitor/local-notifications')).LocalNotifications
+// The whole module: handing over the plugin alone would make a promise call its `then`, which goes to the phone and never answers.
+const load = () => import('@capacitor/local-notifications')
 const ids = Array.from({ length: DAYS_AHEAD }, (_, index) => ({ id: FIRST_ID + index }))
 
 export type Permission = 'granted' | 'denied' | 'prompt'
 const permissionOf = (state: string): Permission => (state === 'granted' ? 'granted' : state === 'denied' ? 'denied' : 'prompt')
-export const checkPermission = async () => permissionOf((await (await plugin()).checkPermissions()).display)
-export const askPermission = async () => permissionOf((await (await plugin()).requestPermissions()).display)
+export const checkPermission = async () => permissionOf((await (await load()).LocalNotifications.checkPermissions()).display)
+export const askPermission = async () => permissionOf((await (await load()).LocalNotifications.requestPermissions()).display)
 
-const prepareChannel = async () => (await plugin()).createChannel({ id: CHANNEL, name: 'Daily reminder', description: 'What is planned for the day, as numbers', importance: 3, visibility: 1 })
+const prepareChannel = async () => (await load()).LocalNotifications.createChannel({ id: CHANNEL, name: 'Daily reminder', description: 'What is planned for the day, as numbers', importance: 3, visibility: 1 })
 const look = { title: 'LIFEORA', channelId: CHANNEL, autoCancel: true, isExactNotification: false }
 
 export async function sendTest() {
   await prepareChannel()
-  await (await plugin()).schedule({ notifications: [{ ...look, id: TEST_ID, body: 'Reminders work on this phone.' }] })
+  await (await load()).LocalNotifications.schedule({ notifications: [{ ...look, id: TEST_ID, body: 'Reminders work on this phone.' }] })
 }
 
 const clock = (now: Date) => `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 
 async function schedule(planned: Planned[], time: string) {
-  const notifications = await plugin()
-  await notifications.cancel({ notifications: ids })
+  const { LocalNotifications } = await load()
+  await LocalNotifications.cancel({ notifications: ids })
   if (!planned.length) return
   const [hour = 8, minute = 0] = time.split(':').map(Number)
   await prepareChannel()
-  await notifications.schedule({
+  await LocalNotifications.schedule({
     notifications: planned.map(({ day, body }, index) => {
       const date = fromKey(day)
       return {

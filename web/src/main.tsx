@@ -8,6 +8,7 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { createAuthClient } from './auth/client'
+import { AppLock } from './lock/AppLock'
 import { readSupabaseConfig } from './lib/supabaseConfig'
 import { connectPhone, isNative } from './native'
 import { preloadPages, routes } from './routes'
@@ -24,6 +25,8 @@ if (isNative()) {
     // A link from an email carries a code that has to be read when the app starts. Any other link is an ordinary page.
     (address) => (/[?#]/.test(address) ? window.location.replace(address) : void router.navigate(address)),
     () => {
+      // Nothing behind the lock may move. The app goes to the background instead.
+      if (document.querySelector('[data-lock]')) return false
       const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
       if (open) {
         const cancel = new Event('cancel', { cancelable: true })
@@ -40,7 +43,9 @@ if (isNative()) {
 createRoot(root).render(
   <StrictMode>
     <AuthProvider client={client}>
-      <RouterProvider router={router} />
+      <AppLock>
+        <RouterProvider router={router} />
+      </AppLock>
     </AuthProvider>
   </StrictMode>,
 )
