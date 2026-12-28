@@ -45,6 +45,14 @@ Also: search across all modules (Ctrl+K), deleting all data or the account, and 
 
 ## Technology
 
+| Language | Used for |
+| --- | --- |
+| **TypeScript** | The app, the AI function on the server, and the tests |
+| **SQL (PL/pgSQL)** | The database, its rules for who can read what, and its functions |
+| **CSS** | The design, in dark and light |
+
+Small parts are in HTML, JavaScript and Java. The language bar on GitHub shows the three main languages only.
+
 - **App:** React 19, TypeScript, Vite, React Router, plain CSS
 - **Server:** Supabase (PostgreSQL with row-level security, sign-in, private file storage)
 - **Android:** Capacitor, Android 8 or newer, targets API 37

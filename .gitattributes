@@ -1,0 +1,8 @@
+# The original single-file app, kept unchanged
+/index.html linguist-vendored
+/sw.js linguist-vendored
+
+# Small supporting files, left out of the language bar
+*.html linguist-detectable=false
+*.js linguist-detectable=false
+*.java linguist-detectable=false
