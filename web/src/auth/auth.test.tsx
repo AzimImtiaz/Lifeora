@@ -139,6 +139,7 @@ describe('creating an account', () => {
     await fill('Password', PASSWORD)
     await press('Create account')
     expect(await heading('Check your email')).toBeVisible()
+    expect(screen.getByText(/already has an account gets none/)).toBeVisible()
     expect(screen.getByLabelText('Email')).toHaveValue(EMAIL)
     await fill('Code from the email', 'abc')
     await press('Confirm email')
@@ -163,6 +164,7 @@ describe('creating an account', () => {
     await fill('Password', PASSWORD)
     await press('Create account')
     expect(await heading('Check your email')).toBeVisible()
+    expect(screen.getByText(/already has an account gets none/)).toBeVisible()
     expect(server.accounts[0]?.password).toBe('another password')
   })
 

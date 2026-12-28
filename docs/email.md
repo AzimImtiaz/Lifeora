@@ -2,7 +2,7 @@
 
 Supabase's own email service [sends only to members of the project's team, at most two an hour](https://supabase.com/docs/guides/auth/auth-smtp). With an email account of its own, LIFEORA can send confirmation and password links to everyone. Nothing in the app has to change.
 
-**Status on 28 December 2026:** set up with a Gmail account made for LIFEORA. A confirmation email arrived and confirmed a new account.
+**Status on 28 December 2026:** set up with a Gmail account made for LIFEORA. Creating an account and resetting a password with a code from a real email both worked on a phone with version 1.0.7.
 
 ## Which service
 

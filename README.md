@@ -122,7 +122,7 @@ This does not replace backups of the Supabase database by whoever runs it.
 
 ## Limitations and status
 
-- **Registration is limited for now.** Confirmation emails still use Supabase’s built-in service, which reaches only the project’s own team. An email service has to be connected before everyone can sign up: [docs/email.md](docs/email.md).
+- **A limited number of sign-ups.** Emails with codes come from a Gmail account, which sends only so many a day: [docs/email.md](docs/email.md).
 - Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
 - Daily reminder, app lock and automatic backup are new and have not run on a real phone yet: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
 - Entries of the classic app cannot be imported into an account yet.

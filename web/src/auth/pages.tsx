@@ -147,8 +147,8 @@ export function ConfirmEmail() {
           {again.text}
         </p>
       )}
-      <p>
-        <Link to="/login">Back to sign in</Link>
+      <p className="muted">
+        No email? An address that already has an account gets none. <Link to="/login">Sign in</Link> or <Link to="/forgot-password">reset your password</Link> instead.
       </p>
     </Panel>
   )
