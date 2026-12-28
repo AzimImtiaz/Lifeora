@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PaymentMethod } from '../lib/amounts'
 import { all, check } from '../lib/database'
+import { addOrWait } from '../lib/waiting'
 
 export type EntryType = 'income' | 'expense'
 export interface Settings {
@@ -142,7 +143,7 @@ export function createMoneyApi(client: SupabaseClient) {
         if (to) query = query.lte('occurred_on', to)
         return query.order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(first, last)
       }, limit),
-    addEntry: async (input: EntryInput) => void check(await table('transactions').insert(input)),
+    addEntry: (input: EntryInput) => addOrWait(client, 'transactions', input),
     updateEntry: async (id: string, input: EntryInput) => void check(await table('transactions').update(input).eq('id', id)),
     removeEntry: (id: string) => remove('transactions', id),
 

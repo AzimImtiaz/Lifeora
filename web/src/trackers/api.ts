@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
+import { addOrWait } from '../lib/waiting'
 
 export type FieldType = 'text' | 'long_text' | 'number' | 'currency' | 'date' | 'time' | 'checkbox' | 'dropdown'
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'custom'
@@ -95,7 +96,7 @@ export function createTrackersApi(client: SupabaseClient) {
     /** Newest first. */
     records: (tracker: string) =>
       all<TrackerRecord>((from, to) => table('tracker_records').select('id, recorded_on, data').eq('tracker_id', tracker).order('recorded_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(from, to)),
-    addRecord: async (tracker_id: string, input: Omit<TrackerRecord, 'id'>) => void check(await table('tracker_records').insert({ ...input, tracker_id })),
+    addRecord: (tracker_id: string, input: Omit<TrackerRecord, 'id'>) => addOrWait(client, 'tracker_records', { ...input, tracker_id }),
     updateRecord: async (id: string, input: Omit<TrackerRecord, 'id'>) => void check(await table('tracker_records').update(input).eq('id', id)),
     removeRecord: (id: string) => remove('tracker_records', id),
 

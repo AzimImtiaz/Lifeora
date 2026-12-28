@@ -159,12 +159,13 @@ describe('diary and foods', () => {
     await press('Add food')
     const box = await dialog('Add food')
     await userEvent.type(within(box).getByLabelText('Food'), 'Soup')
+    // A new food needs the server; a diary entry alone could wait on the device.
+    await userEvent.click(within(box).getByLabelText('Also save to my foods'))
     server.auth.state.offline = true
     await press('Save', box)
     expect(await within(box).findByRole('alert')).toHaveTextContent('could not reach the server')
     server.auth.state.offline = false
     expect(within(box).getByLabelText('Food')).toHaveValue('Soup')
-    await userEvent.click(within(box).getByLabelText('Also save to my foods'))
     await rows("alter table public.meals add constraint broken check (name <> 'Soup')")
     await press('Save', box)
     await waitFor(() => expect(within(box).getByRole('alert')).toHaveTextContent('One of the values is not allowed'))

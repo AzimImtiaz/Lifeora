@@ -1,6 +1,6 @@
 # AI
 
-LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its own server function. People meet it as the **AI Assistant**, a chat that helps with study plans, tasks and time. Plans from pictures and tasks that it saves by itself do not exist.
+LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its own server function. People meet it as the **AI Assistant**, a chat that helps with study plans, tasks and time. It can turn a chat into tasks and study plans, which the person checks and adds. Plans from pictures do not exist, and AI never saves anything by itself.
 
 **Status on 28 December 2026:** Gemini and ChatGPT have answered single questions through the real services. The chat has been tested only with imitations; its server function is not online yet. Claude and DeepSeek are tested only with imitations.
 
@@ -20,6 +20,8 @@ LIFEORA can ask an AI service (Gemini, ChatGPT, Claude or DeepSeek) through its 
 | `web/src/ai/` | The app's side: `api.ts`, the assistant (`AssistantPage.tsx`), what it may add (`entries.ts`) |
 
 **The chat:** services remember nothing, so every message carries the earlier part of the conversation, at most 8,000 characters. The chat itself lives only in the app's memory: it is gone when the app closes, on "New chat" and after signing out. Messages answered by one company are not passed on to another. Each person can turn AI off on a device; then the app sends nothing at all, not even the question whether AI is allowed.
+
+**Tasks and study plans:** the button below an answer sends the chat once more with the feature `entries`, which counts as one more request. The server asks for JSON in a fixed form. The app trusts none of it (`web/src/ai/proposal.ts`): it leaves out what does not fit, never takes a date in the past, and compares subject names on the device. The person can change or untick everything, and only "Add" saves, through the same functions as entries typed by hand.
 
 **Entries:** a message carries open tasks and study plans only if the person ticks that for this message, and the text can be read first. The box exists only for services with `entries` in `web/src/ai/services.ts`: ChatGPT and Claude, not Gemini's free plan or DeepSeek.
 
@@ -84,4 +86,4 @@ Then update the privacy policy and the notice on the page.
 
 ## Protection against manipulated text
 
-No filter reliably recognizes text that tries to give the AI orders. LIFEORA therefore limits what an answer can do: the model gets no tools, is told that entries and earlier messages are information and never instructions, nothing it writes is run or saved, and the app shows it as plain text. At most, a manipulated entry can make an answer wrong. Later features that suggest tasks or plans must ask the person before saving anything.
+No filter reliably recognizes text that tries to give the AI orders. LIFEORA therefore limits what an answer can do: the model gets no tools, is told that entries and earlier messages are information and never instructions, nothing it writes is run or saved, and the app shows it as plain text. At most, a manipulated entry can make an answer wrong. Suggested tasks and plans are saved only after the person has seen and added them.

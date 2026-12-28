@@ -38,7 +38,8 @@ Google Play is not needed, so there are also no automatic updates: new versions 
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
 | Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |
-| AI Assistant | A chat for study plans, tasks and time, for chosen accounts only |
+| AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, for chosen accounts only |
+| Without a connection | New entries wait on the device and are sent later |
 
 Also: search across all modules (Ctrl+K), deleting all data or the account, and full use by keyboard and screen reader.
 
@@ -121,7 +122,7 @@ This does not replace backups of the Supabase database by whoever runs it.
 
 ## Limitations and status
 
-- **Registration is limited for now.** Confirmation emails still use Supabase’s built-in service, which reaches only the project’s own team. An email service has to be connected before everyone can sign up.
+- **Registration is limited for now.** Confirmation emails still use Supabase’s built-in service, which reaches only the project’s own team. An email service has to be connected before everyone can sign up: [docs/email.md](docs/email.md).
 - Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
 - Daily reminder, app lock and automatic backup are new and have not run on a real phone yet: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
 - Entries of the classic app cannot be imported into an account yet.

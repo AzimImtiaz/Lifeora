@@ -12,6 +12,7 @@ const accounts = () => import('./auth/account-pages')
 const settings = () => import('./pages/settings-pages')
 const backup = () => import('./backup/BackupPage')
 const ai = () => import('./ai/AssistantPage')
+const waiting = () => import('./waiting/WaitingPage')
 const reminder = () => import('./reminders/DailyReminderPage')
 const lock = () => import('./lock/AppLockPage')
 const search = () => import('./search/SearchPage')
@@ -24,7 +25,7 @@ const tuition = () => import('./tuition/pages')
 const trackers = () => import('./trackers/pages')
 
 /** Fetches the rest while the app is idle, so that pages open at once and also without a connection. */
-export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, reminder, lock, ai, search, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
+export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, waiting, reminder, lock, ai, search, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
 
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => ({ lazy: async () => ({ Component: (await load())[name] }) })
 
@@ -149,6 +150,7 @@ export const routes: RouteObject[] = [
                   { path: 'settings/backup', ...page(backup, 'BackupPage') },
                   { path: 'settings/daily-reminder', ...page(reminder, 'DailyReminderPage') },
                   { path: 'settings/app-lock', ...page(lock, 'AppLockPage') },
+                  { path: 'waiting', ...page(waiting, 'WaitingPage') },
                   { path: 'assistant', ...page(ai, 'AssistantPage') },
                   // Its address before there was a chat.
                   { path: 'settings/ai-test', element: <Navigate to="/assistant" replace /> },

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import type { Remote } from '../lib/useRemote'
 
 /** After this, waiting is explained. It changes nothing about the request itself. */
@@ -36,6 +37,7 @@ const savedText = (at: number) => new Intl.DateTimeFormat('en-GB', { day: 'numer
 
 /** Shows loading and error states, so each page only describes its loaded state. */
 export function RemoteView<T>({ remote, children }: { remote: Remote<T>; children: (data: T) => ReactNode }) {
+  const canLink = useInRouterContext()
   const failure = remote.error && (
     <div className="load-error" role="alert">
       <p>
@@ -45,6 +47,7 @@ export function RemoteView<T>({ remote, children }: { remote: Remote<T>; childre
       <button className="button" type="button" onClick={remote.reload}>
         Try again
       </button>
+      {canLink && remote.data === undefined && remote.error.includes('could not reach the server') && <Link to="/waiting">Add an entry without a connection</Link>}
     </div>
   )
   if (remote.data === undefined) return failure || <Loading />

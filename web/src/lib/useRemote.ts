@@ -47,6 +47,11 @@ export function useRemote<T>(load: () => Promise<T>, saved?: Saved<T>): Remote<T
     }
   }, [load, version, saved, early])
   const reload = useCallback(() => setVersion((v) => v + 1), [])
+  // Entries that waited on this device have arrived.
+  useEffect(() => {
+    window.addEventListener('lifeora-synced', reload)
+    return () => window.removeEventListener('lifeora-synced', reload)
+  }, [reload])
   const failed = result?.load === load && result.error !== undefined
   // What failed for want of a connection is tried again when there is one.
   useEffect(() => {

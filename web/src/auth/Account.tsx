@@ -9,6 +9,7 @@ import { remember } from '../lib/saved'
 import { deleteAccount } from './deleteAccount'
 import { attempt } from '../lib/useRemote'
 import { isNative } from '../native'
+import { useWaiting } from '../waiting/useWaiting'
 import { useAuth } from './context'
 import { authMessage } from './messages'
 import { ProfilePhoto } from './ProfilePhoto'
@@ -35,6 +36,7 @@ export function Account() {
 
 function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
   const saved: unknown = useLocation().state?.saved
+  const waiting = useWaiting()
   const [signOutError, setSignOutError] = useState<string>()
   const signOut = async () => {
     const { error } = await client.auth.signOut({ scope: 'local' })
@@ -72,6 +74,11 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
               Sign out
             </button>
           </div>
+          {waiting.length > 0 && (
+            <p className="muted">
+              {waiting.length === 1 ? '1 entry is' : `${waiting.length} entries are`} not in your account yet. If you sign out, {waiting.length === 1 ? 'it stays' : 'they stay'} on this device until you sign in again. <Link to="/waiting">See entries</Link>
+            </p>
+          )}
           {signOutError && (
             <p className="error" role="alert">
               {signOutError}

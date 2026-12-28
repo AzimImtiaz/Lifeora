@@ -2326,3 +2326,37 @@ input[readonly] {
 .composer summary {
   cursor: pointer;
 }
+
+.waiting-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+.waiting-bar span {
+  flex: 1 1 0;
+  min-width: 180px;
+}
+.waiting-bar svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.make-entries,
+.proposal {
+  margin-top: 12px;
+}
+.proposal li {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0;
+}
+.proposal li + li {
+  border-top: 1px solid var(--line);
+}

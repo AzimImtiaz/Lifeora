@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
+import { addOrWait } from '../lib/waiting'
 import { loadProfile } from '../lib/profile'
 import { UserError } from '../lib/useRemote'
 
@@ -85,7 +86,8 @@ export function createTasksApi(client: SupabaseClient, userId: string) {
       ),
     /** Unfinished tasks due up to a day, for reminders. */
     due: (until: string) => all<Due>((from, to) => table('tasks').select('id, title, status, due_on').neq('status', 'done').lte('due_on', until).order('due_on').order('id').range(from, to)),
-    addTask: async (input: TaskInput) => void check(await table('tasks').insert(input)),
+    addTask: (input: TaskInput) => addOrWait(client, 'tasks', input),
+    addTasks: (input: TaskInput[]) => addOrWait(client, 'tasks', input),
     updateTask: (id: string, input: Partial<TaskInput>) => update('tasks', id, input),
     removeTask: async (id: string) => {
       await removeFiles((await attachments(id)).map((file) => file.path))

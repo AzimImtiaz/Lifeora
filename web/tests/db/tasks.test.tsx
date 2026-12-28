@@ -389,11 +389,11 @@ describe('privacy, failures and the classic app', () => {
     await press('Add task')
     const box = await dialog('Add task')
     await userEvent.type(within(box).getByLabelText('Title'), 'Typed')
-    server.auth.state.offline = true
+    await rows("alter table public.tasks add constraint broken check (title <> 'Typed')")
     await press('Save task', box)
-    expect(await within(box).findByRole('alert')).toHaveTextContent('could not reach the server')
+    expect(await within(box).findByRole('alert')).toHaveTextContent('One of the values is not allowed')
     expect(within(box).getByLabelText('Title')).toHaveValue('Typed')
-    server.auth.state.offline = false
+    await rows('alter table public.tasks drop constraint broken')
     await press('Save task', box)
     expect(await screen.findByRole('link', { name: 'Typed' })).toBeVisible()
   })

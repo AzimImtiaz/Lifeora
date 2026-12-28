@@ -398,3 +398,77 @@ it('says when the server function has not been put online yet', async () => {
   await openApp(server, '/assistant', OWNER)
   expect(await screen.findByText(/server function is missing/)).toBeInTheDocument()
 })
+
+const SOON = new Date(Date.now() + 30 * 86_400_000).toLocaleDateString('en-CA')
+const PLAN = {
+  tasks: [
+    { title: 'Print the lab report', due_on: SOON, priority: 'high' },
+    { title: 'Old thing', due_on: '2001-01-01', priority: 'urgent' },
+    { title: '  ', due_on: '', priority: 'low' },
+  ],
+  study_plans: [
+    { title: 'Nodal analysis', subject: 'circuits', planned_on: 'tomorrow', starts_at: '18:00', minutes: 90, priority: 'normal' },
+    { title: 'Late night', subject: 'Unknown', planned_on: '', starts_at: '23:30', minutes: 90, priority: 'low' },
+  ],
+}
+
+it('turns a chat into tasks and study plans, and saves only what the person adds', async () => {
+  await sql('delete from public.tasks')
+  await sql('delete from public.study_plans')
+  await sql('update private.ai_settings set user_per_minute = 20')
+  const circuits = await server.database.insert(owner, 'subjects', { name: 'Circuits' })
+  await server.database.insert(other, 'subjects', { name: 'Unknown' })
+  await openApp(server, '/assistant', OWNER)
+  await begin()
+  expect(screen.queryByRole('button', { name: 'Make tasks and study plans' })).toBeNull()
+  await write('Plan my week')
+  await screen.findByText('Hello from the imitation')
+  google(() => reply(JSON.stringify(PLAN)))
+  await press('Make tasks and study plans')
+  await screen.findByRole('heading', { name: 'Check before you add' })
+  // Only the chat and the date go out, in the form that the server decides.
+  expect(asked[1]?.input).toMatch(/^EARLIER\nPerson: Plan my week\nAssistant: Hello from the imitation\n\nNEWEST MESSAGE\nToday is \d{4}-\d\d-\d\d, \w+\. Turn the plan/)
+  expect(JSON.stringify(asked[1])).toMatch(/study_plans/)
+  expect(JSON.stringify(asked[1])).not.toContain('Circuits')
+  expect(await sql('select 1 from public.tasks union all select 1 from public.study_plans')).toEqual([])
+  expect(screen.getAllByRole('group')).toHaveLength(4)
+
+  const old = screen.getByRole('group', { name: 'Task 2' })
+  // A date in the past is not taken over.
+  expect(old.querySelector('input[type=date]')).toHaveValue('')
+  await userEvent.click(old.querySelector('input[type=checkbox]') as Element)
+  const title = screen.getByRole('group', { name: 'Task 1' }).querySelectorAll('input')[1] as HTMLInputElement
+  await userEvent.clear(title)
+  expect(screen.getByText('Enter a title.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Add 3 entries' })).toBeDisabled()
+  await userEvent.type(title, 'Print report')
+  await press('Add 3 entries')
+  expect(await screen.findByText(/Added 1 task and 2 study plans/)).toBeInTheDocument()
+  expect(await sql('select user_id, title, due_on::text, priority, status from public.tasks')).toEqual([{ user_id: owner, title: 'Print report', due_on: SOON, priority: 'high', status: 'todo' }])
+  expect(await sql('select title, subject_id, planned_on = current_date or planned_on >= current_date - 1 as soon, starts_at::text, ends_at::text, minutes, priority from public.study_plans order by title')).toEqual([
+    // It would end after midnight, so it keeps its length without a time.
+    { title: 'Late night', subject_id: null, soon: true, starts_at: null, ends_at: null, minutes: 90, priority: 'low' },
+    { title: 'Nodal analysis', subject_id: circuits, soon: true, starts_at: '18:00:00', ends_at: '19:30:00', minutes: 90, priority: 'medium' },
+  ])
+  // What was left out is still there, and what was added is not.
+  expect(screen.getAllByRole('group')).toHaveLength(1)
+  await press('Close')
+  expect(screen.queryByRole('group')).toBeNull()
+  expect(await sql("select status from public.ai_usage where feature = 'entries'")).toEqual([{ status: 'done' }])
+}, 30_000)
+
+it('explains an unusable or empty list, and saves nothing', async () => {
+  await sql('delete from public.tasks')
+  await sql('update private.ai_settings set user_per_minute = 20')
+  await openApp(server, '/assistant', OWNER)
+  await begin()
+  await write('Hi')
+  await screen.findByText('Hello from the imitation')
+  google(() => reply('{"tasks": [{"title": "Half'))
+  await press('Make tasks and study plans')
+  expect(await screen.findByText(/did not give a usable list/)).toBeInTheDocument()
+  google(() => reply('{"tasks": "x", "study_plans": [null, 3]}'))
+  await press('Make tasks and study plans')
+  expect(await screen.findByRole('heading', { name: 'Nothing to add' })).toBeInTheDocument()
+  expect(await sql('select 1 from public.tasks')).toEqual([])
+})

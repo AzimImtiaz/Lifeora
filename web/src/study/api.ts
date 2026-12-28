@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
+import { addOrWait } from '../lib/waiting'
 import type { TimerState } from './timer'
 
 export type Status = 'not_started' | 'in_progress' | 'done'
@@ -147,7 +148,7 @@ export function createStudyApi(client: SupabaseClient) {
 
     plans: (first: string, last: string) =>
       all<Plan>((from, to) => table('study_plans').select(PLAN).gte('planned_on', first).lte('planned_on', last).order('planned_on').order('starts_at').order('id').range(from, to)),
-    addPlans: async (input: (PlanInput & { series_id: string | null })[]) => void check(await table('study_plans').insert(input)),
+    addPlans: (input: (PlanInput & { series_id: string | null })[]) => addOrWait(client, 'study_plans', input),
     updatePlan: (id: string, input: Partial<Plan>) => update('study_plans', id, input),
     /** Changes the unfinished plans of a repeating schedule from a day on. Each keeps its own date. */
     updateSeries: async (series: string, from: string, input: Omit<PlanInput, 'planned_on'>) =>
@@ -166,7 +167,11 @@ export function createStudyApi(client: SupabaseClient) {
         if (to) query = query.lte('studied_on', to)
         return query.order('studied_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(first, last)
       }, limit),
-    saveSession: async (session: SessionInput, topics: string[], from_timer = false) => void check(await client.rpc('save_study_session', { session, topics, from_timer })),
+    saveSession: async (session: SessionInput, topics: string[], from_timer = false) => {
+      // Study time that changes nothing else is a plain entry, so it can wait for a connection.
+      if (!session.id && !session.plan_id && !topics.length && !from_timer) return addOrWait(client, 'study_sessions', session)
+      check(await client.rpc('save_study_session', { session, topics, from_timer }))
+    },
     removeSession: (id: string) => remove('study_sessions', id),
 
     timer: async () => (check(await table('study_timers').select(TIMER)) as Timer[])[0] ?? null,
@@ -179,7 +184,7 @@ export function createStudyApi(client: SupabaseClient) {
     removeExam: (id: string) => remove('exams', id),
 
     assignments: () => all<Assignment>((from, to) => table('assignments').select('id, title, subject_id, due_at, status, notes').order('due_at').order('id').range(from, to)),
-    addAssignment: async (input: AssignmentInput) => void check(await table('assignments').insert(input)),
+    addAssignment: (input: AssignmentInput) => addOrWait(client, 'assignments', input),
     updateAssignment: (id: string, input: Partial<AssignmentInput>) => update('assignments', id, input),
     removeAssignment: (id: string) => remove('assignments', id),
 

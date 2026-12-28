@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
+import { addOrWait } from '../lib/waiting'
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
 export type Nutrient = 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'
@@ -101,7 +102,7 @@ export function createFoodApi(client: SupabaseClient, userId: string) {
       all<Entry>((from, to) =>
         table('meals').select(`id, planned_id, eaten_on, eaten_at, ${PORTION}`).gte('eaten_on', first).lte('eaten_on', last).order('eaten_on', { ascending: false }).order('eaten_at').order('created_at').order('id').range(from, to),
       ),
-    addEntry: (input: EntryInput) => add('meals', input),
+    addEntry: (input: EntryInput) => addOrWait(client, 'meals', input),
     updateEntry: (id: string, input: EntryInput) => update('meals', id, input),
     removeEntry: (id: string) => remove('meals', id),
     /** Copies a planned meal into the diary. */
@@ -132,7 +133,7 @@ export function createFoodApi(client: SupabaseClient, userId: string) {
 
     water: (first: string, last: string) =>
       all<WaterLog>((from, to) => table('water_logs').select('id, drunk_on, drunk_at, amount_ml').gte('drunk_on', first).lte('drunk_on', last).order('drunk_on').order('drunk_at').order('created_at').order('id').range(from, to)),
-    addWater: (input: WaterInput) => add('water_logs', input),
+    addWater: (input: WaterInput) => addOrWait(client, 'water_logs', input),
     updateWater: (id: string, input: WaterInput) => update('water_logs', id, input),
     removeWater: (id: string) => remove('water_logs', id),
 

@@ -145,7 +145,7 @@ export function createHandler({ env, fetch }: Surroundings) {
         // The count is already made; losing its details is no reason to lose the answer.
         .catch(() => console.error('ai: usage details not saved'))
     try {
-      const { text, cut, inputTokens, outputTokens } = await service.generate({ instructions: feature.instructions, prompt, maxOutputTokens: feature.maxOutputTokens })
+      const { text, cut, inputTokens, outputTokens } = await service.generate({ instructions: feature.instructions, prompt, schema: feature.schema, maxOutputTokens: feature.maxOutputTokens })
       await finish('done', inputTokens, outputTokens)
       return reply({ text, cut, service: chosen, ...allowanceOf(reserved) })
     } catch (error) {

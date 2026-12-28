@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { turnOffAutomatic } from '../backup/automatic'
 import { clearDraft } from '../fitness/draft'
 import { forgetSaved } from '../lib/saved'
+import { clearWaiting } from '../lib/waiting'
 import { isNative } from '../native'
 import { callServer, provePassword, removeFiles } from './proof'
 
@@ -15,6 +16,7 @@ export async function deleteAllData(client: SupabaseClient, userId: string, emai
   // Entries first, all of them in one step. Files can be deleted later as well, because the account is still there.
   const removed = await callServer<number>(client, 'delete_my_data', MISSING)
   forgetSaved(client)
+  clearWaiting(userId)
   clearDraft()
   await removeFiles(client, MISSING, 'Your entries are deleted, but some files are not yet. Try again in a moment to delete them too.')
   if (isNative()) {

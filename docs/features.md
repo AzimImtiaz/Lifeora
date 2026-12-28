@@ -30,6 +30,17 @@ Settings, Backup and restore. On Android, every day or every week, soon after LI
 - The files are lost with the phone. Copy one elsewhere from time to time.
 - The history lists what was made on this device, with a button to restore the ones still in the folder. A restore only adds what is missing.
 
+## Without a connection
+
+New tasks, study plans, study time, assignments, money entries, meals, water and tracker entries can be added without a connection (`web/src/lib/waiting.ts`). They wait on the device and are sent when the connection is back, when the app opens, and every 30 seconds while it is open.
+
+- Every entry gets its number on the device, so it is never saved twice, even when only the server's answer was lost.
+- A bar at the top says how many wait. The page behind it lists them, can remove them, and has a short form that works when no other page can load.
+- What the server refuses stays in the list with the reason.
+- Entries belong to the account that wrote them. They stay on the device after signing out and never reach another account.
+- **Not possible without a connection:** changing or deleting entries, photos and files, workouts, tuition, budgets, new subjects or categories, and everything else. The app says so and keeps what was typed.
+- Entries are sent only while the app is open.
+
 ## Google Drive
 
 The code exists and is tested against an imitation only. It needs, once:

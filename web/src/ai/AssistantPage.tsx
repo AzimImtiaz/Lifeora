@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { MessageSquarePlus, SendHorizontal } from 'lucide-react'
+import { ListPlus, MessageSquarePlus, SendHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/context'
@@ -12,6 +12,8 @@ import { attempt, useRemote, userMessage } from '../lib/useRemote'
 import { createAiApi, MAX_EARLIER, MAX_PROMPT, type Allowance, type ChatMessage } from './api'
 import { readChoice, saveChoice } from './choice'
 import { readEntries } from './entries'
+import { ProposalCard } from './ProposalCard'
+import { proposalPrompt, readProposal, type Proposed } from './proposal'
 import { SERVICES } from './services'
 
 interface Shown extends ChatMessage {
@@ -78,6 +80,8 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
   const [failure, setFailure] = useState('')
   const [withEntries, setWithEntries] = useState(false)
   const [entries, setEntries] = useState<{ text?: string; error?: string }>({})
+  const [proposed, setProposed] = useState<Proposed[]>()
+  const [collecting, setCollecting] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const end = useRef<HTMLDivElement>(null)
   /** An answer that arrives after "New chat" belongs to the old one. */
@@ -114,13 +118,14 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
   const send = async (event?: FormEvent) => {
     event?.preventDefault()
     const prompt = text.trim()
-    if (waiting) return
+    if (waiting || collecting) return
     if (!prompt) {
       setFailure('Write a message first.')
       return field.current?.focus()
     }
     if (withEntries && !entries.text) return setFailure(entries.error ?? 'Your entries are still loading. Try again in a moment.')
     const before = earlier()
+    setProposed(undefined)
     const mine: Shown = { from: 'person', text: prompt, withEntries }
     const current = ++round.current
     setFailure('')
@@ -153,6 +158,23 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
       setText(prompt)
     } finally {
       if (round.current === current) setWaiting(undefined)
+      refresh()
+    }
+  }
+
+  /** Asks for the plan as a list. The person checks it before anything is saved. */
+  const propose = async () => {
+    const current = ++round.current
+    setFailure('')
+    setProposed(undefined)
+    setCollecting(true)
+    try {
+      const answer = await api.ask({ feature: 'entries', prompt: proposalPrompt(), service: serviceId, earlier: earlier() })
+      if (round.current === current) setProposed(readProposal(answer.text))
+    } catch (error) {
+      if (round.current === current) setFailure(userMessage(error))
+    } finally {
+      if (round.current === current) setCollecting(false)
       refresh()
     }
   }
@@ -234,6 +256,8 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
             onClick={() => {
               round.current++
               setWaiting(undefined)
+              setCollecting(false)
+              setProposed(undefined)
               setFailure('')
               keep([])
             }}
@@ -254,7 +278,15 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
           </div>
         ))}
         {waiting && <p className="loading">Writing an answer</p>}
+        {collecting && <p className="loading">Making the list</p>}
       </div>
+      {proposed && <ProposalCard client={client} userId={userId} proposed={proposed} onClose={() => setProposed(undefined)} />}
+      {!waiting && !collecting && !proposed && messages.at(-1)?.service === serviceId && (
+        <button className="button make-entries" type="button" disabled={used} onClick={() => void propose()}>
+          <ListPlus aria-hidden="true" />
+          Make tasks and study plans
+        </button>
+      )}
       {shown.length === 0 && (
         <div className="ideas">
           <p className="muted">You could start with one of these:</p>
@@ -302,7 +334,7 @@ function Chat({ client, userId, api, allowance, offered, refresh }: { client: Su
               Write what {service.name} should know. Your entries are not added, because {service.company} may use them.
             </p>
           )}
-          <button className="button primary" type="submit" disabled={waiting !== undefined || used}>
+          <button className="button primary" type="submit" disabled={waiting !== undefined || collecting || used}>
             <SendHorizontal aria-hidden="true" />
             Send
           </button>

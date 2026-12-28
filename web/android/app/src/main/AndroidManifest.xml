@@ -58,6 +58,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tells LIFEORA when the connection is lost and when it is back, so that waiting entries are sent. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Only Android 10 and older ask for this before saving a backup in Documents. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- The daily reminder may come a few minutes late, so the plugin does not need this. -->

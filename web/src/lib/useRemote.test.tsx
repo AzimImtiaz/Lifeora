@@ -27,6 +27,8 @@ it.each(['online', RECONNECTED])('tries a failed page again by itself on "%s", a
   const load = vi.fn<() => Promise<string>>(failing)
   render(<Page load={load} />)
   await screen.findByRole('alert')
+  // Lets the page start listening, which it does after drawing.
+  await act(() => Promise.resolve())
   load.mockResolvedValue('Newest')
   act(() => void window.dispatchEvent(new Event(event)))
   expect(await screen.findByText('Newest')).toBeVisible()
