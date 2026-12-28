@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
+import { loadProfile } from '../lib/profile'
 import { UserError } from '../lib/useRemote'
 
 export type TaskStatus = 'todo' | 'in_progress' | 'done'
@@ -75,7 +76,7 @@ export function createTasksApi(client: SupabaseClient, userId: string) {
 
   return {
     settings: async () =>
-      check(await table('profiles').select('week_starts_on, remind_days_before, remind_overdue').single()) as ReminderSettings & { week_starts_on: number },
+      (await loadProfile(client, userId)) as ReminderSettings & { week_starts_on: number },
     saveSettings: async (input: ReminderSettings) => void check(await table('profiles').update(input).eq('user_id', userId)),
 
     tasks: () =>

@@ -3,7 +3,7 @@ import { Archive, Check } from 'lucide-react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { backupDue, readReminder } from '../backup/reminder'
-import { RemoteView } from '../components/RemoteView'
+import { Loading, RemoteView } from '../components/RemoteView'
 import { Card, Failure, Figures, Meter, PageHeader, RecordList } from '../components/ui'
 import { useClassicData } from '../data/useClassicData'
 import { TargetMeter } from '../food/food-ui'
@@ -12,6 +12,7 @@ import { formatTotals, sum } from '../lib/amounts'
 import { addDays, formatDate, formatMinutes, formatMoney, formatNumber } from '../lib/format'
 import { daysBetween, rangeOf } from '../lib/period'
 import { useAction } from '../lib/useAction'
+import { remember } from '../lib/saved'
 import { useNow } from '../lib/useNow'
 import { useRemote, type Remote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
@@ -29,7 +30,6 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
   const api = useMemo(() => createDashboardApi(client, userId), [client, userId])
   const today = useToday()
   const classic = useClassicData()
-  const profile = useRemote(useCallback(() => api.profile(), [api]))
   const [remind] = useState(() => backupDue(readReminder(userId)))
   return (
     <>
@@ -43,7 +43,7 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
           </p>
         </div>
       )}
-      <RemoteView remote={profile}>{(data) => <Cards api={api} today={today} profile={data} />}</RemoteView>
+      <Cards api={api} client={client} userId={userId} today={today} />
       {classic.status === 'ready' && (
         <p className="after-list">
           Entries from the classic app are kept separately. <Link to="/dashboard/classic">View them</Link>
@@ -53,25 +53,50 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
   )
 }
 
-function Cards({ api, today, profile }: { api: DashboardApi; today: string; profile: Profile }) {
-  const weekStartsOn = profile.week_starts_on
-  const study = useRemote(useCallback(() => api.study(today, weekStartsOn), [api, today, weekStartsOn]))
-  const money = useRemote(useCallback(() => api.money(today), [api, today]))
-  const tasks = useRemote(useCallback(() => api.tasks(today), [api, today]))
-  const fitness = useRemote(useCallback(() => api.fitness(today, weekStartsOn), [api, today, weekStartsOn]))
-  const food = useRemote(useCallback(() => api.food(today), [api, today]))
-  const tuition = useRemote(useCallback(() => api.tuition(today), [api, today]))
-  const bills = useRemote(useCallback(() => api.bills(today), [api, today]))
-  const trackers = useRemote(useCallback(() => api.trackers(), [api]))
+/** What each card showed last. Only plans and lists stay on the device; money, tuition, health and food are kept while the app is open. */
+const createMemory = (client: SupabaseClient, userId: string, today: string) => {
+  const of = <T,>(name: string, device = false) => remember<T>(client, userId, name, { device })
+  return {
+    profile: of<Profile>('profile', true),
+    tasks: of<Loaded<'tasks'>>('tasks', true),
+    trackers: of<Loaded<'trackers'>>('trackers', true),
+    // These are about one day, so yesterday's answer is no use.
+    study: of<Loaded<'study'>>(`study ${today}`, true),
+    money: of<Loaded<'money'>>(`money ${today}`),
+    fitness: of<Loaded<'fitness'>>(`fitness ${today}`),
+    food: of<Loaded<'food'>>(`food ${today}`),
+    tuition: of<Loaded<'tuition'>>(`tuition ${today}`),
+    bills: of<Loaded<'bills'>>(`bills ${today}`),
+    days: of<Loaded<'days'>>(`days ${today}`),
+  }
+}
+
+/** Every card starts at once. Those that need a setting wait for it, and nobody else does. */
+function Cards({ api, client, userId, today }: { api: DashboardApi; client: SupabaseClient; userId: string; today: string }) {
+  const known = useMemo(() => createMemory(client, userId, today), [client, userId, today])
+  const profile = useRemote(useCallback(() => api.profile(), [api]), known.profile)
+  const weekStartsOn = profile.data?.week_starts_on
+  const currency = profile.data?.currency
+  const study = after(profile, useRemote(useCallback(() => (weekStartsOn === undefined ? NEVER : api.study(today, weekStartsOn)), [api, today, weekStartsOn]), known.study))
+  const money = after(profile, useRemote(useCallback(() => api.money(today), [api, today]), known.money))
+  const tasks = useRemote(useCallback(() => api.tasks(today), [api, today]), known.tasks)
+  const fitness = after(profile, useRemote(useCallback(() => (weekStartsOn === undefined ? NEVER : api.fitness(today, weekStartsOn)), [api, today, weekStartsOn]), known.fitness))
+  const food = useRemote(useCallback(() => api.food(today), [api, today]), known.food)
+  const tuition = after(profile, useRemote(useCallback(() => api.tuition(today), [api, today]), known.tuition))
+  const bills = after(profile, useRemote(useCallback(() => api.bills(today), [api, today]), known.bills))
+  const trackers = useRemote(useCallback(() => api.trackers(), [api]), known.trackers)
   const first = addDays(today, -6)
-  const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]))
+  const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]), known.days)
   const remotes = [study, money, tasks, fitness, food, tuition, bills, trackers]
   const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: fitness.data, food: food.data, tuition: tuition.data, bills: bills.data, trackers: trackers.data }
   // Lists that combine modules say so when a part is missing.
-  const state = remotes.some((remote) => !remote.data && remote.error) ? 'incomplete' : remotes.some((remote) => !remote.data) ? 'loading' : 'ready'
+  const state = remotes.some((remote) => !remote.data && !remote.error) ? 'loading' : remotes.some((remote) => !remote.data) ? 'incomplete' : 'ready'
+  const refreshing = [...remotes, days].some((remote) => remote.savedAt !== undefined && remote.pending)
   return (
+    <>
+      {refreshing && <div className="progress-line" role="status" aria-label="Checking for newer entries" />}
     <div className="dashboard">
-      {state === 'ready' && isNew(modules) && <GettingStarted />}
+      {state === 'ready' && !refreshing && isNew(modules) && <GettingStarted />}
       <Card title="Today" className="wide">
         <Agenda modules={modules} today={today} state={state} />
       </Card>
@@ -90,10 +115,10 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
         )}
       </Section>
       <Section title="Study" to="/study" remote={study}>
-        {(data) => <StudyCard data={data} today={today} weekStartsOn={weekStartsOn} />}
+        {(data) => <StudyCard data={data} today={today} weekStartsOn={data.library.weekStartsOn} />}
       </Section>
       <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
-        {(data) => <MoneyCard data={data} currency={profile.currency} />}
+        {(data) => <MoneyCard data={data} currency={currency} />}
       </Section>
       <Section title="Fitness" to="/fitness" remote={fitness}>
         {(data) => <FitnessCard data={data} />}
@@ -102,10 +127,10 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
         {(data) => <FoodCard data={data} />}
       </Section>
       <Section title="Tuition" to="/tuition" remote={tuition}>
-        {(data) => <TuitionCard data={data} today={today} currency={profile.currency} />}
+        {(data) => <TuitionCard data={data} today={today} currency={currency} />}
       </Section>
       <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills}>
-        {(data) => <BillsCard data={data} today={today} currency={profile.currency} />}
+        {(data) => <BillsCard data={data} today={today} currency={currency} />}
       </Section>
       <Section title="Trackers" to="/trackers" remote={trackers}>
         {(data) => <TrackersCard data={data} today={today} />}
@@ -117,7 +142,19 @@ function Cards({ api, today, profile }: { api: DashboardApi; today: string; prof
         <RemoteView remote={days}>{(data) => <WeekTable data={data} days={daysBetween(first, today)} today={today} />}</RemoteView>
       </Card>
     </div>
+    </>
   )
+}
+
+/** Settings a card cannot do without. While they are missing the card is loading, or failed with them. */
+const NEVER = new Promise<never>(() => undefined)
+const after = <T,>(profile: Remote<Profile>, remote: Remote<T>): Remote<T> => {
+  if (profile.data) return remote
+  const reload = () => {
+    profile.reload()
+    remote.reload()
+  }
+  return { error: profile.error, pending: true, reload }
 }
 
 /** A card for one module, with its own loading and error state. */
@@ -161,7 +198,7 @@ const Incomplete = () => <p className="muted spaced">Some modules could not be l
 
 function Agenda({ modules, today, state }: { modules: Modules; today: string; state: State }) {
   const items = agendaOf(modules, today)
-  if (state === 'loading') return <p className="loading" role="status">Loading</p>
+  if (state === 'loading' && !items.length) return <Loading />
   return (
     <>
       {items.length > 0 && (
@@ -188,6 +225,7 @@ function Agenda({ modules, today, state }: { modules: Modules; today: string; st
           ))}
         </ul>
       )}
+      {state === 'loading' && <p className="muted spaced" role="status">Still loading the other modules</p>}
       {!items.length && state === 'ready' && <p className="muted">Nothing is planned or due today.</p>}
       {state === 'incomplete' && <Incomplete />}
     </>
@@ -196,7 +234,7 @@ function Agenda({ modules, today, state }: { modules: Modules; today: string; st
 
 function Activity({ modules, state }: { modules: Modules; state: State }) {
   const records = activityOf(modules)
-  if (state === 'loading') return <p className="loading" role="status">Loading</p>
+  if (state === 'loading') return <Loading />
   return (
     <>
       {records.length > 0 && <RecordList records={records} icons />}
@@ -269,7 +307,7 @@ function StudyCard({ data, today, weekStartsOn }: { data: Loaded<'study'>; today
 
 const Spaced = ({ children }: { children: ReactNode }) => <div className="spaced">{children}</div>
 
-function MoneyCard({ data, currency }: { data: Loaded<'money'>; currency: string }) {
+function MoneyCard({ data, currency }: { data: Loaded<'money'>; currency?: string }) {
   // Amounts in different currencies are never added together.
   const of = (type: 'income' | 'expense') => data.totals.filter((row) => row.type === type).map((row) => ({ currency: row.currency, amount: row.total }))
   const income = of('income')
@@ -347,7 +385,7 @@ function FoodCard({ data }: { data: Loaded<'food'> }) {
   )
 }
 
-function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today: string; currency: string }) {
+function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today: string; currency?: string }) {
   const { students, unpaid, payments } = data
   if (!students.length) {
     return (
@@ -356,7 +394,7 @@ function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today
       </p>
     )
   }
-  const currencyOf = (id: string) => students.find((student) => student.id === id)?.currency ?? currency
+  const currencyOf = (id: string) => students.find((student) => student.id === id)?.currency ?? currency ?? ''
   const fallback = students[0]?.currency
   return (
     <Figures
@@ -370,7 +408,7 @@ function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today
   )
 }
 
-function BillsCard({ data, today, currency }: { data: Loaded<'bills'>; today: string; currency: string }) {
+function BillsCard({ data, today, currency }: { data: Loaded<'bills'>; today: string; currency?: string }) {
   const owed = (direction: 'i_owe' | 'owed_to_me') => formatTotals(data.debts.filter((debt) => debt.direction === direction).map((debt) => ({ currency: debt.currency, amount: debt.left })), currency)
   return (
     <>

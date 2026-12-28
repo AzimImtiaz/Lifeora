@@ -71,7 +71,9 @@ function contentPolicy(supabaseUrl: string | undefined): Plugin {
           'form-action': ["'self'"],
         }
         const content = Object.entries(policy).map(([name, places]) => `${name} ${places.filter(Boolean).join(' ')}`).join('; ')
-        return html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${content}" />`)
+        // The connection is prepared while the app's own code is still being read.
+        const early = server && `\n    <link rel="preconnect" href="${server}" crossorigin />`
+        return html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${content}" />${early}`)
       },
     },
   }

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { check } from '../lib/database'
 import { asDataUrl } from '../lib/picture'
+import { loadProfile } from '../lib/profile'
 import { readStorage, writeStorage } from '../lib/storage'
 import { lookOf } from './engine'
 import { DEFAULTS, imageFolder, parsePreferences, parseThemes, type Preferences, type SavedTheme } from './preferences'
@@ -48,7 +49,7 @@ export function createAppearanceApi(client: SupabaseClient, userId: string) {
   return {
     /** null when nothing was chosen in this account yet. */
     load: async () => {
-      const row = check(await client.from('profiles').select('appearance, saved_themes').eq('user_id', userId).single()) as { appearance?: object; saved_themes?: unknown }
+      const row = await loadProfile(client, userId)
       return row.appearance && Object.keys(row.appearance).length ? { prefs: parsePreferences(row.appearance), themes: parseThemes(row.saved_themes) } : null
     },
     save: async ({ prefs, themes }: Pick<Saved, 'prefs' | 'themes'>) => void check(await client.from('profiles').update({ appearance: prefs, saved_themes: themes }).eq('user_id', userId)),

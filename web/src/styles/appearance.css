@@ -26,6 +26,20 @@ main[data-turn='1'] {
 .loading {
   animation: var(--loading) 1.4s ease-in-out infinite alternate;
 }
+.bone {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-top: 14px;
+  border-radius: 7px;
+  background: var(--raised);
+}
+.bone:nth-of-type(3) {
+  width: 78%;
+}
+.bone:nth-of-type(4) {
+  width: 52%;
+}
 @keyframes loading {
   to {
     opacity: 0.55;

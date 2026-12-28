@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '../auth/context'
 import { AccountDashboard } from '../dashboard/AccountDashboard'
 import { Card, ClassicLink, EmptyState, Meter, PageHeader, RecordList } from '../components/ui'
+import { Loading } from '../components/RemoteView'
 import { WeekChart } from '../components/WeekChart'
 import { dayScore, monthTotals, nutritionScore, openTasks, percent, type ClassicData } from '../data/classic'
 import { useClassicData } from '../data/useClassicData'
@@ -15,7 +16,7 @@ import { isNative } from '../native'
 export function Dashboard() {
   const auth = useAuth()
   if (auth.status === 'signedIn') return <AccountDashboard key={auth.user.id} client={auth.client} userId={auth.user.id} />
-  if (auth.status === 'loading') return <p className="loading" role="status">Loading</p>
+  if (auth.status === 'loading') return <Loading />
   if (isNative() && auth.status === 'signedOut') return <Navigate to="/login" replace state={{ from: '/' }} />
   return (
     <>

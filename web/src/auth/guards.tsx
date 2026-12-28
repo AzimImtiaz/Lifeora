@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { Logo, Wordmark } from '../components/Logo'
+import { Loading } from '../components/RemoteView'
 import { PageHeader } from '../components/ui'
 import { TAGLINE } from '../lib/brand'
 import { useAuth } from './context'
@@ -25,7 +26,7 @@ export function Panel({ title, summary, children }: { title: string; summary: st
 export function AccountsReady() {
   const { status } = useAuth()
   if (status === 'unavailable') return <Panel title="Accounts are not available" summary="This copy of LIFEORA has no account service set up. Your entries stay on this device." />
-  if (status === 'loading') return <p className="loading" role="status">Loading</p>
+  if (status === 'loading') return <Loading />
   return <Outlet />
 }
 

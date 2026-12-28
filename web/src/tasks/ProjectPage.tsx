@@ -1,6 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
+import { Loading } from '../components/RemoteView'
 import { Card, EmptyState, Meter } from '../components/ui'
 import { formatDate } from '../lib/format'
 import { useAction } from '../lib/useAction'
@@ -25,7 +26,7 @@ export function ProjectPage() {
       {project ? (
         <Details key={project.id} project={project} />
       ) : pending ? (
-        <p className="loading" role="status">Loading</p>
+        <Loading />
       ) : (
         <EmptyState icon={ArrowLeft} title="Project not found">
           The project may have been deleted.

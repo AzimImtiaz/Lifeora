@@ -8,6 +8,7 @@ import { MODULES } from '../modules'
 import { isNative } from '../native'
 import { useTaskReminders } from '../tasks/reminders'
 import { Logo, Wordmark } from './Logo'
+import { Loading } from './RemoteView'
 import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
@@ -59,7 +60,7 @@ function NavLinks({ taskCount }: { taskCount: number }) {
 }
 
 /** Shown while the code of the first page is on its way. */
-export const Opening = () => <p className="loading" role="status">Loading</p>
+export const Opening = () => <Loading />
 
 export function Shell() {
   return (

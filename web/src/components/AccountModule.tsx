@@ -5,6 +5,7 @@ import { useAuth } from '../auth/context'
 import { useClassicData } from '../data/useClassicData'
 import { MODULES, type Module } from '../modules'
 import { ModulePage } from '../pages/ModulePage'
+import { Loading } from './RemoteView'
 
 /** Entries saved in the classic app, which stay readable with or without an account. */
 export function ClassicEntries({ id }: { id: Module['id'] }) {
@@ -28,7 +29,7 @@ export function AccountModule({ id, invitation, children }: { id: Module['id']; 
   const auth = useAuth()
   const { pathname, search } = useLocation()
   if (auth.status === 'signedIn') return <Fragment key={auth.user.id}>{children(auth.client)}</Fragment>
-  if (auth.status === 'loading') return <p className="loading" role="status">Loading</p>
+  if (auth.status === 'loading') return <Loading />
   if (pathname.replace(/\/$/, '') !== `/${id}`) return <Navigate to="/login" replace state={{ from: pathname + search }} />
   return (
     <>

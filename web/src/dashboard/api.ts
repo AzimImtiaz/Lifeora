@@ -3,6 +3,7 @@ import { createFoodApi } from '../food/api'
 import { all, check } from '../lib/database'
 import { addDays } from '../lib/format'
 import { rangeOf } from '../lib/period'
+import { loadProfile } from '../lib/profile'
 import { createMoneyApi } from '../money/api'
 import { withPayments } from '../money/shared'
 import { createStudyApi } from '../study/api'
@@ -33,8 +34,24 @@ export function createDashboardApi(client: SupabaseClient, userId: string) {
   const food = createFoodApi(client, userId)
   const tuition = createTuitionApi(client)
   const trackers = createTrackersApi(client)
+  /** The last 7 days of food and water. Two cards need them. */
+  let nutrition: { key: string; days: ReturnType<typeof food.days> } | undefined
+  const foodDays = (last: string) => {
+    if (nutrition?.key === last) return nutrition.days
+    const own = { key: last, days: food.days(addDays(last, -6), last) }
+    nutrition = own
+    // Only questions asked at the same moment share the answer.
+    const forget = () => {
+      if (nutrition === own) nutrition = undefined
+    }
+    own.days.then(forget, forget)
+    return own.days
+  }
   return {
-    profile: async () => check(await client.from('profiles').select('week_starts_on, currency').single()) as Profile,
+    profile: async (): Promise<Profile> => {
+      const { week_starts_on, currency } = await loadProfile(client, userId)
+      return { week_starts_on, currency }
+    },
 
     study: async (today: string, weekStartsOn: number) => {
       const [subjects, chapters, totals, plans, exams, assignments, latest] = await Promise.all([
@@ -93,8 +110,8 @@ export function createDashboardApi(client: SupabaseClient, userId: string) {
     },
 
     food: async (today: string) => {
-      const [days, targets, planned, latest] = await Promise.all([food.days(today, today), food.targets(), food.planned(today, today), food.entries(addDays(today, -30), today)])
-      return { today: days[0], targets, planned, latest: latest.slice(0, LATEST) }
+      const [days, targets, planned, latest] = await Promise.all([foodDays(today), food.targets(), food.planned(today, today), food.entries(addDays(today, -30), today)])
+      return { today: days.find((row) => row.day === today), targets, planned, latest: latest.slice(0, LATEST) }
     },
 
     tuition: async (today: string) => {
@@ -114,7 +131,7 @@ export function createDashboardApi(client: SupabaseClient, userId: string) {
         all<DayMetric>((from, to) =>
           client.from('daily_metrics').select('day, metric, amount').in('metric', ['study_minutes', 'workouts', 'tasks_done']).gte('day', first).lte('day', last).order('day').order('metric').range(from, to),
         ),
-        food.days(first, last),
+        foodDays(last),
       ])
       return { metrics, nutrition }
     },

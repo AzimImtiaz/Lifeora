@@ -2,7 +2,7 @@ import { Dumbbell } from 'lucide-react'
 import { useCallback } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ConfirmButton } from '../components/Modal'
-import { RemoteView } from '../components/RemoteView'
+import { Loading, RemoteView } from '../components/RemoteView'
 import { BackLink, Card, EmptyState } from '../components/ui'
 import { formatDate, formatMinutes } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
@@ -21,7 +21,7 @@ export function WorkoutPage() {
       {workout ? (
         <Details key={workout.id} workout={workout} />
       ) : pending ? (
-        <p className="loading" role="status">Loading</p>
+        <Loading />
       ) : (
         <EmptyState icon={Dumbbell} title="Workout not found">
           The workout may have been deleted.
