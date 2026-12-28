@@ -470,5 +470,6 @@ it('explains an unusable or empty list, and saves nothing', async () => {
   google(() => reply('{"tasks": "x", "study_plans": [null, 3]}'))
   await press('Make tasks and study plans')
   expect(await screen.findByRole('heading', { name: 'Nothing to add' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
   expect(await sql('select 1 from public.tasks')).toEqual([])
 })

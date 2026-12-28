@@ -34,7 +34,7 @@ export function ProposalCard({ client, userId, proposed, onClose }: { client: Su
   const total = added.task + added.plan
   return (
     <Card title={items.length || total ? 'Check before you add' : 'Nothing to add'} className="proposal">
-      {!items.length && !total && <p>The AI found no tasks or study plans in this chat. Ask it for a plan with days first.</p>}
+      {!items.length && !total && <p>The AI found nothing to do in this chat. Ask it for a plan first, such as "Plan my study for tomorrow".</p>}
       {items.length > 0 && <p className="muted">Nothing is saved yet. Change what is wrong and untick what you do not want.</p>}
       <ul>
         {items.map((item, index) => {
@@ -77,7 +77,7 @@ export function ProposalCard({ client, userId, proposed, onClose }: { client: Su
           </button>
         )}
         <button className="button" type="button" disabled={busy} onClick={onClose}>
-          {total ? 'Close' : 'Do not add'}
+          {total || !items.length ? 'Close' : 'Do not add'}
         </button>
       </div>
     </Card>
