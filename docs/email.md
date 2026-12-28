@@ -42,7 +42,7 @@ Never write the password in a chat, a file of this project or GitHub. It goes on
 3. Open the link on the same phone. LIFEORA should open and say that the address is confirmed.
 4. Try **Forgot password** in the same way.
 
-If no email arrives, open **Logs, Auth** in the dashboard. A wrong password shows up there as an SMTP error.
+If no email arrives, open **Logs, Auth** in the dashboard. `535 Username and Password not accepted` means that Gmail refused the sign-in: the username has to be the full address, and the password an app password made in that same account.
 
 ## What changes with it
 
