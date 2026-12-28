@@ -23,7 +23,7 @@ export function Privacy() {
         </Part>
         <Part title="What is stored">
           <ul>
-            <li>Your email address, a protected form of your password, and your name if you give one.</li>
+            <li>Your email address, a protected form of your password, and your name and profile photo if you add them.</li>
             <li>What you enter: study, tasks, projects, money, debts, tuition, food, water, workouts, body measurements and your own trackers.</li>
             <li>Photos and files you add. LIFEORA removes details such as the location from photos before they are uploaded; other files are stored as they are.</li>
             <li>Your settings and saved looks.</li>
@@ -35,11 +35,12 @@ export function Privacy() {
         </Part>
         <Part title="Where it is stored and who can see it">
           <p>Accounts, entries and files are stored with Supabase, the company that runs LIFEORA’s database, and travel over encrypted connections. Rules in the database let each account reach only its own data. The people who run LIFEORA can technically access the database, and do so only to keep it working, to help you when you ask, or when the law requires it.</p>
-          <p>Your device keeps your sign-in and some settings. Signing out removes the sign-in from it.</p>
+          <p>Your device keeps your sign-in and some settings. So that LIFEORA opens quickly, it also keeps your open tasks, study plans of the day and names of trackers for up to seven days. Signing out removes the sign-in and these lists from it.</p>
+          <p>App lock uses the fingerprint check of your phone. The phone tells LIFEORA only whether it matched; LIFEORA never sees or stores your fingerprint. The daily reminder is planned on your phone, shows numbers only and is not sent over the internet.</p>
         </Part>
         <Part title="AI">
-          <p>AI is being tested and works only for accounts chosen for the test. Nothing goes to an AI service unless you write a question on the AI page and send it. Your entries, name and email address are not added to it.</p>
-          <p>The question goes through LIFEORA’s server to the AI service you chose on the page, which writes the answer. Only services that LIFEORA has set up can be chosen:</p>
+          <p>AI is being tested and works only for accounts chosen for the test. Nothing goes to an AI service unless you write a message to the AI Assistant and send it. Your name and email address are not added to it. Your open tasks and study plans go along only with a message for which you tick that, and you can read them before you send it. This is offered only with services that do not train on them.</p>
+          <p>The message, with the earlier part of the same chat, goes through LIFEORA’s server to the AI service you chose on the page, which writes the answer. Only services that LIFEORA has set up can be chosen:</p>
           <ul>
             {Object.values(SERVICES).map(({ name, company, note }) => (
               <li key={name}>
@@ -52,6 +53,7 @@ export function Privacy() {
         </Part>
         <Part title="Backups">
           <p>A backup is encrypted on your device with a password that LIFEORA never receives. It goes only where you save it. On the website you can choose Google Drive: LIFEORA then can see only the files it created there, and you can disconnect it at any time.</p>
+          <p>For automatic backups, your phone keeps a key made from the password you chose. LIFEORA can use this key but not read it, and never sends it anywhere.</p>
           <p>The readable export is not encrypted. Keep it somewhere safe.</p>
         </Part>
         <Part title="Your choices">
@@ -59,8 +61,9 @@ export function Privacy() {
             <li>See and change your entries in the app at any time.</li>
             <li>Take a copy with you under Settings, Backup and restore.</li>
             <li>
-              <Link to="/delete-account">Delete your account</Link> with everything in it.
+              <Link to="/settings/delete-data">Delete all your data</Link> and keep the account, or <Link to="/delete-account">delete your account</Link> with everything in it.
             </li>
+            <li>Turn AI off under Settings, AI Assistant.</li>
           </ul>
           <p>Data is kept until you delete it. Safety copies made by the hosting company can hold deleted data for a limited time before they are replaced.</p>
         </Part>
@@ -102,7 +105,9 @@ export function DeleteAccountHelp() {
           </p>
         </Part>
         <Part title="Deleting only some data">
-          <p>Every entry, photo and file can be deleted on its own in the app, without deleting the account.</p>
+          <p>
+            Every entry, photo and file can be deleted on its own in the app. <Link to="/settings/delete-data">Delete all data</Link> removes them all at once and keeps the account.
+          </p>
         </Part>
       </div>
     </>

@@ -1,9 +1,12 @@
-import { FEATURES } from './features.ts'
+import { FEATURES, type Feature } from './features.ts'
 import { AiError } from './providers/provider.ts'
 import { SERVICES } from './providers/services.ts'
 
 /** In bytes. Enough for the longest prompt in any language. */
-const MAX_BODY = 20_000
+const MAX_BODY = 60_000
+/** In characters. Older messages are left out first. */
+const MAX_EARLIER = 8000
+const MAX_ENTRIES = 4000
 
 interface Surroundings {
   env: (name: string) => string | undefined
@@ -34,6 +37,26 @@ const allowanceOf = ({ allowed, per_day, remaining, resets_at }: Allowance) => (
 /** Its message is for the server's log and holds nothing private. Messages of other errors can quote what they were reading. */
 class ServerError extends Error {}
 const describe = (error: unknown) => (error instanceof AiError || error instanceof ServerError ? error.message : error instanceof Error ? error.name : 'unknown error')
+
+// Invisible control characters can hide text from the person who pasted it.
+const clean = (text: string) => text.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (character) => ('\n\t'.includes(character) ? character : '')).trim()
+
+/** Puts the parts of a conversation into one text, the same for every service. Undefined when something is not as expected. */
+function conversation(feature: Feature, prompt: string, earlier: unknown, entries: unknown): string | undefined {
+  if (earlier === undefined && entries === undefined) return prompt
+  if (!feature.conversation || !(earlier === undefined || Array.isArray(earlier)) || !(entries === undefined || typeof entries === 'string')) return undefined
+  if ((entries?.length ?? 0) > MAX_ENTRIES) return undefined
+  const lines: string[] = []
+  let size = 0
+  for (const message of ((earlier ?? []) as unknown[]).toReversed()) {
+    const { from, text } = (message ?? {}) as { from?: unknown; text?: unknown }
+    if ((from !== 'person' && from !== 'assistant') || typeof text !== 'string') return undefined
+    size += text.length
+    if (size > MAX_EARLIER) break
+    lines.unshift(`${from === 'person' ? 'Person' : 'Assistant'}: ${clean(text)}`)
+  }
+  return [entries && `ENTRIES\n${clean(entries)}`, lines.length > 0 && `EARLIER\n${lines.join('\n')}`, `NEWEST MESSAGE\n${prompt}`].filter(Boolean).join('\n\n')
+}
 
 /** The current kind of secret key comes as a list, the older kind on its own. */
 function secretKey(env: Surroundings['env']) {
@@ -88,16 +111,17 @@ export function createHandler({ env, fetch }: Surroundings) {
     } catch {
       return 'invalid'
     }
-    if (typeof body !== 'object' || body === null || Object.keys(body).some((name) => !['feature', 'prompt', 'service'].includes(name))) return 'invalid'
-    const { feature: name, prompt: raw, service } = body as Record<string, unknown>
+    if (typeof body !== 'object' || body === null || Object.keys(body).some((name) => !['feature', 'prompt', 'service', 'earlier', 'entries'].includes(name))) return 'invalid'
+    const { feature: name, prompt: raw, service, earlier, entries } = body as Record<string, unknown>
     if (typeof name !== 'string' || !Object.hasOwn(FEATURES, name) || typeof raw !== 'string') return 'invalid'
     if (service !== undefined && !(typeof service === 'string' && Object.hasOwn(SERVICES, service))) return 'invalid'
-    // Invisible control characters can hide text from the person who pasted it.
-    const prompt = raw.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, (character) => ('\n\t'.includes(character) ? character : '')).trim()
+    const prompt = clean(raw)
     const feature = FEATURES[name]
     if (!prompt || !feature) return 'invalid'
     if (prompt.length > feature.maxPrompt) return 'too_long'
-    return { name, feature, prompt, chosen: service ?? offered()[0] }
+    const whole = conversation(feature, prompt, earlier, entries)
+    if (whole === undefined) return 'invalid'
+    return { name, feature, prompt: whole, chosen: service ?? offered()[0] }
   }
 
   async function answer(request: Request): Promise<Response> {

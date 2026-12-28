@@ -48,5 +48,6 @@ Links in emails open the app through `com.lifeora.app://open/...`. These two add
 - Backups are saved in **Documents/LIFEORA** on the phone. CSV and other exports open the phone's share window.
 - Google Drive backup is only on the website, because Google does not allow its permission window inside apps like this one.
 - The classic app has no link there, as its entries exist only in the browser that made them.
-- Task notifications of the browser are not available. The reminders inside LIFEORA are.
+- Task notifications of the browser are not available. The reminders inside LIFEORA are, and the daily reminder of the phone.
+- Daily reminder, app lock and automatic backup exist only here: [features.md](features.md).
 - The phone's cloud copy leaves the app out, so the sign-in stays on the phone. Entries are in the account anyway.

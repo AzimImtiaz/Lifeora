@@ -1,4 +1,4 @@
-import { ArrowUpRight, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { AppearanceProvider } from '../appearance/AppearanceProvider'
@@ -6,6 +6,8 @@ import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
 import { isNative } from '../native'
+import { useAssistant } from '../ai/useAssistant'
+import { useAutomaticBackup } from '../backup/useAutomaticBackup'
 import { useDailyReminder } from '../reminders/useDailyReminder'
 import { useTaskReminders } from '../tasks/reminders'
 import { Logo, Wordmark } from './Logo'
@@ -31,7 +33,7 @@ function NavItem({ to, label, icon: Icon, count = 0 }: { to: string; label: stri
   )
 }
 
-function NavLinks({ taskCount }: { taskCount: number }) {
+function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: boolean }) {
   const { status } = useAuth()
   return (
     <>
@@ -44,6 +46,7 @@ function NavLinks({ taskCount }: { taskCount: number }) {
       {/* Tuition and trackers live only in the account, so they appear once accounts are set up. */}
       {status !== 'unavailable' && <NavItem to="/tuition" label="Tuition" icon={GraduationCap} />}
       {status !== 'unavailable' && <NavItem to="/trackers" label="Trackers" icon={ClipboardList} />}
+      {assistant && <NavItem to="/assistant" label="AI Assistant" icon={Sparkles} />}
       <hr />
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
       {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}
@@ -75,7 +78,9 @@ function Frame() {
   /** Alternates, so the page transition starts again on every page without loading anything twice. */
   const [turn, setTurn] = useState(0)
   const taskCount = useTaskReminders()?.total ?? 0
+  const assistant = useAssistant()
   useDailyReminder()
+  useAutomaticBackup()
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
   const menu = useRef<HTMLDialogElement>(null)
   const main = useRef<HTMLElement>(null)
@@ -125,7 +130,7 @@ function Frame() {
           </span>
         </Link>
         <nav aria-label="Main">
-          <NavLinks taskCount={taskCount} />
+          <NavLinks taskCount={taskCount} assistant={assistant} />
         </nav>
         <button className="collapse" type="button" onClick={toggleSidebar} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
           {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
@@ -159,7 +164,7 @@ function Frame() {
             </button>
           </div>
           <nav aria-label="All pages">
-            <NavLinks taskCount={taskCount} />
+            <NavLinks taskCount={taskCount} assistant={assistant} />
           </nav>
         </div>
       </dialog>

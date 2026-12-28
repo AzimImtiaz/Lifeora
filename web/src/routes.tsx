@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { AccountsReady, RequireSignedOut, RequireSignIn } from './auth/guards'
 import { ClassicEntries } from './components/AccountModule'
 import { Opening, Shell } from './components/Shell'
@@ -11,7 +11,7 @@ const home = () => import('./pages/Dashboard')
 const accounts = () => import('./auth/account-pages')
 const settings = () => import('./pages/settings-pages')
 const backup = () => import('./backup/BackupPage')
-const ai = () => import('./ai/AiTestPage')
+const ai = () => import('./ai/AssistantPage')
 const reminder = () => import('./reminders/DailyReminderPage')
 const lock = () => import('./lock/AppLockPage')
 const search = () => import('./search/SearchPage')
@@ -142,13 +142,16 @@ export const routes: RouteObject[] = [
                 element: <RequireSignIn />,
                 children: [
                   { path: 'account', ...page(accounts, 'Account') },
+                  { path: 'settings/delete-data', ...page(accounts, 'DeleteDataPage') },
                   { path: 'search', ...page(search, 'SearchPage') },
                   { path: 'trackers', ...page(trackers, 'Trackers') },
                   { path: 'trackers/:trackerId', ...page(trackers, 'TrackerPage') },
                   { path: 'settings/backup', ...page(backup, 'BackupPage') },
                   { path: 'settings/daily-reminder', ...page(reminder, 'DailyReminderPage') },
                   { path: 'settings/app-lock', ...page(lock, 'AppLockPage') },
-                  { path: 'settings/ai-test', ...page(ai, 'AiTestPage') },
+                  { path: 'assistant', ...page(ai, 'AssistantPage') },
+                  // Its address before there was a chat.
+                  { path: 'settings/ai-test', element: <Navigate to="/assistant" replace /> },
                   {
                     path: 'tuition',
                     ...page(tuition, 'TuitionLayout'),

@@ -1,0 +1,55 @@
+# Notes on newer features
+
+Status on 28 December 2026. "Tested" means automated tests with an imitation of the phone, and Chrome at phone size. **None of the phone features below has run on a real phone yet.**
+
+## Daily reminder
+
+Settings, Daily reminder. One notification a day with numbers only, such as "3 tasks, 1 class". Each person chooses the time and what counts.
+
+- The phone plans it itself (`web/src/reminders/`), 30 days ahead, and plans it again whenever LIFEORA opens, so nothing is sent from a server. Entries changed on another device count after the app was opened on the phone. After 30 days without opening the app, reminders stop.
+- Every day has a fixed number, so planning again replaces a reminder and never adds a second one.
+- It follows the clock of the phone, also after a change of time zone.
+- Android may deliver it some minutes late. Exact alarms would need a special permission, which LIFEORA does not ask for.
+- Browsers cannot do this while closed, so the website only says that it is part of the Android app.
+
+## App lock
+
+Settings, App lock. Off by default. Android's own window asks for the fingerprint, or for the PIN, pattern or password of the phone. LIFEORA learns only whether it matched and never sees a fingerprint.
+
+- It asks when the app starts and when it comes back, at once or after the minutes the person chose.
+- Without any screen lock on the phone it cannot be turned on. Whoever cannot unlock can sign out and sign in with the account's password.
+- While it is on, Android hides the app's content in the list of recent apps.
+- It protects against somebody holding the unlocked phone. It does not encrypt anything, and it is a setting of this phone, not of the account.
+
+## Automatic backup
+
+Settings, Backup and restore. On Android, every day or every week, soon after LIFEORA is opened. Android does not let the app promise a time while it is closed.
+
+- The file goes to **Documents/LIFEORA/Automatic**. The newest five automatic ones stay; backups made by hand are never deleted.
+- The password is not stored. The phone keeps a key made from it that programs can use but not read (`web/src/backup/vault.ts`). Checked in real Chrome: the key opens nothing outside the app, cannot be exported, and what it locks opens with the password.
+- The files are lost with the phone. Copy one elsewhere from time to time.
+- The history lists what was made on this device, with a button to restore the ones still in the folder. A restore only adds what is missing.
+
+## Google Drive
+
+The code exists and is tested against an imitation only. It needs, once:
+
+1. a Google Cloud project with the Drive API on, and an OAuth client ID of type "Web application" (steps in [supabase/README.md](../supabase/README.md));
+2. `VITE_GOOGLE_CLIENT_ID` with that ID when the website is built;
+3. one real upload and restore as a test.
+
+In the Android app it stays unavailable: Google refuses its permission window inside apps built like this one. It would need Google's own sign-in for Android as a separate piece of work.
+
+## Delete all data
+
+Settings, Delete all data. Empties the account and keeps it: name, currency, time zone and first day of the week stay. It asks for the account's password and for typing DELETE. Deleted are all entries, photos and files, on the server and on this device. The database deletes in one step for the signed-in person only, under the same access rules as everything else (`delete_my_data`). The number of AI requests of the day stays, so that the limit cannot be reset. Deleting the account itself is separate, on the Account page.
+
+Backup files in Documents or Google Drive are not touched.
+
+## Personal information
+
+Name, photo, currency, time zone and first day of the week are saved in the account and appear on every device. The photo is made smaller on the device and kept in the private storage folder of its owner. The email address is shown but cannot be changed: that needs confirmation emails, and these do not reach everyone until an email service is connected.
+
+## Firebase
+
+LIFEORA does not use Firebase and does not need it. Sign-in, entries, files and server functions are all on Supabase, and the daily reminder is planned on the phone. Only the original single-file app mentions Firebase. It would be needed for one thing: notifications that a server sends to a closed app (Firebase Cloud Messaging). No feature does that today, so nothing was added.

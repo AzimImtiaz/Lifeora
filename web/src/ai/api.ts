@@ -17,13 +17,28 @@ export interface AiAnswer extends Allowance {
   service?: string
 }
 
+export interface ChatMessage {
+  from: 'person' | 'assistant'
+  text: string
+}
+interface Question {
+  feature: string
+  prompt: string
+  service?: string
+  /** Only for the chat: what was said before, and entries the person chose to add. */
+  earlier?: ChatMessage[]
+  entries?: string
+}
+
 export const MAX_PROMPT = 2000
+/** For the earlier part of a conversation, in characters. The same as on the server. */
+export const MAX_EARLIER = 8000
 
 const NO_ACCESS = 'AI is not available for this account.'
 const MESSAGES: Record<string, (allowance: Partial<Allowance>) => string> = {
   not_signed_in: () => 'Your sign-in has ended. Sign in again.',
   no_access: () => NO_ACCESS,
-  invalid: () => 'Write a question first.',
+  invalid: () => 'The server could not read this question. It may not have the newest version of the AI function yet.',
   too_long: () => `The question is too long. Use at most ${MAX_PROMPT} characters.`,
   too_fast: () => 'That was a lot of questions at once. Wait a minute, then try again.',
   daily_limit: ({ resets_at }) => `You have used all your AI requests for today.${resets_at ? ` You get new ones at ${localTime(resets_at)}.` : ''}`,
@@ -40,7 +55,7 @@ const MESSAGES: Record<string, (allowance: Partial<Allowance>) => string> = {
 
 /** The one way the app reaches AI. The key and the rules are on the server; the app sends only a feature's name and the text. */
 export function createAiApi(client: SupabaseClient) {
-  async function call<T>(options: { method: 'GET' } | { method: 'POST'; body: { feature: string; prompt: string; service?: string } }): Promise<T> {
+  async function call<T>(options: { method: 'GET' } | { method: 'POST'; body: Question }): Promise<T> {
     const { data, error } = (await client.functions.invoke('ai', { ...options, timeout: 60_000 })) as { data: T; error: { name: string; context?: unknown } | null }
     if (!error) return data
     if (!(error.context instanceof Response)) throw new UserError('LIFEORA could not reach the server. Check your connection and try again.')
@@ -54,6 +69,6 @@ export function createAiApi(client: SupabaseClient) {
   }
   return {
     allowance: () => call<Allowance>({ method: 'GET' }),
-    ask: (feature: string, prompt: string, service?: string) => call<AiAnswer>({ method: 'POST', body: { feature, prompt, service } }),
+    ask: (question: Question) => call<AiAnswer>({ method: 'POST', body: question }),
   }
 }

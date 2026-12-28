@@ -30,6 +30,8 @@ it.each(['online', RECONNECTED])('tries a failed page again by itself on "%s", a
   load.mockResolvedValue('Newest')
   act(() => void window.dispatchEvent(new Event(event)))
   expect(await screen.findByText('Newest')).toBeVisible()
+  // Lets the page finish what it does after drawing.
+  await act(() => Promise.resolve())
   act(() => void window.dispatchEvent(new Event(event)))
   expect(load).toHaveBeenCalledTimes(2)
 })
