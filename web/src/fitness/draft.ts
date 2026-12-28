@@ -1,4 +1,5 @@
 import { numberIn } from '../lib/numbers'
+import { writeStorage } from '../lib/storage'
 import type { Exercise, Kind, Plan, PlanItem, SetNumbers, WorkoutInput, WorkoutSet } from './api'
 import { BEST, type FitnessData } from './shared'
 
@@ -141,5 +142,6 @@ export function parseDraft(stored: string | null, userId: string): Draft | null 
     return null
   }
 }
+export const clearDraft = () => writeStorage(KEY, '')
 export const draftKey = KEY
 export const storeDraft = (userId: string, draft: Draft) => JSON.stringify({ user: userId, draft })

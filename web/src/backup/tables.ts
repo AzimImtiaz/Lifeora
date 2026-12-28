@@ -74,4 +74,4 @@ export const WITH_FILES = ['task_attachments', 'progress_photos']
 /** The database fills these in itself. */
 export const COMPUTED = ['user_id', 'category_type']
 /** The parts of a profile a backup holds. */
-export const SETTINGS = ['display_name', 'currency', 'timezone', 'week_starts_on', 'remind_days_before', 'remind_overdue', 'water_sizes_ml', 'appearance', 'saved_themes']
+export const SETTINGS = ['display_name', 'currency', 'timezone', 'week_starts_on', 'remind_days_before', 'remind_overdue', 'water_sizes_ml', 'appearance', 'saved_themes', 'avatar_path']

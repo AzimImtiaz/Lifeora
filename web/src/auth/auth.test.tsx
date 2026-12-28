@@ -65,7 +65,7 @@ describe('signing in', () => {
     const first = await visit('/login')
     await signIn()
     expect(await heading('Account')).toBeVisible()
-    expect(await screen.findByLabelText('Name')).toHaveValue('Amina')
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Amina')
     first.unmount()
     await visit('/account')
     expect(await heading('Account')).toBeVisible()
@@ -132,7 +132,7 @@ describe('creating an account', () => {
     early.unmount()
     await visit('/login?code=confirm')
     expect(await heading('Account')).toBeVisible()
-    expect(await screen.findByLabelText('Name')).toHaveValue('Amina')
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Amina')
   })
 
   it('does not reveal that an email already has an account', async () => {
@@ -193,7 +193,7 @@ describe('profile', () => {
     server.add(EMAIL, PASSWORD)
     await visit('/login')
     await signIn()
-    await fill('Name', 'Amina')
+    await fill('Full name', 'Amina')
     await userEvent.selectOptions(screen.getByLabelText('Currency'), 'USD')
     await userEvent.selectOptions(screen.getByLabelText('Time zone'), 'Asia/Dhaka')
     await userEvent.selectOptions(screen.getByLabelText('Week starts on'), 'Saturday')
@@ -211,12 +211,12 @@ describe('profile', () => {
     expect(await screen.findByText('Your profile could not be loaded.')).toBeVisible()
     server.state.failProfiles = false
     await press('Try again')
-    expect(await screen.findByLabelText('Name')).toHaveValue('Amina')
+    expect(await screen.findByLabelText('Full name')).toHaveValue('Amina')
     server.state.failProfiles = true
-    await fill('Name', 'Changed')
+    await fill('Full name', 'Changed')
     await press('Save profile')
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved')
-    expect(screen.getByLabelText('Name')).toHaveValue('Changed')
+    expect(screen.getByLabelText('Full name')).toHaveValue('Changed')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save profile' })).toBeEnabled())
   })
 })

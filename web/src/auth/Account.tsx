@@ -3,11 +3,15 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Field, Form, Select } from '../components/form'
 import { ModalButton } from '../components/Modal'
-import { Card, PageHeader } from '../components/ui'
+import { Card, Figures, PageHeader } from '../components/ui'
+import { formatDate, localDay } from '../lib/format'
+import { remember } from '../lib/saved'
 import { deleteAccount } from './deleteAccount'
 import { attempt } from '../lib/useRemote'
+import { isNative } from '../native'
 import { useAuth } from './context'
 import { authMessage } from './messages'
+import { ProfilePhoto } from './ProfilePhoto'
 
 interface Profile {
   display_name: string | null
@@ -45,8 +49,19 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
         </p>
       )}
       <div className="settings">
-        <Card title="Profile">
-          <ProfileForm client={client} userId={user.id} />
+        <Card title="Personal information">
+          <ProfilePhoto client={client} userId={user.id} />
+          <ProfileForm client={client} userId={user.id} email={user.email ?? ''} />
+        </Card>
+        <Card title="Account information">
+          <Figures
+            figures={[
+              ['Email', user.email_confirmed_at ? 'Confirmed' : 'Not confirmed yet'],
+              ['Member since', user.created_at ? formatDate(localDay(user.created_at)) : 'Unknown'],
+              ...(user.last_sign_in_at ? ([['Last sign-in', formatDate(localDay(user.last_sign_in_at))]] as [string, string][]) : []),
+            ]}
+          />
+          <p className="muted">Your name, email address and photo are visible only to you. LIFEORA uses the address to sign you in and to send you links you ask for.</p>
         </Card>
         <Card title="Security">
           <div className="actions">
@@ -65,15 +80,15 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
         </Card>
         <Card title="Delete account">
           <p className="muted">
-            Deletes your account with every entry, file and photo in it, for good. To keep a copy, <Link to="/settings/backup">export your entries</Link> first.
+            To empty LIFEORA and keep the account, use <Link to="/settings/delete-data">Delete all data</Link>. This button deletes the account itself with every entry, file and photo in it, for good. To keep a copy, <Link to="/settings/backup">export your entries</Link> first.
           </p>
           <ModalButton className="button danger" label="Delete my account" title="Delete my account">
             {() => <DeleteForm client={client} email={user.email ?? ''} />}
           </ModalButton>
         </Card>
-        <Card title="Entries on this device">
+        {!isNative() && <Card title="Entries on this device">
           <p className="muted">Entries from the classic app are not linked to your account yet. They stay in this browser after you sign out.</p>
-        </Card>
+        </Card>}
       </div>
     </>
   )
@@ -93,10 +108,10 @@ function DeleteForm({ client, email }: { client: SupabaseClient; email: string }
   )
 }
 
-function ProfileForm({ client, userId }: { client: SupabaseClient; userId: string }) {
+function ProfileForm({ client, userId, email }: { client: SupabaseClient; userId: string; email: string }) {
   const [profile, setProfile] = useState<Profile | 'loading' | 'failed'>('loading')
   const [attempt, setAttempt] = useState(0)
-  const [saved, setSaved] = useState(false)
+  const [state, setState] = useState<'same' | 'changed' | 'saved'>('same')
 
   useEffect(() => {
     let current = true
@@ -132,11 +147,10 @@ function ProfileForm({ client, userId }: { client: SupabaseClient; userId: strin
     )
   }
   return (
-    <div onChange={() => setSaved(false)}>
+    <div onChange={() => setState('changed')}>
       <Form
         submitLabel="Save profile"
         onSubmit={async (values) => {
-          setSaved(false)
           const { data, error } = await client
             .from('profiles')
             .update({
@@ -150,12 +164,15 @@ function ProfileForm({ client, userId }: { client: SupabaseClient; userId: strin
             .single<Profile>()
           if (error) return 'Your profile could not be saved. Try again in a moment.'
           setProfile(data)
-          setSaved(true)
+          setState('saved')
+          // The Dashboard starts with these the next time.
+          remember(client, userId, 'profile', { device: true }).write({ week_starts_on: data.week_starts_on, currency: data.currency })
         }}
       >
         {() => (
           <>
-            <Field label="Name" name="display_name" autoComplete="name" maxLength={80} defaultValue={profile.display_name ?? ''} />
+            <Field label="Full name" name="display_name" autoComplete="name" maxLength={80} defaultValue={profile.display_name ?? ''} />
+            <Field label="Email address" type="email" value={email} readOnly hint="You sign in with this address. It cannot be changed in the app yet." />
             <Select label="Currency" name="currency" defaultValue={profile.currency}>
               {including(CURRENCIES, profile.currency).map((code) => (
                 <option key={code} value={code}>
@@ -178,7 +195,7 @@ function ProfileForm({ client, userId }: { client: SupabaseClient; userId: strin
           </>
         )}
       </Form>
-      {saved && <p role="status">Profile saved.</p>}
+      <p role="status">{state === 'saved' ? 'Profile saved.' : state === 'changed' ? 'You have changes that are not saved yet.' : ''}</p>
     </div>
   )
 }

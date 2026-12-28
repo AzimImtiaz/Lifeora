@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { parsePreferences } from '../appearance/preferences'
 import { all, check, type Answer } from '../lib/database'
 import { UserError } from '../lib/useRemote'
-import { inspect, seal, unlock, type Unlocked } from './format'
+import { inspect, seal, unlock, type Secret, type Unlocked } from './format'
 import { isTuitionIncome, pack, planRestore, readContents, without, type Contents, type Plan, type Row, type Rows, type Upload } from './plan'
 import { COMPUTED, SETTINGS, TABLES, WITH_FILES } from './tables'
 
@@ -45,6 +45,12 @@ export function createBackupApi(client: SupabaseClient, userId: string) {
     return rows
   }
 
+  /** All columns are asked for, so a database without the newest one still answers. */
+  async function readSettings(): Promise<Record<string, unknown>> {
+    const profile = check(await client.from('profiles').select('*').eq('user_id', userId).single()) as Record<string, unknown>
+    return Object.fromEntries(Object.entries(profile).filter(([name]) => SETTINGS.includes(name)))
+  }
+
   async function readFile(path: string): Promise<Blob | null> {
     const { data, error } = await storage.download(path)
     if (data) return data
@@ -66,16 +72,16 @@ export function createBackupApi(client: SupabaseClient, userId: string) {
   return {
     /** Everything as readable text, for use in other programs. It is not encrypted and cannot be restored. */
     async readable(tell: Tell): Promise<string> {
-      const profile = check(await client.from('profiles').select(SETTINGS.join()).eq('user_id', userId).single())
+      const profile = await readSettings()
       return JSON.stringify({ app: 'LIFEORA', exported_at: new Date().toISOString(), profile, ...(await readRows(tell)) }, null, 2)
     },
 
     /** Reads everything, encrypts it on this device, and opens the result once to be sure that it works. */
-    async create(password: string, tell: Tell): Promise<Made> {
-      const profile = check(await client.from('profiles').select(SETTINGS.join()).eq('user_id', userId).single()) as unknown as Record<string, unknown>
+    async create(password: Secret, tell: Tell): Promise<Made> {
+      const profile = await readSettings()
       const tables = await readRows(tell)
       const image = parsePreferences(profile.appearance).image
-      const paths = [...WITH_FILES.flatMap((name) => (tables[name] ?? []).map((row) => String(row.path))), ...(image ? [image] : [])]
+      const paths = [...WITH_FILES.flatMap((name) => (tables[name] ?? []).map((row) => String(row.path))), ...(image ? [image] : []), ...(typeof profile.avatar_path === 'string' ? [profile.avatar_path] : [])]
       tell('Encrypting')
       const created = new Date()
       const blob = await seal(pack({ account: userId, tables, settings: profile }), paths, password, (path, index) => {
@@ -101,14 +107,15 @@ export function createBackupApi(client: SupabaseClient, userId: string) {
 
     /** Files go first and entries last, in one step. So at any moment either everything is there or no entry is. */
     async restore({ backup, plan: found }: Opened, withSettings: boolean, tell: Tell): Promise<number> {
-      const uploads: Upload[] = [...found.uploads, ...(withSettings && found.settingsUpload ? [found.settingsUpload] : [])]
+      const uploads: Upload[] = [...found.uploads, ...(withSettings ? found.settingsUploads : [])]
       const added: string[] = []
       const undo = async () => {
         if (!added.length) return
         // Another tab may have restored the same backup meanwhile and use these files now. A file that stays behind is private, and the next attempt uses it again.
         try {
-          const [profile, ...rows] = await Promise.all([client.from('profiles').select('appearance').eq('user_id', userId).single(), ...WITH_FILES.map((name) => all<{ path: string }>((from, to) => client.from(name).select('path').order('id').range(from, to)))])
-          const used = new Set([parsePreferences(check(profile).appearance).image, ...rows.flat().map((row) => row.path)])
+          const [profile, ...rows] = await Promise.all([client.from('profiles').select('*').eq('user_id', userId).single(), ...WITH_FILES.map((name) => all<{ path: string }>((from, to) => client.from(name).select('path').order('id').range(from, to)))])
+          const { appearance, avatar_path } = check(profile) as Record<string, unknown>
+          const used = new Set([parsePreferences(appearance).image, avatar_path, ...rows.flat().map((row) => row.path)])
           const unused = added.filter((path) => !used.has(path))
           if (unused.length) await storage.remove(unused)
         } catch {

@@ -32,7 +32,7 @@ export interface Plan {
   uploads: Upload[]
   /** Used only when the person asks for it. */
   settings: Record<string, unknown>
-  settingsUpload?: Upload
+  settingsUploads: Upload[]
 }
 
 const DATA_VERSION = 1
@@ -177,8 +177,10 @@ export async function planRestore({ tables, settings }: Contents, { files }: Pic
   const total = areas.reduce((sum, [, part]) => ({ add: sum.add + part.add, same: sum.same + part.same, changed: sum.changed + part.changed, leftOut: sum.leftOut + part.leftOut }), { add: 0, same: 0, changed: 0, leftOut: 0 })
   const chosen = Object.fromEntries(Object.entries(settings).filter(([key]) => SETTINGS.includes(key)))
   const look = parsePreferences(chosen.appearance)
-  const settingsUpload = look.image && stored.has(look.image) ? await copyOf(look.image, 'background', 'image/jpeg') : undefined
-  if (chosen.appearance !== undefined) chosen.appearance = isObject(chosen.appearance) && Object.keys(chosen.appearance).length ? { ...look, image: settingsUpload?.to ?? null } : {}
+  const background = look.image && stored.has(look.image) ? await copyOf(look.image, 'background', 'image/jpeg') : undefined
+  const photo = typeof chosen.avatar_path === 'string' && stored.has(chosen.avatar_path) ? await copyOf(chosen.avatar_path, 'profile', 'image/jpeg') : undefined
+  if ('avatar_path' in chosen) chosen.avatar_path = photo?.to ?? null
+  if (chosen.appearance !== undefined) chosen.appearance = isObject(chosen.appearance) && Object.keys(chosen.appearance).length ? { ...look, image: background?.to ?? null } : {}
   if (chosen.saved_themes !== undefined) chosen.saved_themes = parseThemes(chosen.saved_themes)
-  return { entries, areas, total, uploads, settings: chosen, settingsUpload }
+  return { entries, areas, total, uploads, settings: chosen, settingsUploads: [background, photo].filter((upload) => upload !== undefined) }
 }

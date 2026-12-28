@@ -66,6 +66,8 @@ export async function checkSetup({ url, key, connect, fetch }: Target, report: R
   // A refusal shows that the function is there and closed to visitors. Without values it would change nothing anyway.
   const restore = (await visitor.rpc('restore_backup', { owner: crypto.randomUUID(), entries: {} })).error
   report('The backup migration is applied', restore?.code === '42501' ? 'pass' : 'fail', restore?.code === '42501' ? undefined : restore ? said(restore) : 'Visitors can call it.')
+  const wipe = (await visitor.rpc('delete_my_data')).error
+  report('The migration for deleting all data is applied', wipe?.code === '42501' ? 'pass' : 'fail', wipe?.code === '42501' ? undefined : wipe ? said(wipe) : 'Visitors can call it.')
 }
 
 /** Uses two test accounts. Puts the first one's look back and removes the entries and files it adds. */

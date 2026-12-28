@@ -175,6 +175,6 @@ it('needs an account, and is linked from Settings', async () => {
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   await act(() => router.navigate('/settings'))
   expect(await screen.findByText('Sign in to back up your account.')).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Open Backup and restore' })).toBeNull()
+  expect(screen.queryByRole('link', { name: /^Backup and restore/ })).toBeNull()
   await closeApps()
 })

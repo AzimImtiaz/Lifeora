@@ -31,6 +31,21 @@ async function write(place: 'Documents' | 'Cache', path: string, blob: Blob): Pr
 /** Into the phone's own Documents folder, where it stays when the app is removed. */
 export const saveInDocuments = (name: string, blob: Blob) => write('Documents', `LIFEORA/${name}`, blob)
 
+/** Reads a backup again that LIFEORA saved there. */
+export async function readFromDocuments(name: string): Promise<Blob> {
+  const [{ Directory, Filesystem }, { Capacitor }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/core')])
+  const { uri } = await Filesystem.getUri({ path: `LIFEORA/${name}`, directory: Directory.Documents })
+  // Checks that it is still there; the phone answers with an error otherwise.
+  const { size } = await Filesystem.stat({ path: `LIFEORA/${name}`, directory: Directory.Documents })
+  const blob = await (await fetch(Capacitor.convertFileSrc(uri))).blob()
+  if (blob.size !== size) throw new Error('The file could not be read')
+  return blob
+}
+export async function removeFromDocuments(name: string) {
+  const { Directory, Filesystem } = await import('@capacitor/filesystem')
+  await Filesystem.deleteFile({ path: `LIFEORA/${name}`, directory: Directory.Documents })
+}
+
 /** The phone's own window for sending a file to another app or saving it. */
 export async function shareFile(name: string, blob: Blob) {
   const { Share } = await import('@capacitor/share')

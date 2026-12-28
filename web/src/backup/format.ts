@@ -87,16 +87,19 @@ async function pump(bytes: Bytes, through: CompressionStream | DecompressionStre
   }
 }
 
-async function keyOf(password: string, header: Header) {
-  // The same letters can be typed in different ways on different keyboards.
-  const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey'])
+/** A password as the browser keeps it: usable for backups, but it cannot be read back. */
+export type Secret = string | CryptoKey
+/** The same letters can be typed in different ways on different keyboards. */
+export const secretOf = (password: string) => crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveKey'])
+async function keyOf(password: Secret, header: Header) {
+  const secret = typeof password === 'string' ? await secretOf(password) : password
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: fromText(header.salt), iterations: header.iterations }, secret, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
 }
 /** Every backup has its own salt and so its own key, which makes the position a safe one-time value. */
 const cipher = (id: Bytes, index: number, last: boolean) => ({ name: 'AES-GCM', iv: join(new Uint8Array(8), number(index)), additionalData: join(id, number(index), new Uint8Array([last ? 1 : 0])) })
 
 /** Writes a backup part by part. `readFile` returns null for a file that no longer exists. */
-export async function seal(data: unknown, paths: string[], password: string, readFile: (path: string, index: number) => Promise<Blob | null>, created = new Date()): Promise<Blob> {
+export async function seal(data: unknown, paths: string[], password: Secret, readFile: (path: string, index: number) => Promise<Blob | null>, created = new Date()): Promise<Blob> {
   const packed = typeof CompressionStream !== 'undefined'
   const header: Header = { created: created.toISOString(), salt: toText(crypto.getRandomValues(new Uint8Array(16))), iterations: ITERATIONS, packed }
   const text = encode(header)
@@ -174,7 +177,7 @@ export async function inspect(blob: Blob): Promise<Locked> {
 }
 
 /** Unlocks a checked backup. */
-export async function unlock({ blob, header, id, parts }: Locked, password: string): Promise<Unlocked> {
+export async function unlock({ blob, header, id, parts }: Locked, password: Secret): Promise<Unlocked> {
   const key = await keyOf(password, header)
   const open = async (index: number): Promise<Bytes> => {
     const part = parts[index]
