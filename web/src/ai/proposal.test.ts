@@ -23,3 +23,10 @@ test('the rules count a plan that the assistant only suggested', () => {
   expect(FEATURES.entries?.instructions).toContain('also when the assistant only suggested it')
   expect(FEATURES.entries?.instructions).not.toContain('agrees on')
 })
+
+test('the rules keep the language of the plan and forbid made-up tasks', () => {
+  // ChatGPT gave Spanish titles for an English routine.
+  expect(FEATURES.entries?.instructions).toContain('never translate them')
+  expect(FEATURES.chat?.instructions).toContain('Never switch to a language that the person did not use')
+  expect(FEATURES.chat?.instructions).toContain('never make any up')
+})
