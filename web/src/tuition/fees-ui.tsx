@@ -2,7 +2,8 @@ import { ConfirmButton, ModalButton } from '../components/Modal'
 import { formatDate, formatMoney } from '../lib/format'
 import type { Due, Payment, Student } from './api'
 import { DueForm, PaymentForm } from './forms'
-import { PAYMENT_METHODS, formatMonth } from '../lib/amounts'
+import { PAYMENT_METHODS } from '../lib/amounts'
+import { dueName } from './shared'
 import { useTuition } from './TuitionLayout'
 
 interface ListProps {
@@ -29,12 +30,12 @@ export function DueList({ dues, byId, today, onChange, single }: ListProps & { d
         const student = byId.get(due.student_id)
         if (!student) return null
         const { late, text } = statusOf(due, today, student.currency)
-        const name = `${student.name}, ${formatMonth(due.month)}`
+        const name = `${student.name}, ${dueName(due)}`
         return (
           <li key={due.id}>
             <div>
-              <strong>{single ? formatMonth(due.month) : student.name}</strong>
-              <span className={late ? 'status-text late' : 'status-text'}>{single ? text : `${formatMonth(due.month)} · ${text}`}</span>
+              <strong>{single ? dueName(due) : student.name}</strong>
+              <span className={late ? 'status-text late' : 'status-text'}>{single ? text : `${dueName(due)} · ${text}`}</span>
             </div>
             <span className="amount">{formatMoney(due.amount, student.currency)}</span>
             <div className="actions">
@@ -54,7 +55,7 @@ export function DueList({ dues, byId, today, onChange, single }: ListProps & { d
                   )}
                 </ModalButton>
               )}
-              <ModalButton className="small-button" label="Edit" ariaLabel={`Edit fee: ${name}`} title={`Fee for ${formatMonth(due.month)}`}>
+              <ModalButton className="small-button" label="Edit" ariaLabel={`Edit fee: ${name}`} title={`Fee for ${dueName(due)}`}>
                 {(close) => (
                   <DueForm
                     due={due}
@@ -68,17 +69,20 @@ export function DueList({ dues, byId, today, onChange, single }: ListProps & { d
                   />
                 )}
               </ModalButton>
-              <ConfirmButton
-                className="small-button"
-                label="Delete"
-                ariaLabel={`Delete fee: ${name}`}
-                title="Delete fee"
-                message={`${student.name} will no longer owe a fee for ${formatMonth(due.month)}. Payments are kept.`}
-                onConfirm={async () => {
-                  await api.removeDue(due.id)
-                  onChange()
-                }}
-              />
+              {/* The fee of a round follows the classes, so it goes when a class is taken back. */}
+              {!due.classes && (
+                <ConfirmButton
+                  className="small-button"
+                  label="Delete"
+                  ariaLabel={`Delete fee: ${name}`}
+                  title="Delete fee"
+                  message={`${student.name} will no longer owe a fee for ${dueName(due)}. Payments are kept.`}
+                  onConfirm={async () => {
+                    await api.removeDue(due.id)
+                    onChange()
+                  }}
+                />
+              )}
             </div>
           </li>
         )

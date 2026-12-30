@@ -8,6 +8,7 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { ClassList } from './ClassList'
 import { formatMonth, formatTotals, monthOf } from '../lib/amounts'
+import { dueName } from './shared'
 import { useTuition } from './TuitionLayout'
 
 export function TuitionOverview() {
@@ -70,7 +71,7 @@ export function TuitionOverview() {
                             <strong>{byId.get(due.student_id)?.name}</strong>
                           </Link>
                           <span className={due.due_on && due.due_on < today ? 'status-text late' : 'status-text'}>
-                            {formatMonth(due.month)}
+                            {dueName(due)}
                             {due.due_on && `, ${due.due_on < today ? 'overdue since' : 'due'} ${formatDate(due.due_on, { day: 'numeric', month: 'short' })}`}
                           </span>
                         </div>

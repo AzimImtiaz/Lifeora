@@ -217,6 +217,8 @@ export async function settle(problem: Problem, choice: 'mine' | 'theirs', send: 
 export function touched(table: string): string[] {
   const all = new Set([table])
   for (const { name, refs } of TABLES) if (Object.values(refs ?? {}).some(([to]) => all.has(to))) all.add(name)
+  // A class can complete or reopen a round, and its fee follows.
+  if (all.has('attendance')) all.add('tuition_dues')
   if (all.has('tuition_payments')) all.add('transactions')
   return [...all]
 }

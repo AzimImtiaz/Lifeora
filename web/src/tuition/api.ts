@@ -12,6 +12,11 @@ export interface StudentInput {
   address: string | null
   monthly_fee: number | null
   fee_due_day: number
+  /** The fee is for this many classes. Empty: for a month. */
+  fee_classes: number | null
+  count_from: string | null
+  /** Classes of the first round that have no entry of their own. */
+  classes_before: number
   currency: string
   joined_on: string | null
   notes: string
@@ -47,6 +52,15 @@ export interface Due {
   amount: number
   paid: number
   outstanding: number
+  /** 0 for a monthly fee, otherwise the number of a completed round of classes. */
+  round: number
+  classes: number | null
+}
+/** How far a student is in the round that runs now. */
+export interface ClassCount {
+  student_id: string
+  classes: number
+  taken: number
 }
 export interface PaymentInput {
   student_id: string
@@ -71,8 +85,8 @@ export interface Income {
   payments: number
 }
 
-const STUDENT = 'id, name, subject, phone, email, guardian_name, guardian_phone, address, monthly_fee, fee_due_day, currency, joined_on, active, notes'
-const DUE = 'id, student_id, month, due_on, amount, paid, outstanding'
+const STUDENT = 'id, name, subject, phone, email, guardian_name, guardian_phone, address, monthly_fee, fee_due_day, fee_classes, count_from, classes_before, currency, joined_on, active, notes'
+const DUE = 'id, student_id, month, due_on, amount, paid, outstanding, round, classes'
 const nextMonth = (month: string) => {
   const [year = 0, number = 0] = month.split('-').map(Number)
   return number === 12 ? `${year + 1}-01-01` : `${year}-${String(number + 1).padStart(2, '0')}-01`
@@ -107,8 +121,8 @@ export function createTuitionApi(client: SupabaseClient) {
 
     chargeMonth: async (month: string) => check(await client.rpc('charge_monthly_fees', { for_month: month })) as number,
     dues: (month: string) => all<Due>((from, to) => table('tuition_due_status').select(DUE).eq('month', month).order('id').range(from, to)),
-    unpaidDues: () => all<Due>((from, to) => table('tuition_due_status').select(DUE).gt('outstanding', 0).order('month').order('id').range(from, to)),
-    duesOf: (student: string) => all<Due>((from, to) => table('tuition_due_status').select(DUE).eq('student_id', student).order('month', { ascending: false }).range(from, to)),
+    unpaidDues: () => all<Due>((from, to) => table('tuition_due_status').select(DUE).gt('outstanding', 0).order('month').order('round').order('id').range(from, to)),
+    duesOf: (student: string) => all<Due>((from, to) => table('tuition_due_status').select(DUE).eq('student_id', student).order('month', { ascending: false }).order('round', { ascending: false }).range(from, to)),
     duesIn: (year: number) =>
       all<Due>((from, to) => table('tuition_due_status').select(DUE).gte('month', `${year}-01-01`).lt('month', `${year + 1}-01-01`).order('month').order('id').range(from, to)),
     addDue: async (input: { student_id: string; month: string; amount: number; due_on: string | null }) =>
@@ -116,6 +130,7 @@ export function createTuitionApi(client: SupabaseClient) {
     updateDue: async (id: string, input: { amount: number; due_on: string | null }) => void check(await table('tuition_dues').update(input).eq('id', id)),
     removeDue: (id: string) => remove('tuition_dues', id),
 
+    classCounts: () => all<ClassCount>((from, to) => table('class_counts').select('student_id, classes, taken').order('student_id').range(from, to)),
     balances: () => all<Balance>((from, to) => table('student_balances').select('student_id, outstanding').order('student_id').range(from, to)),
     payments: (month: string) =>
       all<Payment>((from, to) =>

@@ -132,6 +132,67 @@ describe('money', () => {
   })
 })
 
+describe('a fee for a number of classes', () => {
+  const held = (student: string, days: string[]) => Promise.all(days.map((class_on) => add('attendance', { student_id: student, class_on, status: 'present' })))
+  const fees = async (student: string) =>
+    (await query('select month::text, due_on::text, amount::float, round, classes from public.tuition_dues where student_id = $1 order by round', [student])) as { month: string; due_on: string; amount: number; round: number; classes: number }[]
+  const taken = async (student: string) => ((await query('select taken from public.class_counts where student_id = $1', [student])) as { taken: number }[])[0]?.taken
+  const pupil = (values = {}) => add('students', { name: 'Pupil', monthly_fee: 900, fee_classes: 3, count_from: '2026-05-01', ...values })
+
+  it('adds the fee when the last class is taken, and takes it back with the class', async () => {
+    const id = await pupil()
+    await held(id, ['2026-04-30', '2026-05-02', '2026-05-04'])
+    await add('attendance', { student_id: id, class_on: '2026-05-05', status: 'absent' })
+    await add('attendance', { student_id: id, class_on: '2026-05-06', status: 'cancelled' })
+    expect([await fees(id), await taken(id)]).toEqual([[], 2])
+    await held(id, ['2026-05-07'])
+    const first = { month: '2026-05-01', due_on: '2026-05-07', amount: 900, round: 1, classes: 3 }
+    expect([await fees(id), await taken(id)]).toEqual([[first], 0])
+    // An absence that becomes a class counts, and one that is taken back does not.
+    await query("update public.attendance set status = 'absent' where student_id = $1 and class_on = '2026-05-07'", [id])
+    expect([await fees(id), await taken(id)]).toEqual([[], 2])
+    await query("update public.attendance set status = 'present' where student_id = $1 and class_on = '2026-05-07'", [id])
+    await query("delete from public.attendance where student_id = $1 and class_on = '2026-05-07'", [id])
+    expect([await fees(id), await taken(id)]).toEqual([[], 2])
+  })
+
+  it('keeps two rounds of one month apart, moves a date with a forgotten class, and pays the oldest first', async () => {
+    const id = await pupil()
+    await held(id, ['2026-05-02', '2026-05-04', '2026-05-06', '2026-05-08', '2026-05-10', '2026-05-12', '2026-05-14'])
+    expect((await fees(id)).map((fee) => fee.due_on)).toEqual(['2026-05-06', '2026-05-12'])
+    await held(id, ['2026-05-03'])
+    expect((await fees(id)).map((fee) => fee.due_on)).toEqual(['2026-05-04', '2026-05-10'])
+    await add('tuition_payments', { student_id: id, amount: 1000, paid_on: '2026-05-13' })
+    expect(await query('select round, paid::float, outstanding::float from public.tuition_due_status where student_id = $1 order by round', [id])).toEqual([
+      { round: 1, paid: 900, outstanding: 0 },
+      { round: 2, paid: 100, outstanding: 800 },
+    ])
+  })
+
+  it('does not change the fee of a completed round when the fee or the start changes', async () => {
+    const id = await pupil()
+    await held(id, ['2026-05-02', '2026-05-04', '2026-05-06', '2026-06-02'])
+    await query('update public.students set monthly_fee = 1200 where id = $1', [id])
+    await query("update public.students set count_from = '2026-06-01', classes_before = 1, fee_classes = 2 where id = $1", [id])
+    expect((await fees(id)).map(({ due_on, amount, round, classes }) => [due_on, amount, round, classes])).toEqual([
+      ['2026-05-06', 900, 1, 3],
+      ['2026-06-02', 1200, 2, 2],
+    ])
+    await query('update public.students set fee_classes = null where id = $1', [id])
+    expect(await fees(id)).toHaveLength(2)
+    expect(await taken(id)).toBeUndefined()
+  })
+
+  it('is not charged by the month too, and needs a sensible start', async () => {
+    const id = await pupil()
+    await query("select public.charge_monthly_fees('2026-05-20')")
+    expect(await fees(id)).toEqual([])
+    await expect(pupil({ count_from: null })).rejects.toThrow(/check constraint/)
+    await expect(pupil({ classes_before: 3 })).rejects.toThrow(/check constraint/)
+    await query('delete from public.students where id = $1', [id])
+  })
+})
+
 describe('other modules', () => {
   it('keeps study history when a subject is deleted', async () => {
     const subject = await add('subjects', { name: 'Circuits' })

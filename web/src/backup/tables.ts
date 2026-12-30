@@ -27,7 +27,7 @@ export const TABLES: Table[] = [
   { name: 'students', area: 'tuition' },
   { name: 'class_schedules', area: 'tuition', refs: { student_id: ['students', out] }, once: ['student_id', 'weekday', 'starts_at'] },
   { name: 'attendance', area: 'tuition', refs: { student_id: ['students', out] }, once: ['student_id', 'class_on', 'starts_at'] },
-  { name: 'tuition_dues', area: 'tuition', refs: { student_id: ['students', out] }, once: ['student_id', 'month'] },
+  { name: 'tuition_dues', area: 'tuition', refs: { student_id: ['students', out] }, once: ['student_id', 'month', 'round'] },
   { name: 'tuition_payments', area: 'tuition', refs: { student_id: ['students', out] } },
   { name: 'money_categories', area: 'money', once: ['type', 'name'] },
   { name: 'subscriptions', area: 'money', refs: { category_id: ['money_categories', un] } },

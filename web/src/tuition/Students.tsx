@@ -6,23 +6,26 @@ import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
 import { formatMoney } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
+import { useToday } from '../lib/useToday'
 import { StudentForm } from './forms'
+import { feeText } from './shared'
 import { useTuition } from './TuitionLayout'
 
 export function Students() {
   const api = useTuition()
   const navigate = useNavigate()
+  const today = useToday()
   const [search, setSearch] = useState('')
   const [show, setShow] = useState('active')
   const remote = useRemote(
     useCallback(async () => {
-      const [students, balances, currency] = await Promise.all([api.students(), api.balances(), api.defaultCurrency()])
-      return { students, currency, balances: new Map(balances.map((b) => [b.student_id, b.outstanding])) }
+      const [students, balances, counts, currency] = await Promise.all([api.students(), api.balances(), api.classCounts(), api.defaultCurrency()])
+      return { students, currency, counts: new Map(counts.map((count) => [count.student_id, count])), balances: new Map(balances.map((b) => [b.student_id, b.outstanding])) }
     }, [api]),
   )
   return (
     <RemoteView remote={remote}>
-      {({ students, balances, currency }) => {
+      {({ students, balances, counts, currency }) => {
         const term = search.trim().toLowerCase()
         const found = students.filter(
           (s) => (show === 'all' || s.active === (show === 'active')) && [s.name, s.subject, s.phone, s.guardian_name, s.guardian_phone].some((text) => text?.toLowerCase().includes(term) ?? false),
@@ -52,7 +55,7 @@ export function Students() {
                   </>
                 }
               >
-                {() => <StudentForm currency={currency} onSave={async (input) => void navigate(`/tuition/students/${await api.addStudent(input)}`)} />}
+                {() => <StudentForm currency={currency} today={today} onSave={async (input) => void navigate(`/tuition/students/${await api.addStudent(input)}`)} />}
               </ModalButton>
             </div>
             {found.length ? (
@@ -60,6 +63,7 @@ export function Students() {
                 <ul className="records">
                   {found.map((student) => {
                     const owed = balances.get(student.id) ?? 0
+                    const count = counts.get(student.id)
                     return (
                       <li key={student.id}>
                         <div>
@@ -67,7 +71,7 @@ export function Students() {
                             <strong>{student.name}</strong>
                           </Link>
                           <span>
-                            {[student.subject, student.monthly_fee && `${formatMoney(student.monthly_fee, student.currency)} a month`, !student.active && 'Archived'].filter(Boolean).join(' · ') || 'No details yet'}
+                            {[student.subject, count && `${count.taken} / ${count.classes} classes`, feeText(student), !student.active && 'Archived'].filter(Boolean).join(' · ') || 'No details yet'}
                           </span>
                         </div>
                         <span className={owed > 0 ? 'amount' : 'status-text'}>

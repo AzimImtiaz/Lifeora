@@ -193,6 +193,22 @@ it('uses an entry with the same name instead of adding a second one', async () =
   expect(after.daily_checkins?.map((row) => row.sleep_hours)).toEqual([4])
 })
 
+it('brings back rounds of classes with the fee of that time, once, and knows fees from before there were rounds', async () => {
+  const who = await person()
+  const student = await add(who, 'students', { name: 'Pupil', monthly_fee: 900, fee_classes: 2, count_from: '2026-05-01' })
+  await add(who, 'tuition_dues', { student_id: student, month: '2026-04-01', amount: 500 })
+  for (const class_on of ['2026-05-02', '2026-05-04', '2026-05-06', '2026-05-08', '2026-05-10']) await add(who, 'attendance', { student_id: student, class_on, status: 'present' })
+  await server.database.db.query('update public.students set monthly_fee = 1500 where id = $1', [student])
+  const before = await everything(who)
+  expect(before.tuition_dues?.map((due) => [due.round, due.amount]).sort()).toEqual([[0, 500], [1, 900], [2, 900]])
+  const backup = await who.api.create(PASSWORD, quiet)
+  await wipe(who)
+  await restore(who, backup)
+  const plain = (rows?: Record<string, unknown>[]) => rows?.map((row) => ({ ...row, updated_at: undefined }))
+  expect(plain((await everything(who)).tuition_dues)).toEqual(plain(before.tuition_dues))
+  expect(await restore(who, backup)).toBe(0)
+})
+
 it('refuses a backup from another account, even with its password', async () => {
   const who = await person()
   const [mine, theirs] = [await everything(who), await everything(from)]

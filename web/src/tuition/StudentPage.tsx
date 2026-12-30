@@ -7,10 +7,10 @@ import { Card, EmptyState } from '../components/ui'
 import { formatDate, formatMoney } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
-import type { Attendance, Due, Payment, Schedule, Student } from './api'
+import type { Attendance, ClassCount, Due, Payment, Schedule, Student } from './api'
 import { DueList, PaymentList } from './fees-ui'
 import { DueForm, PaymentForm, ScheduleForm, StudentForm } from './forms'
-import { WEEKDAYS, shortTime } from './shared'
+import { WEEKDAYS, feeText, shortTime } from './shared'
 import { sum } from '../lib/amounts'
 import { useTuition } from './TuitionLayout'
 
@@ -20,6 +20,7 @@ interface StudentData {
   attendance: Attendance[]
   dues: Due[]
   payments: Payment[]
+  count?: ClassCount
 }
 
 export function StudentPage() {
@@ -28,14 +29,15 @@ export function StudentPage() {
   const remote = useRemote(
     useCallback(async (): Promise<StudentData | null> => {
       if (!/^[0-9a-f-]{36}$/i.test(studentId)) return null
-      const [student, schedules, attendance, dues, payments] = await Promise.all([
+      const [student, schedules, attendance, dues, payments, counts] = await Promise.all([
         api.student(studentId),
         api.schedules(),
         api.attendanceOf(studentId),
         api.duesOf(studentId),
         api.paymentsOf(studentId),
+        api.classCounts(),
       ])
-      return student && { student, schedules: schedules.filter((s) => s.student_id === studentId), attendance, dues, payments }
+      return student && { student, schedules: schedules.filter((s) => s.student_id === studentId), attendance, dues, payments, count: counts.find((count) => count.student_id === studentId) }
     }, [api, studentId]),
   )
   return (
@@ -59,7 +61,7 @@ export function StudentPage() {
   )
 }
 
-function Profile({ student, schedules, attendance, dues, payments, onChange }: StudentData & { onChange: () => void }) {
+function Profile({ student, schedules, attendance, dues, payments, count, onChange }: StudentData & { onChange: () => void }) {
   const api = useTuition()
   const navigate = useNavigate()
   const today = useToday()
@@ -78,7 +80,7 @@ function Profile({ student, schedules, attendance, dues, payments, onChange }: S
     ['Email', student.email],
     ['Guardian', [student.guardian_name, student.guardian_phone].filter(Boolean).join(', ') || null],
     ['Address', student.address],
-    ['Monthly fee', student.monthly_fee ? `${formatMoney(student.monthly_fee, student.currency)}, due on day ${student.fee_due_day}` : null],
+    [student.fee_classes ? 'Fee' : 'Monthly fee', student.monthly_fee ? (student.fee_classes ? feeText(student) || null : `${formatMoney(student.monthly_fee, student.currency)}, due on day ${student.fee_due_day}`) : null],
     ['Joined', student.joined_on && formatDate(student.joined_on)],
     ['Notes', student.notes || null],
   ]
@@ -94,21 +96,21 @@ function Profile({ student, schedules, attendance, dues, payments, onChange }: S
         <div className="actions">
           <ModalButton label="Edit" title="Edit student">
             {(close) => (
-              <StudentForm student={student} currency={student.currency} currencyLocked={dues.length + payments.length > 0} onSave={(input) => done(api.updateStudent(student.id, input), close)} />
+              <StudentForm student={student} currency={student.currency} today={today} currencyLocked={dues.length + payments.length > 0} onSave={(input) => done(api.updateStudent(student.id, input), close)} />
             )}
           </ModalButton>
           {student.active ? (
             <ConfirmButton
               label="Archive"
               title="Archive student"
-              message={`${student.name} will leave the class list and will not be charged new fees. All history is kept, and you can restore them later.`}
+              message={`${student.name} will leave the class list and will not be charged new monthly fees. All history is kept, and you can restore them later.`}
               onConfirm={() => done(api.updateStudent(student.id, { active: false }))}
             />
           ) : (
             <ConfirmButton
               label="Restore"
               title="Restore student"
-              message={`${student.name} will be back on the class list and charged monthly fees again.`}
+              message={`${student.name} will be back on the class list, with fees as before.`}
               onConfirm={() => done(api.updateStudent(student.id, { active: true }))}
             />
           )}
@@ -127,6 +129,12 @@ function Profile({ student, schedules, attendance, dues, payments, onChange }: S
 
       <Card title="Summary">
         <dl className="summary">
+          {count && (
+            <div>
+              <dt>Classes this round</dt>
+              <dd>{`${count.taken} / ${count.classes}`}</dd>
+            </div>
+          )}
           <div>
             <dt>{balance < 0 ? 'Paid in advance' : 'Unpaid'}</dt>
             <dd>{formatMoney(Math.abs(balance), student.currency)}</dd>

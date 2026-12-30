@@ -4,7 +4,7 @@ import { ALICE, BOB, createDatabase, type Database } from './database'
 import { day, ROWS, type Ids } from './rows'
 
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['chapter_progress', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tracker_status', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'class_counts', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tracker_status', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = { user: ALICE }
@@ -15,6 +15,8 @@ beforeAll(async () => {
     alice[table] = await database.insert(ALICE, table, row(alice))
     bob[table] = await database.insert(BOB, table, row(bob))
   }
+  // Next to the student with a monthly fee, one who pays for a number of classes.
+  for (const user of [ALICE, BOB]) await database.insert(user, 'students', { name: 'By class', monthly_fee: 5000, fee_classes: 12, count_from: '2026-12-01' })
 }, 60_000)
 afterAll(() => database?.db.close())
 

@@ -65,6 +65,7 @@ Backups to a phone or computer need no setup beyond the migrations. For Google D
 - `ai_usage` holds counts, never words. Users can read their own rows and change nothing. See [docs/ai.md](../docs/ai.md).
 - `record_recurring` adds a due payment to the transactions and moves on to the next date, both or neither. Recording the same payment twice is refused.
 - Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
+- A fee can be for a month or for a number of classes. With classes, the database keeps one fee in `tuition_dues` for each completed round, due on the day of its last class; it goes when a class is taken back. Its amount does not follow later changes of the student's fee.
 - Deleting a subject, plan or exam keeps the study sessions that used it.
 - Deleting a project keeps its tasks and removes its milestones.
 - Nutrition values are typed by the user, and an empty value means unknown, not 0. A saved food holds the values of one serving; the diary, the planner and meal plans hold totals for the quantity, so later changes to a food do not change past entries.
@@ -92,7 +93,7 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `project_milestones`, `tasks`, `subtasks`, `task_attachments` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
-| Summaries (views) | `tracker_status`, `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
+| Summaries (views) | `tracker_status`, `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `class_counts`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
 | Functions | `record_recurring`, `search_everything`, `my_files`, `delete_my_account`, `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup`; for the server only: `ai_status`, `reserve_ai_request`, `finish_ai_request` |
 
 The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.

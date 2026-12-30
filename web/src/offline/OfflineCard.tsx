@@ -13,7 +13,7 @@ const NAMES: Record<string, string> = {
   study_plans: 'Study plan',
   study_sessions: 'Study time',
   class_schedules: 'Class time',
-  tuition_dues: 'Monthly fee',
+  tuition_dues: 'Tuition fee',
   tuition_payments: 'Tuition payment',
   money_categories: 'Money category',
   subscriptions: 'Recurring payment',

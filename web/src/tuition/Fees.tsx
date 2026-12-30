@@ -35,6 +35,10 @@ export function Fees() {
     }
   }
 
+  const active = remote.data?.students.filter((student) => student.active) ?? []
+  /** Nobody pays by the month, so there is nothing to charge by hand. */
+  const byClass = active.length > 0 && active.every((student) => student.fee_classes)
+
   return (
     <div className="stack">
       <div className="toolbar">
@@ -42,9 +46,11 @@ export function Fees() {
           Month
           <input type="month" value={month.slice(0, 7)} onChange={(event) => /^\d{4}-\d{2}$/.test(event.target.value) && setMonth(`${event.target.value}-01`)} />
         </label>
-        <button className="button" type="button" onClick={charge} disabled={charging}>
-          Charge monthly fees
-        </button>
+        {!byClass && (
+          <button className="button" type="button" onClick={charge} disabled={charging}>
+            Charge monthly fees
+          </button>
+        )}
         {remote.data && remote.data.students.length > 0 && (
           <ModalButton className="button primary push" label="Record payment" title="Record payment">
             {(close) => (
@@ -75,7 +81,7 @@ export function Fees() {
           return (
             <>
               <Card title={`Fees for ${formatMonth(month)}`}>
-                {sorted.length ? <DueList dues={sorted} {...shared} /> : <p className="muted">No fees for this month yet. “Charge monthly fees” adds one for each active student with a monthly fee.</p>}
+                {sorted.length ? <DueList dues={sorted} {...shared} /> : <p className="muted">{byClass ? 'No fees in this month. One is added when a student completes their classes.' : 'No fees for this month yet. “Charge monthly fees” adds one for each active student with a monthly fee.'}</p>}
               </Card>
               {earlier.length > 0 && (
                 <Card title="Still unpaid from earlier months">

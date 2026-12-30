@@ -184,6 +184,39 @@ describe('schedule and attendance', () => {
 })
 
 describe('fees and payments', () => {
+  it('counts classes up to the fee, shows it as unpaid, and starts again', async () => {
+    const id = await student()
+    await openApp(server, `/tuition/students/${id}`, AMINA)
+    await press('Edit')
+    await userEvent.selectOptions(within(await dialog('Edit student')).getByLabelText('Fee is for'), 'A number of classes')
+    const wrong = submit('Edit student', { 'Classes in one fee': '3', 'Count classes from': '2026-12-01', 'Classes to add to the count': '3' }, 'Save student')
+    await expect(wrong).rejects.toThrow(/Still open/)
+    expect(screen.getByText('Enter 0 or more, but less than the classes in one fee.')).toBeVisible()
+    await submit('Edit student', { 'Classes to add to the count': '1' }, 'Save student')
+    await waitFor(async () => expect(within(await card('Summary')).getByText('1 / 3')).toBeVisible())
+    await add('attendance', { student_id: id, class_on: '2026-12-20', status: 'present' })
+
+    const tabs = within(screen.getByRole('navigation', { name: 'Tuition' }))
+    await userEvent.click(tabs.getByRole('link', { name: 'Attendance' }))
+    expect(await screen.findByText('2 / 3')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Class with Nadia' }))
+    expect(await screen.findByText('0 / 3')).toBeVisible()
+
+    await userEvent.click(tabs.getByRole('link', { name: 'Students' }))
+    expect(await screen.findByText(/^0 \/ 3 classes · .*3,000.* for 3 classes$/)).toBeVisible()
+    expect(screen.getByText(/3,000.* unpaid$/)).toBeVisible()
+
+    await userEvent.click(tabs.getByRole('link', { name: 'Fees' }))
+    const fees = await card('Fees for December 2026')
+    expect(within(fees).getByText(/^3 classes to 27 Dec 2026 · Unpaid, due 27 Dec$/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Charge monthly fees' })).toBeNull()
+    expect(within(fees).queryByRole('button', { name: /^Delete fee/ })).toBeNull()
+    await press('Record payment: Nadia, 3 classes to 27 Dec 2026')
+    await submit('Payment from Nadia', {}, 'Save payment')
+    expect(await within(await card('Fees for December 2026')).findByText(/ · Paid$/)).toBeVisible()
+    expect(await rows('select amount::float from public.transactions')).toEqual([{ amount: 3000 }])
+  })
+
   it('charges the month once, takes part payments, and adds each payment to Money', async () => {
     await student()
     await student({ name: 'No fee', monthly_fee: null })

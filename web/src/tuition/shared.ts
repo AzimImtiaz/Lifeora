@@ -1,5 +1,6 @@
-import { fromKey } from '../lib/format'
-import type { Attendance, Schedule, Student } from './api'
+import { formatMonth } from '../lib/amounts'
+import { formatDate, formatMoney, fromKey } from '../lib/format'
+import type { Attendance, Due, Schedule, Student } from './api'
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const shortTime = (time: string | null) => time?.slice(0, 5) ?? ''
@@ -11,6 +12,11 @@ export interface ClassRow {
   minutes?: number
   record?: Attendance
 }
+
+/** What a fee is for: a month, or a round of classes. */
+export const dueName = (due: Pick<Due, 'month' | 'due_on' | 'classes'>) => (due.classes ? `${due.classes} classes to ${formatDate(due.due_on ?? due.month)}` : formatMonth(due.month))
+export const feeText = ({ monthly_fee, currency, fee_classes }: Pick<Student, 'monthly_fee' | 'currency' | 'fee_classes'>) =>
+  monthly_fee && `${formatMoney(monthly_fee, currency)} ${fee_classes ? `for ${fee_classes} ${fee_classes === 1 ? 'class' : 'classes'}` : 'a month'}`
 
 /** The planned classes first, then a line for every other active student, so a class can be ticked without a timetable. */
 export function everyoneOn(day: string, students: Student[], schedules: Schedule[], records: Attendance[]): ClassRow[] {

@@ -98,7 +98,7 @@ export async function planRestore({ tables, settings }: Contents, { files }: Pic
     after.set(name, rows)
     const keyOf = (row: Row) => {
       if (!once || (name === 'meals' && row.planned_id == null)) return undefined
-      return JSON.stringify(once.map((column) => (name === 'money_categories' && column === 'name' ? String(row.name).trim().toLowerCase() : (row[column] ?? null))))
+      return JSON.stringify(once.map((column) => (name === 'money_categories' && column === 'name' ? String(row.name).trim().toLowerCase() : (row[column] ?? (name === 'tuition_dues' && column === 'round' ? 0 : null)))))
     }
     const keys = new Map<string, Row>()
     const remember = (row: Row) => {

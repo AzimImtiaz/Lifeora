@@ -2,7 +2,7 @@ import { Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { RemoteView } from '../components/RemoteView'
 import { useRemote, userMessage } from '../lib/useRemote'
-import type { AttendanceStatus, Schedule, Student } from './api'
+import type { AttendanceStatus, ClassCount, Schedule, Student } from './api'
 import { everyoneOn, shortTime, type ClassRow } from './shared'
 import { useTuition } from './TuitionLayout'
 
@@ -14,10 +14,17 @@ const STATUSES: { value: AttendanceStatus; label: string }[] = [
 
 const LABELS = Object.fromEntries(STATUSES.map(({ value, label }) => [value, label])) as Record<AttendanceStatus, string>
 
+const countText = (count?: ClassCount) => count && `${count.taken} / ${count.classes}`
+
 /** Every student of the day with one tick. Being absent, a cancelled class and a second class are one step further away. */
 export function ClassList({ day, students, schedules }: { day: string; students: Student[]; schedules: Schedule[] }) {
   const api = useTuition()
-  const records = useRemote(useCallback(() => api.attendanceOn(day), [api, day]))
+  const records = useRemote(
+    useCallback(async () => {
+      const [marked, counts] = await Promise.all([api.attendanceOn(day), api.classCounts()])
+      return { marked, counts: new Map(counts.map((count) => [count.student_id, count])) }
+    }, [api, day]),
+  )
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string>()
   const [more, setMore] = useState(false)
@@ -53,13 +60,13 @@ export function ClassList({ day, students, schedules }: { day: string; students:
 
   return (
     <RemoteView remote={records}>
-      {(marked) => {
+      {({ marked, counts }) => {
         const rows = everyoneOn(day, students, schedules, marked)
         // One extra class a day for each student who has a planned one.
         const others = students.filter((student) => student.active && rows.some((row) => row.student.id === student.id) && !rows.some((row) => row.student.id === student.id && !row.starts_at))
         const isOn = (row: ClassRow) => wanted[row.key] ?? row.record?.status === 'present'
         const detail = ({ starts_at, minutes, student, record }: ClassRow) =>
-          [starts_at ? shortTime(starts_at) : schedules.some((plan) => plan.student_id === student.id) && 'Extra class', minutes && `${minutes} min`, student.subject, record && record.status !== 'present' && LABELS[record.status]]
+          [countText(counts.get(student.id)), starts_at ? shortTime(starts_at) : schedules.some((plan) => plan.student_id === student.id) && 'Extra class', minutes && `${minutes} min`, student.subject, record && record.status !== 'present' && LABELS[record.status]]
             .filter(Boolean)
             .join(' · ')
         const total = rows.filter(isOn).length

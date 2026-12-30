@@ -174,6 +174,29 @@ it('lets the server add what follows from a change, so nothing is there twice', 
   expect(offline.read().problems).toEqual([])
 })
 
+it('counts a round of classes without a connection, and its fee is there once', async () => {
+  const { client, offline } = await device()
+  const { id: student } = check(await client.from('students').insert({ name: 'Rafi', monthly_fee: 900, fee_classes: 2, count_from: '2026-12-01' }).select('id').single()) as { id: string }
+  await offline.copy()
+  net(false)
+  const tick = async (class_on: string) => void check(await client.from('attendance').upsert({ student_id: student, class_on, starts_at: null, status: 'present' }, { onConflict: 'user_id,student_id,class_on,starts_at' }))
+  for (const day of ['2026-12-02', '2026-12-04', '2026-12-06']) await tick(day)
+  const dues = async () => check(await client.from('tuition_due_status').select('due_on, outstanding, round'))
+  const fee = { due_on: '2026-12-04', outstanding: 900, round: 1 }
+  expect(await dues()).toEqual([fee])
+  expect(check(await client.from('class_counts').select('taken, classes'))).toEqual([{ taken: 1, classes: 2 }])
+  await back(offline)
+  expect(await row('select due_on::text, round, amount::float from public.tuition_dues')).toEqual([{ due_on: '2026-12-04', round: 1, amount: 900 }])
+  // Taken back without a connection too.
+  await offline.copy()
+  net(false)
+  check(await client.from('attendance').delete().in('class_on', ['2026-12-04', '2026-12-06']))
+  expect(await dues()).toEqual([])
+  await back(offline)
+  expect(await row('select 1 from public.tuition_dues')).toEqual([])
+  expect(offline.read().problems).toEqual([])
+})
+
 it('refuses the same things as the server, with the same words', async () => {
   const { client, offline } = await device()
   net(false)
