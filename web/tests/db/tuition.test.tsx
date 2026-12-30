@@ -63,7 +63,8 @@ describe('students', () => {
       'Add student',
     )
     const profile = await card('Profile')
-    for (const text of ['Physics', '01700 000000', 'nadia@example.test', 'Mr Rahman, 01800 000000', 'Dhanmondi', '৳3,500.5, due on day 5', 'HSC 2027']) expect(within(profile).getByText(text)).toBeVisible()
+    for (const text of ['Physics', '01700 000000', 'nadia@example.test', 'Mr Rahman, 01800 000000', 'Dhanmondi', '৳3,500.5, due on day 5']) expect(within(profile).getByText(text)).toBeVisible()
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveValue('HSC 2027')
     expect(await rows('select user_id, name, currency from public.students')).toEqual([{ user_id: amina, name: 'Nadia Rahman', currency: 'BDT' }])
 
     await press('Edit')
@@ -117,20 +118,20 @@ describe('schedule and attendance', () => {
     await student({ name: 'Omar' })
     await add('class_schedules', { student_id: id, weekday: 0, starts_at: '17:30', minutes: 60 })
     await openApp(server, '/tuition', AMINA)
-    await press('Mark as absent or cancelled')
+    await press('Mark a cancelled class')
     const group = await screen.findByRole('group', { name: 'Attendance for Nadia at 17:30' })
     await press('Present', group)
     await waitFor(() => expect(within(group).getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true'))
-    await press('Absent', group)
-    await waitFor(() => expect(within(group).getByRole('button', { name: 'Absent' })).toHaveAttribute('aria-pressed', 'true'))
+    await press('Student cancelled', group)
+    await waitFor(() => expect(within(group).getByRole('button', { name: 'Student cancelled' })).toHaveAttribute('aria-pressed', 'true'))
     expect(await rows('select status, class_on::text from public.attendance')).toEqual([{ status: 'absent', class_on: '2026-12-27' }])
-    await press('Absent', group)
+    await press('Student cancelled', group)
     await waitFor(async () => expect(await rows('select 1 from public.attendance')).toEqual([]))
 
     await userEvent.click(within(screen.getByRole('navigation', { name: 'Tuition' })).getByRole('link', { name: 'Attendance' }))
-    await press('Mark as absent or cancelled')
+    await press('Mark a cancelled class')
     const extra = await screen.findByRole('group', { name: 'Attendance for Omar' })
-    await press('Cancelled', extra)
+    await press('I cancelled', extra)
     await waitFor(async () => expect(await rows('select status, starts_at from public.attendance')).toEqual([{ status: 'cancelled', starts_at: null }]))
 
     // A student with a class on that day can have an extra one too, but only one.
@@ -180,6 +181,25 @@ describe('schedule and attendance', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Class with Tasnim' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/^Tasnim: /)
     expect(screen.getByRole('button', { name: 'Class with Tasnim' })).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('notes', () => {
+  it('are written on the page of the student', async () => {
+    const id = await student({ notes: 'Old' })
+    await openApp(server, `/tuition/students/${id}`, AMINA)
+    const notes = await screen.findByRole('textbox', { name: 'Notes' })
+    expect(screen.queryByRole('button', { name: 'Save notes' })).toBeNull()
+    await userEvent.type(notes, ' and new')
+    await press('Save notes')
+    await waitFor(async () => expect(await rows('select notes from public.students')).toEqual([{ notes: 'Old and new' }]))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save notes' })).toBeNull())
+    // What could not be saved stays as it was typed.
+    server.auth.state.offline = true
+    await userEvent.type(notes, '!')
+    await press('Save notes')
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(notes).toHaveValue('Old and new!')
   })
 })
 

@@ -30,7 +30,7 @@ export interface AgendaItem {
   time: string
   done: boolean
 }
-const ATTENDANCE = { present: 'Class, present', absent: 'Class, absent', cancelled: 'Class, cancelled' }
+const ATTENDANCE = { present: 'Class, present', absent: 'Class, cancelled by the student', cancelled: 'Class, cancelled' }
 
 /** Everything that is planned or due on one day, in order of time. */
 export function agendaOf({ study, tasks, fitness, food, tuition, bills, trackers }: Modules, today: string): AgendaItem[] {

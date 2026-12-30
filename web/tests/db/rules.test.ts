@@ -142,14 +142,16 @@ describe('a fee for a number of classes', () => {
   it('adds the fee when the last class is taken, and takes it back with the class', async () => {
     const id = await pupil()
     await held(id, ['2026-04-30', '2026-05-02', '2026-05-04'])
-    await add('attendance', { student_id: id, class_on: '2026-05-05', status: 'absent' })
+    await add('attendance', { student_id: id, class_on: '2026-05-05', status: 'cancelled' })
     await add('attendance', { student_id: id, class_on: '2026-05-06', status: 'cancelled' })
     expect([await fees(id), await taken(id)]).toEqual([[], 2])
     await held(id, ['2026-05-07'])
     const first = { month: '2026-05-01', due_on: '2026-05-07', amount: 900, round: 1, classes: 3 }
     expect([await fees(id), await taken(id)]).toEqual([[first], 0])
-    // An absence that becomes a class counts, and one that is taken back does not.
+    // A class the student cancels counts too. One that the teacher cancels, or that is taken back, does not.
     await query("update public.attendance set status = 'absent' where student_id = $1 and class_on = '2026-05-07'", [id])
+    expect([await fees(id), await taken(id)]).toEqual([[first], 0])
+    await query("update public.attendance set status = 'cancelled' where student_id = $1 and class_on = '2026-05-07'", [id])
     expect([await fees(id), await taken(id)]).toEqual([[], 2])
     await query("update public.attendance set status = 'present' where student_id = $1 and class_on = '2026-05-07'", [id])
     await query("delete from public.attendance where student_id = $1 and class_on = '2026-05-07'", [id])

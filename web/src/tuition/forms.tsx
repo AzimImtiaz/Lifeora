@@ -43,7 +43,7 @@ export function StudentForm({ student, currency, currencyLocked, today, onSave }
             classes_before: perClass ? Number(v.classes_before) : (student?.classes_before ?? 0),
             currency: v.currency ?? currency,
             joined_on: orNull(v.joined_on),
-            notes: v.notes?.trim() ?? '',
+            notes: v.notes?.trim() ?? student?.notes ?? '',
           }),
         )
       }
@@ -97,10 +97,43 @@ export function StudentForm({ student, currency, currencyLocked, today, onSave }
             {!perClass && <Field label="Fee due day of the month" name="fee_due_day" inputMode="numeric" defaultValue={student?.fee_due_day ?? 10} error={errors.fee_due_day} />}
             <Field label="Joined on" name="joined_on" type="date" defaultValue={student?.joined_on ?? ''} />
           </div>
-          <TextArea label="Notes" name="notes" maxLength={10000} defaultValue={student?.notes} />
+          {/* Later they are changed on the student's page. */}
+          {!student && <TextArea label="Notes" name="notes" maxLength={10000} />}
         </>
       )}
     </Form>
+  )
+}
+
+/** Written where it is read. The button appears with the first change. */
+export function NotesForm({ notes, onSave }: { notes: string; onSave: (notes: string) => Promise<void> }) {
+  const [text, setText] = useState(notes)
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<string>()
+  return (
+    <form
+      className="form"
+      onSubmit={async (event) => {
+        event.preventDefault()
+        setBusy(true)
+        setFailure(await attempt(() => onSave(text.trim())))
+        setBusy(false)
+      }}
+    >
+      <div className="field">
+        <textarea aria-label="Notes" rows={Math.min(12, Math.max(3, text.split('\n').length + 1))} maxLength={10000} placeholder="Anything to remember about this student" value={text} onChange={(event) => setText(event.target.value)} />
+      </div>
+      {failure && (
+        <p className="error" role="alert">
+          {failure}
+        </p>
+      )}
+      {text.trim() !== notes && (
+        <button className="button primary" type="submit" disabled={busy}>
+          Save notes
+        </button>
+      )}
+    </form>
   )
 }
 

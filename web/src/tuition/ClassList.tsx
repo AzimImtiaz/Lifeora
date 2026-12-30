@@ -3,20 +3,14 @@ import { useCallback, useState } from 'react'
 import { RemoteView } from '../components/RemoteView'
 import { useRemote, userMessage } from '../lib/useRemote'
 import type { AttendanceStatus, ClassCount, Schedule, Student } from './api'
-import { everyoneOn, shortTime, type ClassRow } from './shared'
+import { everyoneOn, shortTime, STATUS_LABELS, type ClassRow } from './shared'
 import { useTuition } from './TuitionLayout'
 
-const STATUSES: { value: AttendanceStatus; label: string }[] = [
-  { value: 'present', label: 'Present' },
-  { value: 'absent', label: 'Absent' },
-  { value: 'cancelled', label: 'Cancelled' },
-]
-
-const LABELS = Object.fromEntries(STATUSES.map(({ value, label }) => [value, label])) as Record<AttendanceStatus, string>
+const STATUSES = Object.entries(STATUS_LABELS) as [AttendanceStatus, string][]
 
 const countText = (count?: ClassCount) => count && `${count.taken} / ${count.classes}`
 
-/** Every student of the day with one tick. Being absent, a cancelled class and a second class are one step further away. */
+/** Every student of the day with one tick. A cancelled class and a second one are one step further away. */
 export function ClassList({ day, students, schedules }: { day: string; students: Student[]; schedules: Schedule[] }) {
   const api = useTuition()
   const records = useRemote(
@@ -66,10 +60,10 @@ export function ClassList({ day, students, schedules }: { day: string; students:
         const others = students.filter((student) => student.active && rows.some((row) => row.student.id === student.id) && !rows.some((row) => row.student.id === student.id && !row.starts_at))
         const isOn = (row: ClassRow) => wanted[row.key] ?? row.record?.status === 'present'
         const detail = ({ starts_at, minutes, student, record }: ClassRow) =>
-          [countText(counts.get(student.id)), starts_at ? shortTime(starts_at) : schedules.some((plan) => plan.student_id === student.id) && 'Extra class', minutes && `${minutes} min`, student.subject, record && record.status !== 'present' && LABELS[record.status]]
+          [countText(counts.get(student.id)), starts_at ? shortTime(starts_at) : schedules.some((plan) => plan.student_id === student.id) && 'Extra class', minutes && `${minutes} min`, student.subject, record && record.status !== 'present' && STATUS_LABELS[record.status]]
             .filter(Boolean)
             .join(' · ')
-        const total = rows.filter(isOn).length
+        const total = rows.filter((row) => isOn(row) || row.record?.status === 'absent').length
         return (
           <>
             {rows.length > 0 && !more && (
@@ -100,6 +94,7 @@ export function ClassList({ day, students, schedules }: { day: string; students:
               </>
             )}
             {!rows.length && <p className="muted">There is no active student on this day.</p>}
+            {rows.length > 0 && more && <p className="muted card-line">A class the student cancels counts as taken. One you cancel does not.</p>}
             {rows.length > 0 && more && (
               <ul className="records">
                 {rows.map(({ key, student, starts_at, minutes, record }) => (
@@ -109,7 +104,7 @@ export function ClassList({ day, students, schedules }: { day: string; students:
                       <span>{detail({ key, student, starts_at, minutes })}</span>
                     </div>
                     <div className="segments" role="group" aria-label={`Attendance for ${student.name}${starts_at ? ` at ${shortTime(starts_at)}` : ''}`}>
-                      {STATUSES.map(({ value, label }) => {
+                      {STATUSES.map(([value, label]) => {
                         const on = record?.status === value
                         return (
                           <button
@@ -163,7 +158,7 @@ export function ClassList({ day, students, schedules }: { day: string; students:
                   setMore(!more)
                 }}
               >
-                {more ? 'Back to ticks' : 'Mark as absent or cancelled'}
+                {more ? 'Back to ticks' : 'Mark a cancelled class'}
               </button>
             )}
           </>

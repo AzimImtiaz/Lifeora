@@ -1,6 +1,6 @@
 import { formatMonth } from '../lib/amounts'
 import { formatDate, formatMoney, fromKey } from '../lib/format'
-import type { Attendance, Due, Schedule, Student } from './api'
+import type { Attendance, AttendanceStatus, Due, Schedule, Student } from './api'
 
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const shortTime = (time: string | null) => time?.slice(0, 5) ?? ''
@@ -12,6 +12,9 @@ export interface ClassRow {
   minutes?: number
   record?: Attendance
 }
+
+/** A class the student cancels still counts toward the fee; one the teacher cancels does not. */
+export const STATUS_LABELS: Record<AttendanceStatus, string> = { present: 'Present', absent: 'Student cancelled', cancelled: 'I cancelled' }
 
 /** What a fee is for: a month, or a round of classes. */
 export const dueName = (due: Pick<Due, 'month' | 'due_on' | 'classes'>) => (due.classes ? `${due.classes} classes to ${formatDate(due.due_on ?? due.month)}` : formatMonth(due.month))

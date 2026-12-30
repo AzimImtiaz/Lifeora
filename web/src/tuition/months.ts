@@ -26,24 +26,27 @@ export function classMonths(student: Pick<Student, 'fee_classes' | 'count_from' 
     months.push(month)
     return month
   }
-  const put = (month: ClassMonth, record: Attendance) => month.records.push(record.status === 'present' ? { ...record, place: ++month.taken } : record)
+  const put = (month: ClassMonth, record: Attendance) => month.records.push(record.status !== 'cancelled' ? { ...record, place: ++month.taken } : record)
 
   const starts = student.earlier_months.filter((day) => day < from).sort()
   let month: ClassMonth | undefined
   let start: string | undefined
   for (const record of inOrder.filter(({ class_on }) => class_on < from)) {
     const its = starts.findLast((day) => day <= record.class_on)
-    if (!month || (starts.length ? its !== start : record.status === 'present' && month.taken >= size)) month = open('earlier')
+    if (!month || (starts.length ? its !== start : record.status !== 'cancelled' && month.taken >= size)) month = open('earlier')
     start = its
     put(month, record)
   }
+
+  // These were complete, so what has no entry was a class without a date.
+  if (starts.length) for (const past of months) past.undated = Math.max(0, size - past.taken)
 
   const fees = dues.filter((due) => due.round > 0 && due.due_on && due.due_on >= from).sort((a, b) => a.round - b.round)
   let current = open('running', student.classes_before)
   for (const record of inOrder.filter(({ class_on }) => class_on >= from)) {
     if (current.state === 'complete') current = open('running')
     put(current, record)
-    if (record.status !== 'present' || current.taken < size) continue
+    if (record.status === 'cancelled' || current.taken < size) continue
     current.state = 'complete'
     current.due = fees.shift()
   }

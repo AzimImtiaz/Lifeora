@@ -11,8 +11,8 @@ import type { Attendance, ClassCount, Due, Payment, Schedule, Student } from './
 import { MonthHistory } from './MonthHistory'
 import { classMonths, monthName } from './months'
 import { DueList, PaymentList } from './fees-ui'
-import { DueForm, PaymentForm, ScheduleForm, StudentForm } from './forms'
-import { WEEKDAYS, feeText, shortTime } from './shared'
+import { DueForm, NotesForm, PaymentForm, ScheduleForm, StudentForm } from './forms'
+import { STATUS_LABELS, WEEKDAYS, feeText, shortTime } from './shared'
 import { sum } from '../lib/amounts'
 import { useTuition } from './TuitionLayout'
 
@@ -85,7 +85,6 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
     ['Address', student.address],
     [student.fee_classes ? 'Fee' : 'Monthly fee', student.monthly_fee ? (student.fee_classes ? feeText(student) || null : `${formatMoney(student.monthly_fee, student.currency)}, due on day ${student.fee_due_day}`) : null],
     ['Joined', student.joined_on && formatDate(student.joined_on)],
-    ['Notes', student.notes || null],
   ]
   const filled = details.filter(([, value]) => value)
 
@@ -169,6 +168,10 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
           )}
         </Card>
 
+        <Card title="Notes">
+          <NotesForm notes={student.notes} onSave={(notes) => done(api.updateStudent(student.id, { notes }))} />
+        </Card>
+
         <Card
           title="Weekly classes"
           aside={
@@ -212,23 +215,24 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
         <Card
           title="Fees"
           aside={
-            <ModalButton className="small-button" label="Add fee" title="Add monthly fee">
-              {(close) => <DueForm student={student} today={today} onSave={(input) => done(api.addDue({ ...input, student_id: student.id }), close)} />}
-            </ModalButton>
-          }
-        >
-          {dues.length ? <DueList single dues={dues} byId={byId} today={today} onChange={onChange} /> : <p className="muted">No fees charged yet.</p>}
-        </Card>
-
-        <Card
-          title="Payments"
-          aside={
             <ModalButton className="small-button" label="Record payment" title={`Payment from ${student.name}`}>
               {(close) => <PaymentForm students={[student]} amount={balance > 0 ? balance : (student.monthly_fee ?? undefined)} today={today} onSave={(input) => done(api.addPayment(input), close)} />}
             </ModalButton>
           }
         >
-          {payments.length ? <PaymentList single payments={payments} byId={byId} today={today} onChange={onChange} /> : <p className="muted">No payments yet.</p>}
+          {dues.length > 0 && <DueList single dues={dues} byId={byId} today={today} onChange={onChange} />}
+          {payments.length > 0 && (
+            <>
+              <h3>Received</h3>
+              <PaymentList single payments={payments} byId={byId} today={today} onChange={onChange} />
+            </>
+          )}
+          {!dues.length && !payments.length && <p className="muted">{student.fee_classes ? `The fee appears here after ${student.fee_classes} classes.` : 'No fees or payments yet.'}</p>}
+          {!student.fee_classes && (
+            <ModalButton className="button spaced" label="Add fee" title="Add monthly fee">
+              {(close) => <DueForm student={student} today={today} onSave={(input) => done(api.addDue({ ...input, student_id: student.id }), close)} />}
+            </ModalButton>
+          )}
         </Card>
 
         <Card title="Attendance history" aside={held.length > 0 && <span className="muted">{`${present} of ${held.length} attended`}</span>}>
@@ -244,7 +248,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
                     </Link>
                     <span>{record.starts_at ? shortTime(record.starts_at) : 'Extra class'}</span>
                   </div>
-                  <span className={record.status === 'absent' ? 'status-text late' : 'status-text'}>{{ present: 'Present', absent: 'Absent', cancelled: 'Cancelled' }[record.status]}</span>
+                  <span className={record.status === 'absent' ? 'status-text late' : 'status-text'}>{STATUS_LABELS[record.status]}</span>
                 </li>
               ))}
             </ul>

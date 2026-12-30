@@ -3,9 +3,8 @@ import { Link } from 'react-router'
 import { formatDate, formatMoney } from '../lib/format'
 import type { Student } from './api'
 import { monthName, type ClassMonth } from './months'
-import { shortTime } from './shared'
+import { shortTime, STATUS_LABELS } from './shared'
 
-const STATUS = { present: '', absent: 'Absent', cancelled: 'Cancelled' }
 const short = (day: string) => formatDate(day, { day: 'numeric', month: 'short' })
 
 function period({ records, state }: ClassMonth) {
@@ -20,7 +19,8 @@ export function MonthHistory({ months, student }: { months: ClassMonth[]; studen
     <div className="months">
       {months.map((month) => {
         const { number, records, undated, taken, state, due } = month
-        const count = state === 'earlier' ? `${taken} ${taken === 1 ? 'class' : 'classes'}` : `${taken} / ${state === 'running' ? student.fee_classes : taken}`
+        const all = state === 'earlier' ? taken + undated : taken
+        const count = state === 'earlier' && all !== student.fee_classes ? `${all} ${all === 1 ? 'class' : 'classes'}` : `${all} / ${student.fee_classes}`
         const unpaid = due && due.outstanding > 0
         return (
           <details key={number} open={state === 'running'}>
@@ -41,12 +41,12 @@ export function MonthHistory({ months, student }: { months: ClassMonth[]; studen
                   <li key={record.id}>
                     <span className="place">{record.place ?? ''}</span>
                     <Link to={`/tuition/attendance?day=${record.class_on}`}>{formatDate(record.class_on)}</Link>
-                    <span className="muted">{[record.starts_at && shortTime(record.starts_at), STATUS[record.status]].filter(Boolean).join(' · ')}</span>
+                    <span className="muted">{[record.starts_at && shortTime(record.starts_at), record.status !== 'present' && STATUS_LABELS[record.status]].filter(Boolean).join(' · ')}</span>
                   </li>
                 ))}
               </ul>
             )}
-            {undated > 0 && <p className="muted">{`The count starts at ${undated}: ${undated === 1 ? 'one class has' : `${undated} classes have`} no date of ${undated === 1 ? 'its' : 'their'} own.`}</p>}
+            {undated > 0 && <p className="muted">{`${undated} more ${undated === 1 ? 'class counts' : 'classes count'} without a date: cancelled by the student, or a second one on the same day.`}</p>}
           </details>
         )
       })}
