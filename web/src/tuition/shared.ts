@@ -12,6 +12,15 @@ export interface ClassRow {
   record?: Attendance
 }
 
+/** The planned classes first, then a line for every other active student, so a class can be ticked without a timetable. */
+export function everyoneOn(day: string, students: Student[], schedules: Schedule[], records: Attendance[]): ClassRow[] {
+  const rows = classesOn(day, students, schedules, records)
+  const listed = new Set(rows.map((row) => row.student.id))
+  const others = students.filter((student) => student.active && !listed.has(student.id) && !(student.joined_on && student.joined_on > day))
+  const byTime = (row: ClassRow) => shortTime(row.starts_at) || '99'
+  return [...rows, ...others.map((student) => ({ key: `${student.id} `, student, starts_at: null }))].sort((a, b) => byTime(a).localeCompare(byTime(b)) || a.student.name.localeCompare(b.student.name))
+}
+
 /** The day's planned classes, plus anything recorded outside the current schedule. */
 export function classesOn(day: string, students: Student[], schedules: Schedule[], records: Attendance[]): ClassRow[] {
   const byId = new Map(students.map((student) => [student.id, student]))

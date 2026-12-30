@@ -44,7 +44,7 @@ export function AttendancePage() {
       <RemoteView remote={remote}>
         {({ students, schedules }) => (
           <Card title={formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}>
-            <ClassList key={day} day={day} students={students} schedules={schedules} allowExtra />
+            <ClassList key={day} day={day} students={students} schedules={schedules} />
           </Card>
         )}
       </RemoteView>

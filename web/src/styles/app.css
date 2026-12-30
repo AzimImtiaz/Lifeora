@@ -2403,3 +2403,48 @@ input[readonly] {
 .section-order + .sr-only + .button {
   margin-top: 16px;
 }
+
+/* Attendance: the whole line is the button. */
+.ticks > li {
+  padding: 0;
+}
+.ticks button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.ticks button:disabled {
+  opacity: 1;
+}
+.ticks strong {
+  flex: 1;
+}
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+}
+.records .tick svg {
+  width: 16px;
+  height: 16px;
+  color: var(--on-accent);
+  opacity: 0;
+}
+[aria-pressed='true'] > .tick {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+[aria-pressed='true'] > .tick svg {
+  opacity: 1;
+}

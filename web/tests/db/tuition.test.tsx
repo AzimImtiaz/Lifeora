@@ -117,6 +117,7 @@ describe('schedule and attendance', () => {
     await student({ name: 'Omar' })
     await add('class_schedules', { student_id: id, weekday: 0, starts_at: '17:30', minutes: 60 })
     await openApp(server, '/tuition', AMINA)
+    await press('Mark as absent or cancelled')
     const group = await screen.findByRole('group', { name: 'Attendance for Nadia at 17:30' })
     await press('Present', group)
     await waitFor(() => expect(within(group).getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true'))
@@ -127,7 +128,7 @@ describe('schedule and attendance', () => {
     await waitFor(async () => expect(await rows('select 1 from public.attendance')).toEqual([]))
 
     await userEvent.click(within(screen.getByRole('navigation', { name: 'Tuition' })).getByRole('link', { name: 'Attendance' }))
-    await userEvent.selectOptions(await screen.findByLabelText('Record an extra class for'), 'Omar')
+    await press('Mark as absent or cancelled')
     const extra = await screen.findByRole('group', { name: 'Attendance for Omar' })
     await press('Cancelled', extra)
     await waitFor(async () => expect(await rows('select status, starts_at from public.attendance')).toEqual([{ status: 'cancelled', starts_at: null }]))
@@ -140,9 +141,45 @@ describe('schedule and attendance', () => {
     expect(screen.getByRole('group', { name: 'Attendance for Nadia at 17:30' })).toBeVisible()
     expect(choice()).toBeNull()
 
+    // Any other day has everybody too, without a timetable.
     await press('Previous day')
-    expect(await screen.findByText('No classes are scheduled.')).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Class with Omar' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('heading', { name: /^Saturday.* 26 December 2026$/ })).toBeVisible()
+  })
+
+  it('shows every student of today, and one tick records the class', async () => {
+    for (const name of ['Omar', 'Tasnim']) await student({ name })
+    await student({ name: 'Left', active: false })
+    await student({ name: 'Later', joined_on: '2027-01-05' })
+    const id = await student()
+    await add('class_schedules', { student_id: id, weekday: 0, starts_at: '17:30', minutes: 60 })
+    await openApp(server, '/tuition/attendance', AMINA)
+    expect(await screen.findByText('Tick everyone who had a class.')).toBeVisible()
+    const ticks = () => screen.getAllByRole('button', { name: /^Class with/ })
+    expect(ticks().map((tick) => tick.getAttribute('aria-label'))).toEqual(['Class with Nadia at 17:30', 'Class with Omar', 'Class with Tasnim'])
+
+    // Two in a row, without waiting for the first.
+    await userEvent.click(screen.getByRole('button', { name: 'Class with Omar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Class with Nadia at 17:30' }))
+    expect(screen.getByText('2 classes taken')).toBeVisible()
+    const saved = () => rows("select s.name, a.status, a.class_on::text, a.starts_at::text from public.attendance a join public.students s on s.id = a.student_id order by s.name")
+    await waitFor(async () =>
+      expect(await saved()).toEqual([
+        { name: 'Nadia', status: 'present', class_on: '2026-12-27', starts_at: '17:30:00' },
+        { name: 'Omar', status: 'present', class_on: '2026-12-27', starts_at: null },
+      ]),
+    )
+    // A second tap takes it back.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Class with Omar' })).toBeEnabled())
+    await userEvent.click(screen.getByRole('button', { name: 'Class with Omar' }))
+    await waitFor(async () => expect(await saved()).toHaveLength(1))
+    await waitFor(() => expect(screen.getByText('1 class taken')).toBeVisible())
+
+    // What could not be saved does not look saved.
+    server.auth.state.offline = true
+    await userEvent.click(screen.getByRole('button', { name: 'Class with Tasnim' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/^Tasnim: /)
+    expect(screen.getByRole('button', { name: 'Class with Tasnim' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
 

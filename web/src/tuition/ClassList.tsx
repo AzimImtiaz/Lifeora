@@ -1,8 +1,9 @@
+import { Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { RemoteView } from '../components/RemoteView'
 import { useRemote, userMessage } from '../lib/useRemote'
 import type { AttendanceStatus, Schedule, Student } from './api'
-import { classesOn, shortTime } from './shared'
+import { everyoneOn, shortTime, type ClassRow } from './shared'
 import { useTuition } from './TuitionLayout'
 
 const STATUSES: { value: AttendanceStatus; label: string }[] = [
@@ -11,11 +12,17 @@ const STATUSES: { value: AttendanceStatus; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-export function ClassList({ day, students, schedules, allowExtra = false }: { day: string; students: Student[]; schedules: Schedule[]; allowExtra?: boolean }) {
+const LABELS = Object.fromEntries(STATUSES.map(({ value, label }) => [value, label])) as Record<AttendanceStatus, string>
+
+/** Every student of the day with one tick. Being absent, a cancelled class and a second class are one step further away. */
+export function ClassList({ day, students, schedules }: { day: string; students: Student[]; schedules: Schedule[] }) {
   const api = useTuition()
   const records = useRemote(useCallback(() => api.attendanceOn(day), [api, day]))
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string>()
+  const [more, setMore] = useState(false)
+  /** Ticks that were just changed. They show at once, so several students can be ticked without waiting for each. */
+  const [wanted, setWanted] = useState<Record<string, boolean>>({})
 
   const save = async (work: () => Promise<void>) => {
     setBusy(true)
@@ -30,21 +37,69 @@ export function ClassList({ day, students, schedules, allowExtra = false }: { da
     }
   }
 
+  const tick = async ({ key, student, starts_at, record }: ClassRow, on: boolean) => {
+    const want = (value: boolean) => setWanted((all) => ({ ...all, [key]: value }))
+    want(on)
+    setFailure(undefined)
+    try {
+      if (on) await api.mark({ student_id: student.id, class_on: day, starts_at, status: 'present' })
+      else if (record) await api.unmark(record.id)
+      records.reload()
+    } catch (error) {
+      want(!on)
+      setFailure(`${student.name}: ${userMessage(error)}`)
+    }
+  }
+
   return (
     <RemoteView remote={records}>
       {(marked) => {
-        const rows = classesOn(day, students, schedules, marked)
-        // One extra class a day for each student, next to the planned ones.
-        const others = students.filter((student) => student.active && !rows.some((row) => row.student.id === student.id && !row.starts_at))
+        const rows = everyoneOn(day, students, schedules, marked)
+        // One extra class a day for each student who has a planned one.
+        const others = students.filter((student) => student.active && rows.some((row) => row.student.id === student.id) && !rows.some((row) => row.student.id === student.id && !row.starts_at))
+        const isOn = (row: ClassRow) => wanted[row.key] ?? row.record?.status === 'present'
+        const detail = ({ starts_at, minutes, student, record }: ClassRow) =>
+          [starts_at ? shortTime(starts_at) : schedules.some((plan) => plan.student_id === student.id) && 'Extra class', minutes && `${minutes} min`, student.subject, record && record.status !== 'present' && LABELS[record.status]]
+            .filter(Boolean)
+            .join(' · ')
+        const total = rows.filter(isOn).length
         return (
           <>
-            {rows.length ? (
+            {rows.length > 0 && !more && (
+              <>
+                <p className="muted card-line">{total ? `${total} ${total === 1 ? 'class' : 'classes'} taken` : 'Tick everyone who had a class.'}</p>
+                <ul className="records ticks">
+                  {rows.map((row) => {
+                    const on = isOn(row)
+                    return (
+                      <li key={row.key}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          aria-label={`Class with ${row.student.name}${row.starts_at ? ` at ${shortTime(row.starts_at)}` : ''}`}
+                          disabled={on !== (row.record?.status === 'present')}
+                          onClick={() => void tick(row, !on)}
+                        >
+                          <span className="tick" aria-hidden="true">
+                            <Check />
+                          </span>
+                          <strong>{row.student.name}</strong>
+                          <span className="muted">{detail(row)}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
+            )}
+            {!rows.length && <p className="muted">There is no active student on this day.</p>}
+            {rows.length > 0 && more && (
               <ul className="records">
                 {rows.map(({ key, student, starts_at, minutes, record }) => (
                   <li key={key} className="class-row">
                     <div>
                       <strong>{student.name}</strong>
-                      <span>{[starts_at ? shortTime(starts_at) : 'Extra class', minutes && `${minutes} min`, student.subject].filter(Boolean).join(' · ')}</span>
+                      <span>{detail({ key, student, starts_at, minutes })}</span>
                     </div>
                     <div className="segments" role="group" aria-label={`Attendance for ${student.name}${starts_at ? ` at ${shortTime(starts_at)}` : ''}`}>
                       {STATUSES.map(({ value, label }) => {
@@ -66,15 +121,13 @@ export function ClassList({ day, students, schedules, allowExtra = false }: { da
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="muted">No classes are scheduled.</p>
             )}
             {failure && (
               <p className="error" role="alert">
                 {failure}
               </p>
             )}
-            {allowExtra && others.length > 0 && (
+            {more && others.length > 0 && (
               <label className="extra-class">
                 Record an extra class for
                 <select
@@ -93,6 +146,18 @@ export function ClassList({ day, students, schedules, allowExtra = false }: { da
                   ))}
                 </select>
               </label>
+            )}
+            {rows.length > 0 && (
+              <button
+                className="button spaced"
+                type="button"
+                onClick={() => {
+                  setWanted({})
+                  setMore(!more)
+                }}
+              >
+                {more ? 'Back to ticks' : 'Mark as absent or cancelled'}
+              </button>
             )}
           </>
         )
