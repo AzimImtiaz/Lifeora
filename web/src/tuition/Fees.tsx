@@ -17,17 +17,28 @@ export function Fees() {
   const [notice, setNotice] = useState<{ month: string; text: string; failed?: boolean }>()
   const remote = useRemote(
     useCallback(async () => {
-      const [students, dues, unpaid, payments] = await Promise.all([api.students(), api.dues(month), api.unpaidDues(), api.payments(month)])
-      return { students, dues, payments, earlier: unpaid.filter((due) => due.month < month) }
+      const [students, unpaid] = await Promise.all([api.students(), api.unpaidDues()])
+      return { students, unpaid }
+    }, [api]),
+  )
+  /** On its own, so another month leaves the rest of the page as it is. */
+  const monthly = useRemote(
+    useCallback(async () => {
+      const [dues, payments] = await Promise.all([api.dues(month), api.payments(month)])
+      return { dues, payments }
     }, [api, month]),
   )
+  const reload = () => {
+    remote.reload()
+    monthly.reload()
+  }
 
   const charge = async () => {
     setCharging(true)
     try {
       const added = await api.chargeMonth(month)
       setNotice({ month, text: added ? `${added} ${added === 1 ? 'fee' : 'fees'} added.` : 'Every active student with a monthly fee is already charged for this month.' })
-      remote.reload()
+      reload()
     } catch (error) {
       setNotice({ month, text: userMessage(error), failed: true })
     } finally {
@@ -41,56 +52,70 @@ export function Fees() {
 
   return (
     <div className="stack">
-      <div className="toolbar">
-        <label>
-          Month
-          <input type="month" value={month.slice(0, 7)} onChange={(event) => /^\d{4}-\d{2}$/.test(event.target.value) && setMonth(`${event.target.value}-01`)} />
-        </label>
-        {!byClass && (
-          <button className="button" type="button" onClick={charge} disabled={charging}>
-            Charge monthly fees
-          </button>
-        )}
-        {remote.data && remote.data.students.length > 0 && (
-          <ModalButton className="button primary push" label="Record payment" title="Record payment">
-            {(close) => (
-              <PaymentForm
-                students={[...(remote.data?.students ?? [])].sort((a, b) => Number(b.active) - Number(a.active))}
-                today={today}
-                onSave={async (input) => {
-                  await api.addPayment(input)
-                  close()
-                  remote.reload()
-                }}
-              />
-            )}
-          </ModalButton>
-        )}
-      </div>
-      {notice?.month === month && (
-        <p className={notice.failed ? 'error' : 'notice'} role={notice.failed ? 'alert' : 'status'}>
-          {notice.text}
-        </p>
-      )}
       <RemoteView remote={remote}>
-        {({ students, dues, payments, earlier }) => {
+        {({ students, unpaid }) => {
           const byId = new Map(students.map((student) => [student.id, student]))
           const nameOf = (id: string) => byId.get(id)?.name ?? ''
-          const sorted = [...dues].sort((a, b) => nameOf(a.student_id).localeCompare(nameOf(b.student_id)))
-          const shared = { byId, today, onChange: remote.reload }
+          const shared = { byId, today, onChange: reload }
           return (
             <>
-              <Card title={`Fees for ${formatMonth(month)}`}>
-                {sorted.length ? <DueList dues={sorted} {...shared} /> : <p className="muted">{byClass ? 'No fees in this month. One is added when a student completes their classes.' : 'No fees for this month yet. “Charge monthly fees” adds one for each active student with a monthly fee.'}</p>}
+              <Card
+                title="Unpaid"
+                aside={
+                  students.length > 0 && (
+                    <ModalButton className="small-button" label="Record payment" title="Record payment">
+                      {(close) => (
+                        <PaymentForm
+                          students={[...students].sort((a, b) => Number(b.active) - Number(a.active))}
+                          today={today}
+                          onSave={async (input) => {
+                            await api.addPayment(input)
+                            close()
+                            reload()
+                          }}
+                        />
+                      )}
+                    </ModalButton>
+                  )
+                }
+              >
+                {unpaid.length ? <DueList dues={unpaid} {...shared} /> : <p className="muted">Nothing is unpaid.</p>}
               </Card>
-              {earlier.length > 0 && (
-                <Card title="Still unpaid from earlier months">
-                  <DueList dues={earlier} {...shared} />
-                </Card>
+              <div className="toolbar">
+                <label>
+                  Month
+                  <input type="month" value={month.slice(0, 7)} onChange={(event) => /^\d{4}-\d{2}$/.test(event.target.value) && setMonth(`${event.target.value}-01`)} />
+                </label>
+                {!byClass && (
+                  <button className="button" type="button" onClick={charge} disabled={charging}>
+                    Charge monthly fees
+                  </button>
+                )}
+              </div>
+              {notice?.month === month && (
+                <p className={notice.failed ? 'error' : 'notice'} role={notice.failed ? 'alert' : 'status'}>
+                  {notice.text}
+                </p>
               )}
-              <Card title={`Payments received in ${formatMonth(month)}`}>
-                {payments.length ? <PaymentList payments={payments} {...shared} /> : <p className="muted">No payments in this month.</p>}
-              </Card>
+              <RemoteView remote={monthly}>
+                {({ dues, payments }) => {
+                  const paid = dues.filter((due) => due.outstanding <= 0).sort((a, b) => nameOf(a.student_id).localeCompare(nameOf(b.student_id)))
+                  return (
+                    <>
+                    <Card title={`Paid fees, ${formatMonth(month)}`}>
+                      {paid.length ? (
+                        <DueList dues={paid} {...shared} />
+                      ) : (
+                        <p className="muted">{dues.length ? 'No fee of this month is fully paid yet.' : byClass ? 'No fees in this month. One is added when a student completes their classes.' : 'No fees for this month yet. “Charge monthly fees” adds one for each active student with a monthly fee.'}</p>
+                      )}
+                    </Card>
+                    <Card title={`Payments received in ${formatMonth(month)}`}>
+                      {payments.length ? <PaymentList payments={payments} {...shared} /> : <p className="muted">No payments in this month.</p>}
+                    </Card>
+                    </>
+                  )
+                }}
+              </RemoteView>
             </>
           )
         }}

@@ -11,7 +11,7 @@ const STATUSES = Object.entries(STATUS_LABELS) as [AttendanceStatus, string][]
 const countText = (count?: ClassCount) => count && `${count.taken} / ${count.classes}`
 
 /** Every student of the day with one tick. A cancelled class and a second one are one step further away. */
-export function ClassList({ day, students, schedules }: { day: string; students: Student[]; schedules: Schedule[] }) {
+export function ClassList({ day, students, schedules, onChange }: { day: string; students: Student[]; schedules: Schedule[]; onChange?: () => void }) {
   const api = useTuition()
   const records = useRemote(
     useCallback(async () => {
@@ -31,6 +31,7 @@ export function ClassList({ day, students, schedules }: { day: string; students:
     try {
       await work()
       records.reload()
+      onChange?.()
     } catch (error) {
       setFailure(userMessage(error))
     } finally {
@@ -46,6 +47,7 @@ export function ClassList({ day, students, schedules }: { day: string; students:
       if (on) await api.mark({ student_id: student.id, class_on: day, starts_at, status: 'present' })
       else if (record) await api.unmark(record.id)
       records.reload()
+      onChange?.()
     } catch (error) {
       want(!on)
       setFailure(`${student.name}: ${userMessage(error)}`)

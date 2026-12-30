@@ -114,6 +114,9 @@ export function createTuitionApi(client: SupabaseClient) {
     removeSchedule: (id: string) => remove('class_schedules', id),
 
     attendanceOn: (day: string) => all<Attendance>((from, to) => table('attendance').select('id, student_id, class_on, starts_at, status').eq('class_on', day).order('id').range(from, to)),
+    /** The days from one to another that have an entry. */
+    daysMarked: async (first: string, last: string) =>
+      new Set((await all<{ class_on: string }>((from, to) => table('attendance').select('class_on').gte('class_on', first).lte('class_on', last).order('id').range(from, to))).map((row) => row.class_on)),
     attendanceOf: (student: string) =>
       all<Attendance>((from, to) =>
         table('attendance').select('id, student_id, class_on, starts_at, status').eq('student_id', student).order('class_on', { ascending: false }).order('id').range(from, to),

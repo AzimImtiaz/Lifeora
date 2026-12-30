@@ -143,7 +143,9 @@ describe('schedule and attendance', () => {
     expect(choice()).toBeNull()
 
     // Any other day has everybody too, without a timetable.
-    await press('Previous day')
+    await press('Saturday 26 December')
+    expect(await screen.findByRole('button', { name: 'Sunday 27 December, has entries' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Saturday 26 December' })).toHaveAttribute('aria-pressed', 'true')
     expect(await screen.findByRole('button', { name: 'Class with Omar' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('heading', { name: /^Saturday.* 26 December 2026$/ })).toBeVisible()
   })
@@ -204,6 +206,18 @@ describe('notes', () => {
 })
 
 describe('fees and payments', () => {
+  it('takes a payment on the overview, for a fee of any month', async () => {
+    const id = await student()
+    await add('tuition_dues', { student_id: id, month: '2026-09-01', amount: 2500 })
+    await openApp(server, '/tuition', AMINA)
+    const unpaid = await card('Unpaid fees')
+    expect(within(unpaid).queryByRole('button', { name: /^(Edit|Delete)/ })).toBeNull()
+    await press('Record payment: Nadia, September 2026')
+    await submit('Payment from Nadia', {}, 'Save payment')
+    expect(await within(unpaid).findByText('Nothing is unpaid.')).toBeVisible()
+    expect(await rows('select amount::float from public.tuition_payments')).toEqual([{ amount: 2500 }])
+  })
+
   it('counts classes up to the fee, shows it as unpaid, and starts again', async () => {
     const id = await student()
     await openApp(server, `/tuition/students/${id}`, AMINA)
@@ -234,13 +248,13 @@ describe('fees and payments', () => {
     expect([...history.querySelectorAll('li')].map((line) => line.textContent)).toEqual(['220 Dec 2026', '327 Dec 2026'])
 
     await userEvent.click(tabs.getByRole('link', { name: 'Fees' }))
-    const fees = await card('Fees for December 2026')
+    const fees = await card('Unpaid')
     expect(within(fees).getByText(/^3 classes to 27 Dec 2026 · Unpaid, due 27 Dec$/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Charge monthly fees' })).toBeNull()
     expect(within(fees).queryByRole('button', { name: /^Delete fee/ })).toBeNull()
     await press('Record payment: Nadia, 3 classes to 27 Dec 2026')
     await submit('Payment from Nadia', {}, 'Save payment')
-    expect(await within(await card('Fees for December 2026')).findByText(/ · Paid$/)).toBeVisible()
+    expect(await within(await card('Paid fees, December 2026')).findByText(/ · Paid$/)).toBeVisible()
     expect(await rows('select amount::float from public.transactions')).toEqual([{ amount: 3000 }])
   })
 
@@ -252,7 +266,7 @@ describe('fees and payments', () => {
     expect(await screen.findByText('1 fee added.')).toBeVisible()
     await press('Charge monthly fees')
     expect(await screen.findByText(/already charged/)).toBeVisible()
-    const fees = await card('Fees for December 2026')
+    const fees = await card('Unpaid')
     expect(within(fees).getByText('December 2026 · Unpaid, overdue since 10 Dec')).toBeVisible()
 
     await press('Record payment: Nadia, December 2026')
@@ -263,7 +277,7 @@ describe('fees and payments', () => {
 
     await press('Edit payment: Nadia, 27 Dec 2026')
     await submit('Payment from Nadia', { 'Amount in BDT': '3000' }, 'Save payment')
-    expect(await within(fees).findByText('December 2026 · Paid')).toBeVisible()
+    expect(await within(await card('Paid fees, December 2026')).findByText('December 2026 · Paid')).toBeVisible()
     await press('Delete payment: Nadia, 27 Dec 2026')
     await submit('Delete payment', {}, 'Delete payment')
     expect(await within(fees).findByText(/Unpaid, overdue/)).toBeVisible()
@@ -274,14 +288,14 @@ describe('fees and payments', () => {
     expect(await within(fees).findByText('৳2,500')).toBeVisible()
     await press('Delete fee: Nadia, December 2026')
     await submit('Delete fee', {}, 'Delete fee')
-    expect(await within(fees).findByText(/No fees for this month yet/)).toBeVisible()
+    expect(await screen.findByText(/No fees for this month yet/)).toBeVisible()
   })
 
   it('shows earlier unpaid months, and refuses a second fee for one month', async () => {
     const id = await student()
     await add('tuition_dues', { student_id: id, month: '2026-11-01', amount: 3000, due_on: '2026-11-10' })
     const view = await openApp(server, '/tuition/fees', AMINA)
-    expect(within(await card('Still unpaid from earlier months')).getByText(/November 2026 · Unpaid/)).toBeVisible()
+    expect(within(await card('Unpaid')).getByText(/November 2026 · Unpaid/)).toBeVisible()
     view.unmount()
     await openApp(server, `/tuition/students/${id}`, AMINA)
     await press('Add fee')
@@ -337,7 +351,7 @@ describe('privacy and failures', () => {
     await userEvent.type(await screen.findByLabelText('Email'), AMINA)
     await userEvent.type(screen.getByLabelText('Password'), PASSWORD)
     await press('Sign in')
-    expect(await screen.findByRole('heading', { name: 'Fees for December 2026' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Paid fees, December 2026' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/tuition/fees')
   })
 

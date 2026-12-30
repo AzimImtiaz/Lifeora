@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { formatDate, formatMoney } from '../lib/format'
 import type { Due, Payment, Student } from './api'
@@ -22,7 +23,8 @@ function statusOf(due: Due, today: string, currency: string) {
   return { late, text: [part, date].filter(Boolean).join(', ') }
 }
 
-export function DueList({ dues, byId, today, onChange, single }: ListProps & { dues: Due[] }) {
+/** `short` leaves only Pay, and leads to the student for the rest. */
+export function DueList({ dues, byId, today, onChange, single, short }: ListProps & { dues: Due[]; short?: boolean }) {
   const api = useTuition()
   return (
     <ul className="records">
@@ -34,13 +36,19 @@ export function DueList({ dues, byId, today, onChange, single }: ListProps & { d
         return (
           <li key={due.id}>
             <div>
-              <strong>{single ? dueName(due) : student.name}</strong>
+              {short ? (
+                <Link to={`/tuition/students/${student.id}`}>
+                  <strong>{student.name}</strong>
+                </Link>
+              ) : (
+                <strong>{single ? dueName(due) : student.name}</strong>
+              )}
               <span className={late ? 'status-text late' : 'status-text'}>{single ? text : `${dueName(due)} · ${text}`}</span>
             </div>
-            <span className="amount">{formatMoney(due.amount, student.currency)}</span>
+            <span className="amount">{formatMoney(short ? due.outstanding : due.amount, student.currency)}</span>
             <div className="actions">
               {due.outstanding > 0 && (
-                <ModalButton className="small-button" label="Pay" ariaLabel={`Record payment: ${name}`} title={`Payment from ${student.name}`}>
+                <ModalButton className="button primary pay" label="Pay" ariaLabel={`Record payment: ${name}`} title={`Payment from ${student.name}`}>
                   {(close) => (
                     <PaymentForm
                       students={[student]}
@@ -55,22 +63,24 @@ export function DueList({ dues, byId, today, onChange, single }: ListProps & { d
                   )}
                 </ModalButton>
               )}
-              <ModalButton className="small-button" label="Edit" ariaLabel={`Edit fee: ${name}`} title={`Fee for ${dueName(due)}`}>
-                {(close) => (
-                  <DueForm
-                    due={due}
-                    student={student}
-                    today={today}
-                    onSave={async ({ amount, due_on }) => {
-                      await api.updateDue(due.id, { amount, due_on })
-                      close()
-                      onChange()
-                    }}
-                  />
-                )}
-              </ModalButton>
+              {!short && (
+                <ModalButton className="small-button" label="Edit" ariaLabel={`Edit fee: ${name}`} title={`Fee for ${dueName(due)}`}>
+                  {(close) => (
+                    <DueForm
+                      due={due}
+                      student={student}
+                      today={today}
+                      onSave={async ({ amount, due_on }) => {
+                        await api.updateDue(due.id, { amount, due_on })
+                        close()
+                        onChange()
+                      }}
+                    />
+                  )}
+                </ModalButton>
+              )}
               {/* The fee of a round follows the classes, so it goes when a class is taken back. */}
-              {!due.classes && (
+              {!short && !due.classes && (
                 <ConfirmButton
                   className="small-button"
                   label="Delete"

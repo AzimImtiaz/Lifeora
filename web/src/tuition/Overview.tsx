@@ -3,12 +3,11 @@ import { useCallback } from 'react'
 import { Link } from 'react-router'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
-import { formatDate, formatMoney } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { ClassList } from './ClassList'
 import { formatMonth, formatTotals, monthOf } from '../lib/amounts'
-import { dueName } from './shared'
+import { DueList } from './fees-ui'
 import { useTuition } from './TuitionLayout'
 
 export function TuitionOverview() {
@@ -37,6 +36,21 @@ export function TuitionOverview() {
         const fallback = students[0]?.currency
         return (
           <div className="stack">
+            <div className="columns">
+              <Card title="Classes today" aside={<Link to="/tuition/attendance">Other days</Link>}>
+                <ClassList day={today} students={students} schedules={schedules} onChange={remote.reload} />
+              </Card>
+              <Card title="Unpaid fees" aside={<Link to="/tuition/fees">All fees</Link>}>
+                {unpaid.length ? (
+                  <>
+                    <DueList short dues={unpaid.slice(0, 6)} byId={byId} today={today} onChange={remote.reload} />
+                    {unpaid.length > 6 && <p className="muted">{`And ${unpaid.length - 6} more under Fees.`}</p>}
+                  </>
+                ) : (
+                  <p className="muted">Nothing is unpaid.</p>
+                )}
+              </Card>
+            </div>
             <Card title={formatMonth(month)}>
               <dl className="summary">
                 <div>
@@ -57,33 +71,6 @@ export function TuitionOverview() {
                 </div>
               </dl>
             </Card>
-            <div className="columns">
-              <Card title="Classes today" aside={<Link to="/tuition/attendance">Attendance</Link>}>
-                <ClassList day={today} students={students} schedules={schedules} />
-              </Card>
-              <Card title="Unpaid fees" aside={<Link to="/tuition/fees">All fees</Link>}>
-                {unpaid.length ? (
-                  <ul className="records">
-                    {unpaid.slice(0, 6).map((due) => (
-                      <li key={due.id}>
-                        <div>
-                          <Link to={`/tuition/students/${due.student_id}`}>
-                            <strong>{byId.get(due.student_id)?.name}</strong>
-                          </Link>
-                          <span className={due.due_on && due.due_on < today ? 'status-text late' : 'status-text'}>
-                            {dueName(due)}
-                            {due.due_on && `, ${due.due_on < today ? 'overdue since' : 'due'} ${formatDate(due.due_on, { day: 'numeric', month: 'short' })}`}
-                          </span>
-                        </div>
-                        <span className="amount">{formatMoney(due.outstanding, currencyOf(due.student_id))}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">Nothing is unpaid.</p>
-                )}
-              </Card>
-            </div>
           </div>
         )
       }}

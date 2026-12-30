@@ -33,18 +33,23 @@ export function Students() {
         return (
           <div className="stack">
             <div className="toolbar">
-              <label>
-                Search
-                <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, subject or phone" />
-              </label>
-              <label>
-                Show
-                <select value={show} onChange={(event) => setShow(event.target.value)}>
-                  <option value="active">Active</option>
-                  <option value="archived">Archived</option>
-                  <option value="all">All</option>
-                </select>
-              </label>
+              {/* A short list needs no filter. */}
+              {(students.length > 6 || students.some((student) => !student.active)) && (
+                <>
+                  <label>
+                    Search
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, subject or phone" />
+                  </label>
+                  <label>
+                    Show
+                    <select value={show} onChange={(event) => setShow(event.target.value)}>
+                      <option value="active">Active</option>
+                      <option value="archived">Archived</option>
+                      <option value="all">All</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <ModalButton
                 className="button primary push"
                 title="Add student"
@@ -65,7 +70,7 @@ export function Students() {
                     const owed = balances.get(student.id) ?? 0
                     const count = counts.get(student.id)
                     return (
-                      <li key={student.id}>
+                      <li key={student.id} className="tap">
                         <div>
                           <Link to={`/tuition/students/${student.id}`}>
                             <strong>{student.name}</strong>
@@ -73,6 +78,11 @@ export function Students() {
                           <span>
                             {[student.subject, count && `${count.taken} / ${count.classes} classes`, feeText(student), !student.active && 'Archived'].filter(Boolean).join(' · ') || 'No details yet'}
                           </span>
+                          {count && (
+                            <div className="track" aria-hidden="true">
+                              <div className="fill" style={{ width: `${(count.taken / count.classes) * 100}%` }} />
+                            </div>
+                          )}
                         </div>
                         <span className={owed > 0 ? 'amount' : 'status-text'}>
                           {owed > 0 ? `${formatMoney(owed, student.currency)} unpaid` : owed < 0 ? `${formatMoney(-owed, student.currency)} in advance` : 'Nothing unpaid'}

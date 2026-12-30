@@ -2515,3 +2515,70 @@ input[readonly] {
 .months li .muted {
   margin-inline-start: auto;
 }
+/* Tuition: the last seven days, with a dot on days that have entries. */
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 72px));
+  gap: 6px;
+}
+.day-strip button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+.day-strip span {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale));
+}
+.day-strip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.day-strip i.on {
+  background: var(--accent);
+}
+.day-strip [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* The whole row opens the page of the student. */
+.records li.tap {
+  position: relative;
+}
+.records li.tap a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.records .tap .track {
+  max-width: 180px;
+  margin-top: 8px;
+}
+.button.pay {
+  min-height: 40px;
+  padding: 0 18px;
+}
+.more summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+.more > div {
+  display: grid;
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .tabs {
+    gap: 0;
+  }
+  .tabs a {
+    padding-inline: 8px;
+  }
+}

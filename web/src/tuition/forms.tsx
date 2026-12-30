@@ -10,6 +10,7 @@ const orNull = (value: string | undefined) => value?.trim() || null
 
 export function StudentForm({ student, currency, currencyLocked, today, onSave }: { student?: Student; currency: string; currencyLocked?: boolean; today: string; onSave: (input: StudentInput) => Promise<void> }) {
   const [perClass, setPerClass] = useState(Boolean(student?.fee_classes))
+  const [more, setMore] = useState(Boolean(student && [student.phone, student.email, student.guardian_name, student.guardian_phone, student.address].some(Boolean)))
   const whole = (value: string | undefined, least: number, most: number) => /^\d{1,3}$/.test(value?.trim() ?? '') && Number(value) >= least && Number(value) <= most
   return (
     <Form
@@ -52,15 +53,6 @@ export function StudentForm({ student, currency, currencyLocked, today, onSave }
         <>
           <Field label="Name" name="name" maxLength={200} defaultValue={student?.name} error={errors.name} />
           <Field label="Subject or class" name="subject" maxLength={200} defaultValue={student?.subject ?? ''} />
-          <div className="field-row">
-            <Field label="Phone" name="phone" type="tel" maxLength={200} defaultValue={student?.phone ?? ''} />
-            <Field label="Email" name="email" type="email" maxLength={254} defaultValue={student?.email ?? ''} error={errors.email} />
-          </div>
-          <div className="field-row">
-            <Field label="Guardian name" name="guardian_name" maxLength={200} defaultValue={student?.guardian_name ?? ''} />
-            <Field label="Guardian phone" name="guardian_phone" type="tel" maxLength={200} defaultValue={student?.guardian_phone ?? ''} />
-          </div>
-          <Field label="Address" name="address" maxLength={200} defaultValue={student?.address ?? ''} />
           <Select label="Fee is for" name="fee_for" value={perClass ? 'classes' : 'month'} onChange={(event) => setPerClass(event.target.value === 'classes')}>
             <option value="month">A month</option>
             <option value="classes">A number of classes</option>
@@ -93,12 +85,24 @@ export function StudentForm({ student, currency, currencyLocked, today, onSave }
               />
             </>
           )}
+          {!perClass && <Field label="Fee due day of the month" name="fee_due_day" inputMode="numeric" defaultValue={student?.fee_due_day ?? 10} error={errors.fee_due_day} />}
+          <details className="more" open={more || Boolean(errors.email)} onToggle={(event) => setMore(event.currentTarget.open)}>
+            <summary>Phone, guardian and other details</summary>
+            <div>
           <div className="field-row">
-            {!perClass && <Field label="Fee due day of the month" name="fee_due_day" inputMode="numeric" defaultValue={student?.fee_due_day ?? 10} error={errors.fee_due_day} />}
-            <Field label="Joined on" name="joined_on" type="date" defaultValue={student?.joined_on ?? ''} />
+            <Field label="Phone" name="phone" type="tel" maxLength={200} defaultValue={student?.phone ?? ''} />
+            <Field label="Email" name="email" type="email" maxLength={254} defaultValue={student?.email ?? ''} error={errors.email} />
           </div>
+          <div className="field-row">
+            <Field label="Guardian name" name="guardian_name" maxLength={200} defaultValue={student?.guardian_name ?? ''} />
+            <Field label="Guardian phone" name="guardian_phone" type="tel" maxLength={200} defaultValue={student?.guardian_phone ?? ''} />
+          </div>
+          <Field label="Address" name="address" maxLength={200} defaultValue={student?.address ?? ''} />
+          <Field label="Joined on" name="joined_on" type="date" defaultValue={student?.joined_on ?? ''} />
           {/* Later they are changed on the student's page. */}
           {!student && <TextArea label="Notes" name="notes" maxLength={10000} />}
+            </div>
+          </details>
         </>
       )}
     </Form>

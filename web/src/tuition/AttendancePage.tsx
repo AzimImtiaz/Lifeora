@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
 import { RemoteView } from '../components/RemoteView'
@@ -22,19 +21,29 @@ export function AttendancePage() {
       return { students, schedules }
     }, [api]),
   )
+  // The last seven days, or the week that ends on an older or later day.
+  const last = day <= today && day > addDays(today, -7) ? today : day
+  const marked = useRemote(useCallback(() => api.daysMarked(addDays(last, -6), last), [api, last]))
+  const week = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(last, -back))
   return (
     <div className="stack">
+      <div className="day-strip" role="group" aria-label="Day">
+        {week.map((date) => {
+          const has = marked.data?.has(date)
+          return (
+            <button key={date} type="button" aria-pressed={date === day} aria-label={`${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${has ? ', has entries' : ''}`} onClick={() => go(date)}>
+              <span>{date === today ? 'Today' : formatDate(date, { weekday: 'short' })}</span>
+              <strong>{Number(date.slice(8))}</strong>
+              <i className={has ? 'on' : undefined} />
+            </button>
+          )
+        })}
+      </div>
       <div className="toolbar">
-        <button className="button" type="button" onClick={() => go(addDays(day, -1))} aria-label="Previous day">
-          <ChevronLeft aria-hidden="true" />
-        </button>
         <label>
-          Day
+          Another day
           <input type="date" value={day} onChange={(event) => go(event.target.value)} />
         </label>
-        <button className="button" type="button" onClick={() => go(addDays(day, 1))} aria-label="Next day">
-          <ChevronRight aria-hidden="true" />
-        </button>
         {day !== today && (
           <button className="button" type="button" onClick={() => go(today)}>
             Today
@@ -44,7 +53,7 @@ export function AttendancePage() {
       <RemoteView remote={remote}>
         {({ students, schedules }) => (
           <Card title={formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}>
-            <ClassList key={day} day={day} students={students} schedules={schedules} />
+            <ClassList key={day} day={day} students={students} schedules={schedules} onChange={marked.reload} />
           </Card>
         )}
       </RemoteView>

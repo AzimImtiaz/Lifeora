@@ -101,31 +101,6 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
               <StudentForm student={student} currency={student.currency} today={today} currencyLocked={dues.length + payments.length > 0} onSave={(input) => done(api.updateStudent(student.id, input), close)} />
             )}
           </ModalButton>
-          {student.active ? (
-            <ConfirmButton
-              label="Archive"
-              title="Archive student"
-              message={`${student.name} will leave the class list and will not be charged new monthly fees. All history is kept, and you can restore them later.`}
-              onConfirm={() => done(api.updateStudent(student.id, { active: false }))}
-            />
-          ) : (
-            <ConfirmButton
-              label="Restore"
-              title="Restore student"
-              message={`${student.name} will be back on the class list, with fees as before.`}
-              onConfirm={() => done(api.updateStudent(student.id, { active: true }))}
-            />
-          )}
-          <ConfirmButton
-            label="Delete"
-            className="button danger"
-            title="Delete student"
-            message={`This permanently deletes ${student.name} with their schedule, attendance, fees and payments, including the income entries in Money. To keep the history, archive them instead.`}
-            onConfirm={async () => {
-              await api.removeStudent(student.id)
-              await navigate('/tuition/students', { replace: true })
-            }}
-          />
         </div>
       </div>
 
@@ -150,21 +125,57 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
             <dd>{held.length ? `${Math.round((present / held.length) * 100)}%` : 'None yet'}</dd>
           </div>
         </dl>
+        {balance > 0 && (
+          <ModalButton className="button primary spaced" label="Record payment" title={`Payment from ${student.name}`}>
+            {(close) => <PaymentForm students={[student]} amount={balance} today={today} onSave={(input) => done(api.addPayment(input), close)} />}
+          </ModalButton>
+        )}
       </Card>
 
       <div className="columns">
-        <Card title="Profile">
-          {filled.length ? (
-            <dl className="summary details">
-              {filled.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
+        <Card title="Attendance history" aside={held.length > 0 && <span className="muted">{`${present} of ${held.length} attended`}</span>}>
+          {months.length ? (
+            <MonthHistory months={months} student={student} />
+          ) : attendance.length ? (
+            <ul className="records">
+              {attendance.slice(0, 30).map((record) => (
+                <li key={record.id}>
+                  <div>
+                    <Link to={`/tuition/attendance?day=${record.class_on}`}>
+                      <strong>{formatDate(record.class_on)}</strong>
+                    </Link>
+                    <span>{record.starts_at ? shortTime(record.starts_at) : 'Extra class'}</span>
+                  </div>
+                  <span className={record.status === 'absent' ? 'status-text late' : 'status-text'}>{STATUS_LABELS[record.status]}</span>
+                </li>
               ))}
-            </dl>
+            </ul>
           ) : (
-            <p className="muted">No details yet. Use Edit to add contact information and a monthly fee.</p>
+            <p className="muted">No attendance taken yet.</p>
+          )}
+          {!months.length && attendance.length > 30 && <p className="muted">Showing the latest 30 of {attendance.length} classes.</p>}
+        </Card>
+
+        <Card
+          title="Fees"
+          aside={
+            balance <= 0 && <ModalButton className="small-button" label="Record payment" title={`Payment from ${student.name}`}>
+              {(close) => <PaymentForm students={[student]} amount={student.monthly_fee ?? undefined} today={today} onSave={(input) => done(api.addPayment(input), close)} />}
+            </ModalButton>
+          }
+        >
+          {dues.length > 0 && <DueList single dues={dues} byId={byId} today={today} onChange={onChange} />}
+          {payments.length > 0 && (
+            <>
+              <h3>Received</h3>
+              <PaymentList single payments={payments} byId={byId} today={today} onChange={onChange} />
+            </>
+          )}
+          {!dues.length && !payments.length && <p className="muted">{student.fee_classes ? `The fee appears here after ${student.fee_classes} classes.` : 'No fees or payments yet.'}</p>}
+          {!student.fee_classes && (
+            <ModalButton className="button spaced" label="Add fee" title="Add monthly fee">
+              {(close) => <DueForm student={student} today={today} onSave={(input) => done(api.addDue({ ...input, student_id: student.id }), close)} />}
+            </ModalButton>
           )}
         </Card>
 
@@ -212,52 +223,51 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
           )}
         </Card>
 
-        <Card
-          title="Fees"
-          aside={
-            <ModalButton className="small-button" label="Record payment" title={`Payment from ${student.name}`}>
-              {(close) => <PaymentForm students={[student]} amount={balance > 0 ? balance : (student.monthly_fee ?? undefined)} today={today} onSave={(input) => done(api.addPayment(input), close)} />}
-            </ModalButton>
-          }
-        >
-          {dues.length > 0 && <DueList single dues={dues} byId={byId} today={today} onChange={onChange} />}
-          {payments.length > 0 && (
-            <>
-              <h3>Received</h3>
-              <PaymentList single payments={payments} byId={byId} today={today} onChange={onChange} />
-            </>
-          )}
-          {!dues.length && !payments.length && <p className="muted">{student.fee_classes ? `The fee appears here after ${student.fee_classes} classes.` : 'No fees or payments yet.'}</p>}
-          {!student.fee_classes && (
-            <ModalButton className="button spaced" label="Add fee" title="Add monthly fee">
-              {(close) => <DueForm student={student} today={today} onSave={(input) => done(api.addDue({ ...input, student_id: student.id }), close)} />}
-            </ModalButton>
-          )}
-        </Card>
-
-        <Card title="Attendance history" aside={held.length > 0 && <span className="muted">{`${present} of ${held.length} attended`}</span>}>
-          {months.length ? (
-            <MonthHistory months={months} student={student} />
-          ) : attendance.length ? (
-            <ul className="records">
-              {attendance.slice(0, 30).map((record) => (
-                <li key={record.id}>
-                  <div>
-                    <Link to={`/tuition/attendance?day=${record.class_on}`}>
-                      <strong>{formatDate(record.class_on)}</strong>
-                    </Link>
-                    <span>{record.starts_at ? shortTime(record.starts_at) : 'Extra class'}</span>
-                  </div>
-                  <span className={record.status === 'absent' ? 'status-text late' : 'status-text'}>{STATUS_LABELS[record.status]}</span>
-                </li>
+        <Card title="Profile">
+          {filled.length ? (
+            <dl className="summary details">
+              {filled.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           ) : (
-            <p className="muted">No attendance taken yet.</p>
+            <p className="muted">No details yet. Use Edit to add contact information and a monthly fee.</p>
           )}
-          {!months.length && attendance.length > 30 && <p className="muted">Showing the latest 30 of {attendance.length} classes.</p>}
         </Card>
       </div>
+
+      <Card title={student.active ? 'Archive or delete' : 'Restore or delete'}>
+        <div className="actions">
+          {student.active ? (
+            <ConfirmButton
+              label="Archive"
+              title="Archive student"
+              message={`${student.name} will leave the class list and will not be charged new monthly fees. All history is kept, and you can restore them later.`}
+              onConfirm={() => done(api.updateStudent(student.id, { active: false }))}
+            />
+          ) : (
+            <ConfirmButton
+              label="Restore"
+              title="Restore student"
+              message={`${student.name} will be back on the class list, with fees as before.`}
+              onConfirm={() => done(api.updateStudent(student.id, { active: true }))}
+            />
+          )}
+          <ConfirmButton
+            label="Delete"
+            className="button danger"
+            title="Delete student"
+            message={`This permanently deletes ${student.name} with their schedule, attendance, fees and payments, including the income entries in Money. To keep the history, archive them instead.`}
+            onConfirm={async () => {
+              await api.removeStudent(student.id)
+              await navigate('/tuition/students', { replace: true })
+            }}
+          />
+        </div>
+      </Card>
     </>
   )
 }
