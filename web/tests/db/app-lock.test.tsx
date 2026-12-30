@@ -37,7 +37,7 @@ vi.mock('@capacitor/app', () => ({
     },
   },
 }))
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ hide: ({ hidden }: { hidden: boolean }) => Promise.resolve(void phone.hidden.push(hidden)) }) }))
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ hide: ({ hidden }: { hidden: boolean }) => Promise.resolve(void phone.hidden.push(hidden)), choose: () => Promise.resolve() }) }))
 vi.mock('../../src/native', async (load) => ({ ...(await load<object>()), isNative: () => true }))
 
 const EMAIL = 'amina@example.test'
