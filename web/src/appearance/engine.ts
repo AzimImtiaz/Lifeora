@@ -23,7 +23,7 @@ const TONES: Record<Exclude<Preferences['theme'], 'system' | 'custom'>, Tones> =
   warm: { bg: '#f6f1e9', surface: '#fffcf7', raised: '#efe6d9', line: '#e3d8c8', control: '#93836d', ink: '#2b241c', muted: '#6b5f50', bar: '#a3917a', danger: '#a93226' },
 }
 /** For dark and light surroundings. */
-const ACCENT_TONES: Record<Exclude<Preferences['accent'], 'custom'>, [string, string]> = {
+export const ACCENT_TONES: Record<Exclude<Preferences['accent'], 'custom'>, [string, string]> = {
   emerald: ['#7fd6a6', '#1a7549'],
   blue: ['#7db4ff', '#1d5fc4'],
   purple: ['#bda2ff', '#6a3fc9'],

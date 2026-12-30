@@ -8,7 +8,7 @@ import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
-public class MainActivity extends BridgeActivity {
+public class AppActivity extends BridgeActivity {
 
     /** The start logo never stays longer than this, whatever happens to the page. */
     private static final long LONGEST_START = 3000;
@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
             }
         );
         registerPlugin(PreviewPlugin.class);
+        registerPlugin(IconPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

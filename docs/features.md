@@ -16,9 +16,13 @@ Both are off until they are turned on in Settings, "More sections". A section th
 
 Settings, "Order of sections", moves each section up or down. The menu and the cards of the dashboard follow that order, and the first three are in the bar at the bottom of a phone. It is kept on the device.
 
+## Icon on the home screen
+
+On Android the ring of the icon takes the accent color chosen under Personalization. There is one icon for each of the seven colors, and a custom color gets the nearest one. Android changes it when the app is left (`IconPlugin.java`), and some home screens need a few seconds. The logo inside the app stays as it is.
+
 ## Opening screen
 
-The logo, the name and a turning ring show from the first moment until the first page is ready (`index.html` and `src/components/Opening.tsx`). It never holds the app back. On Android the start logo stays until this screen is drawn, for at most three seconds (`MainActivity.java`).
+The logo, the name and a turning ring show from the first moment until the first page is ready (`index.html` and `src/components/Opening.tsx`). It never holds the app back. On Android the start logo stays until this screen is drawn, for at most three seconds (`AppActivity.java`).
 
 ## Daily reminder
 

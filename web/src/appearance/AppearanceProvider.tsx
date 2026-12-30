@@ -4,6 +4,7 @@ import { UserError } from '../lib/useRemote'
 import { Backdrop } from './Backdrop'
 import { AppearanceContext, type Draft } from './context'
 import { lookOf, type Look } from './engine'
+import { chooseIcon, iconOf } from './icon'
 import { DEFAULTS, type Preferences, type SavedTheme } from './preferences'
 import { createAppearanceApi, isSavedKey, readSaved, writeSaved, type Saved } from './store'
 
@@ -139,6 +140,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   const look = useMemo(() => lookOf(prefs, systemIsLight, image !== undefined), [prefs, systemIsLight, image])
   useLayoutEffect(() => show(look), [look])
+  const icon = iconOf(prefs)
+  useEffect(() => void chooseIcon(icon), [icon])
 
   return (
     <AppearanceContext value={{ prefs, themes, save, draft, setDraft, apply, image, systemIsLight, signedIn: api !== null }}>
