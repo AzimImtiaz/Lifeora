@@ -8,9 +8,9 @@ One page with four views: week, month, quarter and year. Each has its own goals,
 
 A goal is a row in the existing `goals` table (`module` general, `metric` plan_week, plan_month, plan_quarter or plan_year), so backup, restore, offline use and deletion cover it without a database change.
 
-## Fitness and food are optional
+## Fitness, food and trackers are optional
 
-Both are off until they are turned on in Settings, "More sections". A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).
+They are off until they are turned on in Settings, "More sections". A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).
 
 ## Order of sections
 

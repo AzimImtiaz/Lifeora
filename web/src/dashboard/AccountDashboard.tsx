@@ -77,7 +77,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
   const known = useMemo(() => createMemory(client, userId, today), [client, userId, today])
   const shown = useSections()
   const { order } = useOrder()
-  const [showFitness, showFood] = [shown('fitness'), shown('food')]
+  const [showFitness, showFood, showTrackers] = [shown('fitness'), shown('food'), shown('trackers')]
   const profile = useRemote(
     useCallback(() => api.profile(), [api]),
     known.profile,
@@ -128,7 +128,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
     ),
   )
   const trackers = useRemote(
-    useCallback(() => api.trackers(), [api]),
+    useCallback(() => (showTrackers ? api.trackers() : NEVER), [api, showTrackers]),
     known.trackers,
   )
   const first = addDays(today, -6)
@@ -137,7 +137,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
     known.days,
   )
   // A section that is off is not loaded, and nothing waits for it.
-  const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), tuition, bills, trackers]
+  const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), tuition, bills, ...(showTrackers ? [trackers] : [])]
   const modules: Modules = {
     study: study.data,
     money: money.data,
@@ -146,7 +146,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
     food: showFood ? food.data : undefined,
     tuition: tuition.data,
     bills: bills.data,
-    trackers: trackers.data,
+    trackers: showTrackers ? trackers.data : undefined,
   }
   // Lists that combine modules say so when a part is missing.
   const state = remotes.some((remote) => !remote.data && !remote.error) ? 'loading' : remotes.some((remote) => !remote.data) ? 'incomplete' : 'ready'
@@ -261,11 +261,12 @@ const FIRST_STEPS = [
   ['/settings/personalization', 'Choose your theme, font and colors'],
 ] as const
 function GettingStarted() {
+  const shown = useSections()
   return (
     <Card title="Getting started" className="full">
       <p className="muted">Your account is empty. Start with whatever you need; this list disappears with your first entry.</p>
       <ul className="records">
-        {FIRST_STEPS.map(([to, text]) => (
+        {FIRST_STEPS.filter(([to]) => shown(to.slice(1))).map(([to, text]) => (
           <li key={to}>
             <Link to={to}>{text}</Link>
           </li>

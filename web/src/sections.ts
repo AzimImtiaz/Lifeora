@@ -5,6 +5,7 @@ import { readStorage, writeStorage } from './lib/storage'
 export const OPTIONAL = {
   fitness: { label: 'Fitness', summary: 'Workouts, plans and body measurements' },
   food: { label: 'Food', summary: 'Meals, calories and water' },
+  trackers: { label: 'Trackers', summary: 'Your own trackers with your own fields' },
 }
 export type OptionalSection = keyof typeof OPTIONAL
 const NAMES = Object.keys(OPTIONAL) as OptionalSection[]

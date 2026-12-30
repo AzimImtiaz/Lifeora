@@ -15,6 +15,7 @@ beforeAll(async () => {
   await server.database.insert(amina, 'workouts', { name: 'Leg day', performed_on: '2026-12-30', completed: true })
   await server.database.insert(amina, 'workout_plans', { name: 'Leg plan', weekdays: '{3}' })
   await server.database.insert(amina, 'meals', { name: 'Leg of lamb', eaten_on: '2026-12-30', meal_type: 'lunch' })
+  await server.database.insert(amina, 'trackers', { name: 'Leg pain' })
   await server.database.insert(amina, 'tasks', { title: 'Leg of the journey', due_on: '2026-12-30' })
 }, 30_000)
 beforeEach(() => {
@@ -29,18 +30,18 @@ afterEach(async () => {
 })
 const menu = () => within(screen.getByRole('navigation', { name: 'Main' }))
 
-it('starts without fitness and food, and asks the server nothing about them', async () => {
+it('starts without fitness, food and trackers, and asks the server nothing about them', async () => {
   const handle = vi.spyOn(server, 'handle')
   await openApp(server, '/', AMINA)
   await waitFor(async () => expect(within(await card('Today')).getAllByRole('listitem')).toHaveLength(1))
   expect(menu().getByRole('link', { name: 'Planner' })).toBeVisible()
-  expect(menu().queryByRole('link', { name: /Fitness|Food/ })).not.toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: /Fitness|Food/ })).not.toBeInTheDocument()
+  expect(menu().queryByRole('link', { name: /Fitness|Food|Trackers/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: /Fitness|Food|Trackers/ })).not.toBeInTheDocument()
   const week = within(await card('Last 7 days'))
   expect(await week.findByRole('rowheader', { name: 'Study time' })).toBeVisible()
   expect(week.queryByRole('rowheader', { name: /Workouts|Calories|Water/ })).not.toBeInTheDocument()
   expect(within(await card('Recent activity')).queryByText(/Leg/)).not.toBeInTheDocument()
-  expect(handle.mock.calls.map(([request]) => new URL(request.url).pathname).filter((path) => /workout|meal/.test(path))).toEqual([])
+  expect(handle.mock.calls.map(([request]) => new URL(request.url).pathname).filter((path) => /workout|meal|tracker/.test(path))).toEqual([])
 })
 
 it('comes back with every entry when turned on, and goes again', async () => {
@@ -56,12 +57,16 @@ it('comes back with every entry when turned on, and goes again', async () => {
   expect(menu().getByRole('link', { name: 'Food' })).toBeVisible()
   expect(menu().queryByRole('link', { name: 'Fitness' })).not.toBeInTheDocument()
   expect([isShown('fitness'), isShown('food'), isShown('study')]).toEqual([false, true, true])
+  await userEvent.click(screen.getByRole('checkbox', { name: /^Trackers/ }))
+  expect(menu().getByRole('link', { name: 'Trackers' })).toBeVisible()
+  await visit(router, '/')
+  expect(await within(await card('Trackers')).findByText('Leg pain')).toBeVisible()
 })
 
 it('searches only what is shown', async () => {
   await openApp(server, '/search?q=leg', AMINA)
   expect(await screen.findByText('Leg of the journey')).toBeVisible()
-  expect(screen.queryByText(/Leg day|Leg plan|Leg of lamb/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Leg day|Leg plan|Leg of lamb|Leg pain/)).not.toBeInTheDocument()
   await closeApps()
   showSection('food', true)
   await openApp(server, '/search?q=lamb', AMINA)
@@ -84,6 +89,7 @@ const names = (nav: string) =>
 const heads = () => screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
 
 it('follows the chosen order in the menu, the bottom bar and the dashboard', async () => {
+  showSection('trackers', true)
   const { router } = await openApp(server, '/settings', AMINA)
   const order = () => screen.getAllByRole('button', { name: /^Move .* up$/ }).map((button) => button.getAttribute('aria-label')?.slice(5, -3))
   await screen.findByRole('heading', { name: 'Order of sections' })
@@ -119,6 +125,7 @@ it('follows the chosen order in the menu, the bottom bar and the dashboard', asy
 })
 
 it('copes with a saved order that is old or damaged', async () => {
+  showSection('trackers', true)
   localStorage.setItem('lifeora-order', 'trackers,habits,trackers,,money')
   await openApp(server, '/settings', AMINA)
   expect(names('Main').slice(2, 8)).toEqual(['Trackers', 'Money', 'Study', 'Tasks', 'Planner', 'Tuition'])
