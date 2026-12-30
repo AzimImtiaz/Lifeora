@@ -2,7 +2,7 @@
 
 Your Life. Your System.
 
-LIFEORA is one private place for study, money, tasks, fitness, food, tuition and anything else you want to track. It is an Android app that also runs in a browser, and each account can reach only its own data.
+LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. Fitness and food can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
 
 **[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
 
@@ -28,11 +28,12 @@ Google Play is not needed, so there are also no automatic updates: new versions 
 | Module | What it does |
 |---|---|
 | Dashboard | Today's agenda, figures of every module, due bills and trackers, recent activity |
+| Planner | Goals and dates for a week, month, quarter or year |
 | Study | Subjects, chapters, planner, timer, exams, assignments, analytics |
 | Money | Income, expenses, recurring payments and subscriptions, budgets, savings, debts, reports |
 | Tasks | Projects, milestones, subtasks, files, board, calendar, reminders, reports |
-| Fitness | Plans, workouts, sets, body measurements, photos, goals, reports |
-| Food | Diary, meal plans, foods, water, daily targets, reports |
+| Fitness (off until turned on) | Plans, workouts, sets, body measurements, photos, goals, reports |
+| Food (off until turned on) | Diary, meal plans, foods, water, daily targets, reports |
 | Tuition | Students, classes, attendance, fees, payments, reports |
 | Trackers | Your own trackers with your own fields, goals and analytics |
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |

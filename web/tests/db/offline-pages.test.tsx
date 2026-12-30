@@ -46,6 +46,8 @@ it('opens every page without a connection', async () => {
   net(false)
   for (const path of [
     '/',
+    '/planner',
+    '/planner?view=year',
     '/tasks',
     '/tasks/projects',
     '/study',
@@ -126,4 +128,22 @@ it('can be turned off and on, and deleting all data leaves nothing on the device
   expect(places.size).toBeGreaterThan(20)
   await act(() => offline.forgetAll(amina, false))
   expect(places.size).toBe(0)
+})
+
+it('plans without a connection and sends the goals later', async () => {
+  await row('delete from public.goals')
+  const { router } = await open('/planner')
+  net(false)
+  await press('Add goal', await card('Goals'))
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Goal' }), 'Read one paper')
+  await press('Save goal', screen.getByRole('dialog'))
+  // The database on the device starts with the first request it answers, which takes a moment.
+  await userEvent.click(await screen.findByRole('button', { name: 'Done: Read one paper' }, { timeout: 8000 }))
+  expect(await screen.findByText('1 of 1 done')).toBeInTheDocument()
+  await visit(router, '/')
+  await visit(router, '/planner?view=month')
+  expect((await within(await card('Weeks')).findAllByText(/1 of 1 goal done/)).length).toBeGreaterThan(0)
+  expect(await row('select title from public.goals')).toEqual([])
+  net(true)
+  await waitFor(async () => expect(await row('select title, status, metric from public.goals')).toEqual([{ title: 'Read one paper', status: 'achieved', metric: 'plan_week' }]), { timeout: 8000 })
 })

@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { rangeOf, titleOf, type Period } from '../lib/period'
+import { rangeOf, titleOf, type Span } from '../lib/period'
 import { useToday } from '../lib/useToday'
 
 /** Previous, title, next, and a way back to today. */
-export function PeriodNav({ period, day, weekStartsOn, onChange }: { period: Period; day: string; weekStartsOn: number; onChange: (day: string) => void }) {
+export function PeriodNav({ period, day, weekStartsOn, onChange }: { period: Span; day: string; weekStartsOn: number; onChange: (day: string) => void }) {
   const today = useToday()
   const range = rangeOf(period, day, weekStartsOn)
   return (

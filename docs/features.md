@@ -2,6 +2,20 @@
 
 Status on 28 December 2026. "Tested" means automated tests with an imitation of the phone, and Chrome at phone size. **None of the phone features below has run on a real phone yet.**
 
+## Planner
+
+One page with four views: week, month, quarter and year. Each has its own goals, which can be ticked off, and unfinished goals of the last period can be moved to this one. The week shows every day with its tasks, study plans, classes, exams, assignments, project dates and payments. The longer views sum up the shorter periods inside them.
+
+A goal is a row in the existing `goals` table (`module` general, `metric` plan_week, plan_month, plan_quarter or plan_year), so backup, restore, offline use and deletion cover it without a database change.
+
+## Fitness and food are optional
+
+Both are off until they are turned on in Settings, "More sections". A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).
+
+## Opening screen
+
+The logo, the name and a turning ring show from the first moment until the first page is ready (`index.html` and `src/components/Opening.tsx`). It never holds the app back.
+
 ## Daily reminder
 
 Settings, Daily reminder. One notification a day with numbers only, such as "3 tasks, 1 class". Each person chooses the time and what counts.

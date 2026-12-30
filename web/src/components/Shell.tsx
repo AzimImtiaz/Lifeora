@@ -1,4 +1,4 @@
-import { ArrowUpRight, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { AppearanceProvider } from '../appearance/AppearanceProvider'
@@ -6,13 +6,13 @@ import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
 import { isNative } from '../native'
+import { useSections } from '../sections'
 import { useAssistant } from '../ai/useAssistant'
 import { useAutomaticBackup } from '../backup/useAutomaticBackup'
 import { useDailyReminder } from '../reminders/useDailyReminder'
 import { useTaskReminders } from '../tasks/reminders'
 import { WaitingBar } from '../waiting/WaitingBar'
 import { Logo, Wordmark } from './Logo'
-import { Loading } from './RemoteView'
 import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
@@ -36,12 +36,14 @@ function NavItem({ to, label, icon: Icon, count = 0 }: { to: string; label: stri
 
 function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: boolean }) {
   const { status } = useAuth()
+  const shown = useSections()
   return (
     <>
       <NavItem {...DASHBOARD} />
       {status === 'signedIn' && <NavItem to="/search" label="Search" icon={Search} />}
       <hr />
-      {MODULE_LINKS.map((link) => (
+      {status !== 'unavailable' && <NavItem to="/planner" label="Planner" icon={CalendarRange} />}
+      {MODULE_LINKS.filter((link) => shown(link.to.slice(1))).map((link) => (
         <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
       ))}
       {/* Tuition and trackers live only in the account, so they appear once accounts are set up. */}
@@ -64,8 +66,6 @@ function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: bool
   )
 }
 
-/** Shown while the code of the first page is on its way. */
-export const Opening = () => <Loading />
 
 export function Shell() {
   return (

@@ -2,7 +2,8 @@ import type { ComponentType } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { AccountsReady, RequireSignedOut, RequireSignIn } from './auth/guards'
 import { ClassicEntries } from './components/AccountModule'
-import { Opening, Shell } from './components/Shell'
+import { Opening } from './components/Opening'
+import { Shell } from './components/Shell'
 import { NotFound } from './pages/NotFound'
 import { PageError } from './pages/PageError'
 
@@ -17,6 +18,7 @@ const waiting = () => import('./waiting/WaitingPage')
 const reminder = () => import('./reminders/DailyReminderPage')
 const lock = () => import('./lock/AppLockPage')
 const search = () => import('./search/SearchPage')
+const planner = () => import('./planner/PlannerPage')
 const study = () => import('./study/pages')
 const money = () => import('./money/pages')
 const fitness = () => import('./fitness/pages')
@@ -26,7 +28,7 @@ const tuition = () => import('./tuition/pages')
 const trackers = () => import('./trackers/pages')
 
 /** Fetches the rest while the app is idle, so that pages open at once and also without a connection. */
-export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, waiting, reminder, lock, ai, search, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
+export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, waiting, reminder, lock, ai, search, planner, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
 
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => ({ lazy: async () => ({ Component: (await load())[name] }) })
 
@@ -147,6 +149,7 @@ export const routes: RouteObject[] = [
                   { path: 'account', ...page(accounts, 'Account') },
                   { path: 'settings/delete-data', ...page(accounts, 'DeleteDataPage') },
                   { path: 'search', ...page(search, 'SearchPage') },
+                  { path: 'planner', ...page(planner, 'PlannerPage') },
                   { path: 'trackers', ...page(trackers, 'Trackers') },
                   { path: 'trackers/:trackerId', ...page(trackers, 'TrackerPage') },
                   { path: 'settings/backup', ...page(backup, 'BackupPage') },

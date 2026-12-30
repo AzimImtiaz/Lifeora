@@ -1,6 +1,8 @@
 import { addDays, dateKey, formatDate, fromKey } from './format'
 
 export type Period = 'day' | 'week' | 'month' | 'year'
+/** Also three months at a time, for planning ahead. */
+export type Span = Period | 'quarter'
 export const PERIODS: Record<Period, string> = { day: 'Day', week: 'Week', month: 'Month', year: 'Year' }
 
 const startOfMonth = (day: string, months = 0) => {
@@ -8,10 +10,11 @@ const startOfMonth = (day: string, months = 0) => {
   date.setMonth(date.getMonth() + months)
   return dateKey(date)
 }
+const startOfQuarter = (day: string, quarters = 0) => startOfMonth(day, quarters * 3 - ((Number(day.slice(5, 7)) - 1) % 3))
 const startOfYear = (day: string, years = 0) => `${Number(day.slice(0, 4)) + years}-01-01`
 
 /** The first and last day of the period that contains `day`, moved by `offset` periods. */
-export function rangeOf(period: Period, day: string, weekStartsOn: number, offset = 0): { from: string; to: string } {
+export function rangeOf(period: Span, day: string, weekStartsOn: number, offset = 0): { from: string; to: string } {
   switch (period) {
     case 'day': {
       const from = addDays(day, offset)
@@ -23,14 +26,17 @@ export function rangeOf(period: Period, day: string, weekStartsOn: number, offse
     }
     case 'month':
       return { from: startOfMonth(day, offset), to: addDays(startOfMonth(day, offset + 1), -1) }
+    case 'quarter':
+      return { from: startOfQuarter(day, offset), to: addDays(startOfQuarter(day, offset + 1), -1) }
     case 'year':
       return { from: startOfYear(day, offset), to: addDays(startOfYear(day, offset + 1), -1) }
   }
 }
 
-export function titleOf(period: Period, { from, to }: { from: string; to: string }): string {
+export function titleOf(period: Span, { from, to }: { from: string; to: string }): string {
   if (period === 'day') return formatDate(from, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   if (period === 'week') return `${formatDate(from, { day: 'numeric', month: 'short' })} to ${formatDate(to)}`
+  if (period === 'quarter') return `${formatDate(from, { month: 'long' })} to ${formatDate(to, { month: 'long', year: 'numeric' })}`
   return formatDate(from, period === 'month' ? { month: 'long', year: 'numeric' } : { year: 'numeric' })
 }
 

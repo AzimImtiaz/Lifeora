@@ -94,7 +94,7 @@ export function SignUp() {
   const client = useClient()
   const navigate = useNavigate()
   return (
-    <Panel title="Create your account" summary="One private place for your study, money, tasks, fitness, food and tuition.">
+    <Panel title="Create your account" summary="One private place for your study, money, tasks, tuition and anything else you follow.">
       <Form
         submitLabel="Create account"
         validate={(v) => ({ email: emailError(v.email ?? ''), password: passwordError(v.password ?? '') })}

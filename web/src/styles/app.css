@@ -2365,3 +2365,17 @@ input[readonly] {
 .proposal li + li {
   border-top: 1px solid var(--line);
 }
+
+/* Planner */
+.planner-days .card-head {
+  align-items: center;
+}
+.planner-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.planner-days .card.current {
+  border-color: var(--accent);
+}

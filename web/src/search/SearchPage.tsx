@@ -8,6 +8,7 @@ import { Card, EmptyState, PageHeader } from '../components/ui'
 import { all } from '../lib/database'
 import { formatDate } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
+import { useSections } from '../sections'
 
 interface Found {
   kind: string
@@ -67,6 +68,8 @@ function Search({ client }: { client: SupabaseClient }) {
   const [params, setParams] = useSearchParams()
   const words = params.get('q') ?? ''
   const [typed, setTyped] = useState(words)
+  const shown = useSections()
+  const places = PLACES.filter(({ title }) => shown(title.toLowerCase()))
   useEffect(() => {
     if (typed.trim() === words) return
     const timer = setTimeout(() => setParams(typed.trim() ? { q: typed.trim() } : {}, { replace: true }), 300)
@@ -84,13 +87,13 @@ function Search({ client }: { client: SupabaseClient }) {
           </label>
         </form>
         {words.length < 2 ? (
-          <p className="muted">Type at least 2 letters. Tasks, subjects, transactions, students, workouts, meals, trackers and their notes are searched.</p>
+          <p className="muted">{`Type at least 2 letters. Tasks, subjects, transactions, students, ${shown('fitness') ? 'workouts, ' : ''}${shown('food') ? 'meals, ' : ''}trackers and their notes are searched.`}</p>
         ) : (
           <RemoteView remote={remote}>
             {(found) =>
-              found.length ? (
+              places.some(({ kinds }) => found.some((item) => kinds[item.kind])) ? (
                 <>
-                  {PLACES.map(({ title, kinds }) => {
+                  {places.map(({ title, kinds }) => {
                     const items = found.filter((item) => kinds[item.kind])
                     if (!items.length) return null
                     return (

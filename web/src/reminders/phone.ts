@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dateKey, fromKey } from '../lib/format'
 import { readStorage, writeStorage } from '../lib/storage'
 import { DAYS_AHEAD, loadComing, planReminders, type Planned } from './plan'
+import { isShown } from '../sections'
 import { readReminders } from './settings'
 
 /** One number for each day of the plan. A new plan uses the same ones, so a day can never have two reminders. */
@@ -93,7 +94,7 @@ export const renewReminders = (client: SupabaseClient, userId: string) =>
     if (!settings.on || (await checkPermission()) !== 'granted') return stop()
     const now = new Date()
     const today = dateKey(now)
-    const coming = await loadComing(client, userId, settings.topics, today)
+    const coming = await loadComing(client, userId, settings.topics.filter(isShown), today)
     // Choosing a later time after today's reminder came must not bring a second one.
     const came = cameToday(today, clock(now))
     const planned = planReminders(coming, settings, today, came || settings.time <= clock(now))

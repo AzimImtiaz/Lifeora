@@ -32,7 +32,7 @@ export function WaitingBar() {
     ? `${refused === 1 ? '1 entry was' : `${refused} entries were`} not accepted by the server.`
     : waiting.length
       ? `${waiting.length === 1 ? '1 entry waits' : `${waiting.length} entries wait`} on this device for a connection.`
-      : 'You are offline. You can still add tasks, study, money and food entries.'
+      : 'You are offline. You can still add tasks, study, money and other entries.'
   return (
     <p className="waiting-bar" role="status">
       <CloudOff aria-hidden="true" />

@@ -23,6 +23,7 @@ import { useAction } from '../lib/useAction'
 import { useRemote } from '../lib/useRemote'
 import { readLock } from '../lock/settings'
 import { readReminders } from '../reminders/settings'
+import { OPTIONAL, showSection, useSections, type OptionalSection } from '../sections'
 
 const THEMES = { dark: 'Dark', light: 'Light', system: 'Match device' }
 
@@ -61,6 +62,7 @@ export function Settings() {
   const userId = auth.status === 'signedIn' ? auth.user.id : null
   const hasData = useClassicData().status !== 'empty'
   const offline = useOffline()
+  const shown = useSections()
   const reminder = userId ? readReminders(userId) : null
   return (
     <>
@@ -104,6 +106,18 @@ export function Settings() {
               Fonts, colors, backgrounds and motion
             </Row>
           </ul>
+        </Card>
+        <Card title="More sections">
+          <fieldset className="check-list">
+            <legend>Show also</legend>
+            {(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => (
+              <label key={name}>
+                <input type="checkbox" checked={shown(name)} onChange={(event) => showSection(name, event.target.checked)} />
+                {`${OPTIONAL[name].label}: ${OPTIONAL[name].summary.toLowerCase()}`}
+              </label>
+            ))}
+          </fieldset>
+          <p className="muted">A section that is off is left out of the menu, the dashboard, search and reminders on this device. Its entries stay in your account and come back when you turn it on.</p>
         </Card>
         {userId && (
           <Card title="Notifications">

@@ -18,6 +18,7 @@ import { useRemote, type Remote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { BUDGET_PERIODS } from '../money/forms'
 import { dueLabel } from '../money/shared'
+import { useSections } from '../sections'
 import { countdown } from '../study/Exams'
 import { streaks, totalOf } from '../study/shared'
 import { announceTaskChange } from '../tasks/reminders'
@@ -74,21 +75,24 @@ const createMemory = (client: SupabaseClient, userId: string, today: string) => 
 /** Every card starts at once. Those that need a setting wait for it, and nobody else does. */
 function Cards({ api, client, userId, today }: { api: DashboardApi; client: SupabaseClient; userId: string; today: string }) {
   const known = useMemo(() => createMemory(client, userId, today), [client, userId, today])
+  const shown = useSections()
+  const [showFitness, showFood] = [shown('fitness'), shown('food')]
   const profile = useRemote(useCallback(() => api.profile(), [api]), known.profile)
   const weekStartsOn = profile.data?.week_starts_on
   const currency = profile.data?.currency
   const study = after(profile, useRemote(useCallback(() => (weekStartsOn === undefined ? NEVER : api.study(today, weekStartsOn)), [api, today, weekStartsOn]), known.study))
   const money = after(profile, useRemote(useCallback(() => api.money(today), [api, today]), known.money))
   const tasks = useRemote(useCallback(() => api.tasks(today), [api, today]), known.tasks)
-  const fitness = after(profile, useRemote(useCallback(() => (weekStartsOn === undefined ? NEVER : api.fitness(today, weekStartsOn)), [api, today, weekStartsOn]), known.fitness))
-  const food = useRemote(useCallback(() => api.food(today), [api, today]), known.food)
+  const fitness = after(profile, useRemote(useCallback(() => (!showFitness || weekStartsOn === undefined ? NEVER : api.fitness(today, weekStartsOn)), [api, today, weekStartsOn, showFitness]), known.fitness))
+  const food = useRemote(useCallback(() => (showFood ? api.food(today) : NEVER), [api, today, showFood]), known.food)
   const tuition = after(profile, useRemote(useCallback(() => api.tuition(today), [api, today]), known.tuition))
   const bills = after(profile, useRemote(useCallback(() => api.bills(today), [api, today]), known.bills))
   const trackers = useRemote(useCallback(() => api.trackers(), [api]), known.trackers)
   const first = addDays(today, -6)
   const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]), known.days)
-  const remotes = [study, money, tasks, fitness, food, tuition, bills, trackers]
-  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: fitness.data, food: food.data, tuition: tuition.data, bills: bills.data, trackers: trackers.data }
+  // A section that is off is not loaded, and nothing waits for it.
+  const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), tuition, bills, trackers]
+  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: showFitness ? fitness.data : undefined, food: showFood ? food.data : undefined, tuition: tuition.data, bills: bills.data, trackers: trackers.data }
   // Lists that combine modules say so when a part is missing.
   const state = remotes.some((remote) => !remote.data && !remote.error) ? 'loading' : remotes.some((remote) => !remote.data) ? 'incomplete' : 'ready'
   const refreshing = [...remotes, days].some((remote) => remote.savedAt !== undefined && remote.pending)
@@ -120,12 +124,16 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
       <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
         {(data) => <MoneyCard data={data} currency={currency} />}
       </Section>
-      <Section title="Fitness" to="/fitness" remote={fitness}>
-        {(data) => <FitnessCard data={data} />}
-      </Section>
-      <Section title="Food and water" to="/food" name="Food" remote={food}>
-        {(data) => <FoodCard data={data} />}
-      </Section>
+      {showFitness && (
+        <Section title="Fitness" to="/fitness" remote={fitness}>
+          {(data) => <FitnessCard data={data} />}
+        </Section>
+      )}
+      {showFood && (
+        <Section title="Food and water" to="/food" name="Food" remote={food}>
+          {(data) => <FoodCard data={data} />}
+        </Section>
+      )}
       <Section title="Tuition" to="/tuition" remote={tuition}>
         {(data) => <TuitionCard data={data} today={today} currency={currency} />}
       </Section>
@@ -172,6 +180,7 @@ const isNew = ({ study, money, tasks, fitness, food, tuition, bills, trackers }:
 
 const FIRST_STEPS = [
   ['/account', 'Set your currency, time zone and first day of the week'],
+  ['/planner', 'Set a goal for this week'],
   ['/study/subjects', 'Add a subject you study'],
   ['/money/transactions', 'Record an expense or income'],
   ['/tasks', 'Write down a task'],
@@ -463,19 +472,20 @@ function TrackersCard({ data, today }: { data: Loaded<'trackers'>; today: string
   )
 }
 
+type WeekRow = [name: string, value: (day: string) => string | number]
 function WeekTable({ data, days, today }: { data: Loaded<'days'>; days: string[]; today: string }) {
+  const shown = useSections()
   const metric = (name: string) => (day: string) => data.metrics.find((row) => row.day === day && row.metric === name)?.amount ?? 0
   const nutrition = (key: 'calories' | 'water_ml') => (day: string) => {
     const value = data.nutrition.find((row) => row.day === day)?.[key] ?? null
     return value === null ? 'None' : formatValue(key, value)
   }
   const study = metric('study_minutes')
-  const rows: [string, (day: string) => string | number][] = [
+  const rows: WeekRow[] = [
     ['Study time', (day) => formatMinutes(study(day))],
     ['Tasks completed', metric('tasks_done')],
-    ['Workouts', metric('workouts')],
-    ['Calories', nutrition('calories')],
-    ['Water', nutrition('water_ml')],
+    ...(shown('fitness') ? ([['Workouts', metric('workouts')]] as WeekRow[]) : []),
+    ...(shown('food') ? ([['Calories', nutrition('calories')], ['Water', nutrition('water_ml')]] as WeekRow[]) : []),
   ]
   return (
     <div className="table-scroll">

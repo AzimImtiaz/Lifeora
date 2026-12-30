@@ -8,6 +8,7 @@ import { BackLink, Card, Failure, PageHeader } from '../components/ui'
 import { attempt, useRemote } from '../lib/useRemote'
 import { useAction } from '../lib/useAction'
 import { isNative } from '../native'
+import { isShown } from '../sections'
 import { askPermission, cancelReminders, checkPermission, renewReminders, sendTest, type Permission } from './phone'
 import { readReminders, saveReminders, TOPICS, type Topic } from './settings'
 
@@ -48,7 +49,7 @@ function Choices({ client, userId, allowed, recheck }: { client: SupabaseClient;
   const save = (values: Record<string, string>) =>
     attempt(async () => {
       setNotice('')
-      const next = { on: values.on === 'on', time: values.time ?? settings.time, topics: (Object.keys(TOPICS) as Topic[]).filter((topic) => values[topic] === 'on'), always: values.always === 'on' }
+      const next = { on: values.on === 'on', time: values.time ?? settings.time, topics: (Object.keys(TOPICS) as Topic[]).filter((topic) => (isShown(topic) ? values[topic] === 'on' : settings.topics.includes(topic))), always: values.always === 'on' }
       if (next.on && (await askPermission()) !== 'granted') {
         recheck()
         // Shown as a message of the form; nothing was changed.
@@ -80,7 +81,7 @@ function Choices({ client, userId, allowed, recheck }: { client: SupabaseClient;
               <Field label="Time" name="time" type="time" defaultValue={settings.time} error={errors.time} hint="By the clock of this phone, also when you travel. It can come a few minutes late, because Android saves battery." />
               <fieldset className="check-list">
                 <legend>Count these</legend>
-                {(Object.keys(TOPICS) as Topic[]).map((topic) => (
+                {(Object.keys(TOPICS) as Topic[]).filter(isShown).map((topic) => (
                   <label key={topic}>
                     <input type="checkbox" name={topic} defaultChecked={settings.topics.includes(topic)} />
                     {TOPICS[topic]}
