@@ -18,4 +18,24 @@
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
+
+    <!-- The same with the ring in each accent color. IconPlugin picks one for the next start. -->
+    <style name="AppTheme.NoActionBarLaunch.Blue">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_blue</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch.Purple">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_purple</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch.Teal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_teal</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch.Rose">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_rose</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch.Orange">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_orange</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch.Mono">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mark_mono</item>
+    </style>
 </resources>

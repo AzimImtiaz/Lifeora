@@ -18,7 +18,7 @@ Settings, "Order of sections", moves each section up or down. The menu and the c
 
 ## Icon on the home screen
 
-On Android the ring of the icon takes the accent color chosen under Personalization. There is one icon for each of the seven colors, and a custom color gets the nearest one. Android changes it when the app is left (`IconPlugin.java`), and some home screens need a few seconds. The logo inside the app stays as it is.
+On Android the ring of the icon takes the accent color chosen under Personalization. There is one icon for each of the seven colors, and a custom color gets the nearest one. Android changes it when the app is left (`IconPlugin.java`), and some home screens need a few seconds. The start logo (Android 12 and later) and the opening screen take the same color from the next start on.
 
 ## Opening screen
 

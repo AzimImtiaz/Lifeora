@@ -17,8 +17,10 @@
       /* Shown until the app has started, and by src/components/Opening.tsx until the first page is there. */
       body { margin: 0; }
       .boot { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-height: 100vh; padding: 24px; background: var(--bg, #0d1522); color: var(--ink, #eef1f4); font: 16px/1.5 system-ui, sans-serif; text-align: center; }
-      .boot-mark { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 0 0 1px rgb(127 214 166 / 0.28), 0 14px 40px rgb(0 0 0 / 0.35); }
-      .boot-name circle { stroke: var(--accent, #7fd6a6); }
+      .boot-mark { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #7fd6a6) 28%, transparent), 0 14px 40px rgb(0 0 0 / 0.35); }
+      .boot-mark rect { fill: var(--surface, #0d1522); }
+      .boot-mark path { stroke: var(--ink, #e8eef6); }
+      .boot circle { stroke: var(--accent, #7fd6a6); }
       .boot-name { width: 186px; height: 34px; margin-top: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
       .boot p { margin: 14px 0 0; opacity: 0.72; }
       .boot i { width: 26px; height: 26px; margin-top: 40px; border: 3px solid var(--accent, #7fd6a6); border-right-color: transparent; border-radius: 50%; animation: boot 0.9s linear infinite; }
