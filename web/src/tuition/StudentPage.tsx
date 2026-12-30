@@ -8,6 +8,8 @@ import { formatDate, formatMoney } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Attendance, ClassCount, Due, Payment, Schedule, Student } from './api'
+import { MonthHistory } from './MonthHistory'
+import { classMonths, monthName } from './months'
 import { DueList, PaymentList } from './fees-ui'
 import { DueForm, PaymentForm, ScheduleForm, StudentForm } from './forms'
 import { WEEKDAYS, feeText, shortTime } from './shared'
@@ -74,6 +76,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
     close?.()
     onChange()
   }
+  const months = classMonths(student, attendance, dues)
   const details: [string, string | null][] = [
     ['Subject', student.subject],
     ['Phone', student.phone],
@@ -131,7 +134,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
         <dl className="summary">
           {count && (
             <div>
-              <dt>Classes this round</dt>
+              <dt>{months[0] ? monthName(months[0]) : 'Classes'}</dt>
               <dd>{`${count.taken} / ${count.classes}`}</dd>
             </div>
           )}
@@ -229,7 +232,9 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
         </Card>
 
         <Card title="Attendance history" aside={held.length > 0 && <span className="muted">{`${present} of ${held.length} attended`}</span>}>
-          {attendance.length ? (
+          {months.length ? (
+            <MonthHistory months={months} student={student} />
+          ) : attendance.length ? (
             <ul className="records">
               {attendance.slice(0, 30).map((record) => (
                 <li key={record.id}>
@@ -246,7 +251,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
           ) : (
             <p className="muted">No attendance taken yet.</p>
           )}
-          {attendance.length > 30 && <p className="muted">Showing the latest 30 of {attendance.length} classes.</p>}
+          {!months.length && attendance.length > 30 && <p className="muted">Showing the latest 30 of {attendance.length} classes.</p>}
         </Card>
       </div>
     </>

@@ -206,6 +206,13 @@ describe('fees and payments', () => {
     expect(await screen.findByText(/^0 \/ 3 classes · .*3,000.* for 3 classes$/)).toBeVisible()
     expect(screen.getByText(/3,000.* unpaid$/)).toBeVisible()
 
+    // The history is in months of three classes.
+    await userEvent.click(screen.getByRole('link', { name: 'Nadia' }))
+    const history = await card('Attendance history')
+    const parts = [...history.querySelectorAll('summary')].map((part) => part.textContent)
+    expect(parts).toEqual([expect.stringMatching(/^Month 02.*0 \/ 3$/), expect.stringMatching(/^Month 0120 Dec to 27 Dec3 \/ 3.*3,000.* unpaid$/)])
+    expect([...history.querySelectorAll('li')].map((line) => line.textContent)).toEqual(['220 Dec 2026', '327 Dec 2026'])
+
     await userEvent.click(tabs.getByRole('link', { name: 'Fees' }))
     const fees = await card('Fees for December 2026')
     expect(within(fees).getByText(/^3 classes to 27 Dec 2026 · Unpaid, due 27 Dec$/)).toBeVisible()

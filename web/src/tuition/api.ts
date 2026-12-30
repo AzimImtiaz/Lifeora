@@ -24,6 +24,8 @@ export interface StudentInput {
 export interface Student extends StudentInput {
   id: string
   active: boolean
+  /** First days of the months of classes before `count_from`. */
+  earlier_months: string[]
 }
 export interface ScheduleInput {
   weekday: number
@@ -85,7 +87,7 @@ export interface Income {
   payments: number
 }
 
-const STUDENT = 'id, name, subject, phone, email, guardian_name, guardian_phone, address, monthly_fee, fee_due_day, fee_classes, count_from, classes_before, currency, joined_on, active, notes'
+const STUDENT = 'id, name, subject, phone, email, guardian_name, guardian_phone, address, monthly_fee, fee_due_day, fee_classes, count_from, classes_before, earlier_months, currency, joined_on, active, notes'
 const DUE = 'id, student_id, month, due_on, amount, paid, outstanding, round, classes'
 const nextMonth = (month: string) => {
   const [year = 0, number = 0] = month.split('-').map(Number)

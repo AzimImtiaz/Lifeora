@@ -65,7 +65,7 @@ Backups to a phone or computer need no setup beyond the migrations. For Google D
 - `ai_usage` holds counts, never words. Users can read their own rows and change nothing. See [docs/ai.md](../docs/ai.md).
 - `record_recurring` adds a due payment to the transactions and moves on to the next date, both or neither. Recording the same payment twice is refused.
 - Each tuition payment creates its own income entry in Money. That entry can only be changed through the payment.
-- A fee can be for a month or for a number of classes. With classes, the database keeps one fee in `tuition_dues` for each completed round, due on the day of its last class; it goes when a class is taken back. Its amount does not follow later changes of the student's fee.
+- A fee can be for a month or for a number of classes. With classes, the database keeps one fee in `tuition_dues` for each completed round, due on the day of its last class; it goes when a class is taken back. Its amount does not follow later changes of the student's fee. `students.earlier_months` holds the first days of months from before the count started, only for the history.
 - Deleting a subject, plan or exam keeps the study sessions that used it.
 - Deleting a project keeps its tasks and removes its milestones.
 - Nutrition values are typed by the user, and an empty value means unknown, not 0. A saved food holds the values of one serving; the diary, the planner and meal plans hold totals for the quantity, so later changes to a food do not change past entries.

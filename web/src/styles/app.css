@@ -2448,3 +2448,70 @@ input[readonly] {
 [aria-pressed='true'] > .tick svg {
   opacity: 1;
 }
+/* Tuition: attendance in months of a number of classes. */
+.months details {
+  border-top: 1px solid var(--line);
+}
+.months details:first-child {
+  border-top: 0;
+}
+.months summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.months summary::-webkit-details-marker {
+  display: none;
+}
+.months summary span span,
+.months summary strong {
+  display: block;
+}
+.months summary span span {
+  font-size: calc(14px * var(--text-scale));
+}
+.months summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.months details[open] summary svg {
+  transform: rotate(180deg);
+}
+.months details > p {
+  margin-bottom: 14px;
+}
+.months .month-state {
+  flex: none;
+  margin-inline-start: auto;
+  text-align: end;
+}
+.months .late {
+  color: var(--danger);
+}
+.months ul {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.months li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+.months .place {
+  flex: none;
+  width: 24px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.months li .muted {
+  margin-inline-start: auto;
+}
