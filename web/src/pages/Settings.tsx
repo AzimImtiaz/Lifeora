@@ -23,6 +23,7 @@ import { useAction } from '../lib/useAction'
 import { useRemote } from '../lib/useRemote'
 import { readLock } from '../lock/settings'
 import { readReminders } from '../reminders/settings'
+import { SectionOrder } from './SectionOrder'
 import { OPTIONAL, showSection, useSections, type OptionalSection } from '../sections'
 
 const THEMES = { dark: 'Dark', light: 'Light', system: 'Match device' }
@@ -107,6 +108,7 @@ export function Settings() {
             </Row>
           </ul>
         </Card>
+        <SectionOrder />
         <Card title="More sections">
           <fieldset className="check-list">
             <legend>Show also</legend>

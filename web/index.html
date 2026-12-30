@@ -17,9 +17,9 @@
       /* Shown until the app has started, and by src/components/Opening.tsx until the first page is there. */
       body { margin: 0; }
       .boot { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-height: 100vh; padding: 24px; background: var(--bg, #0d1522); color: var(--ink, #eef1f4); font: 16px/1.5 system-ui, sans-serif; text-align: center; }
-      .boot img { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 0 0 1px rgb(127 214 166 / 0.28), 0 14px 40px rgb(0 0 0 / 0.35); }
-      .boot circle { stroke: var(--accent, #7fd6a6); }
-      .boot svg { width: 186px; height: 34px; margin-top: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      .boot-mark { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 0 0 1px rgb(127 214 166 / 0.28), 0 14px 40px rgb(0 0 0 / 0.35); }
+      .boot-name circle { stroke: var(--accent, #7fd6a6); }
+      .boot-name { width: 186px; height: 34px; margin-top: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
       .boot p { margin: 14px 0 0; opacity: 0.72; }
       .boot i { width: 26px; height: 26px; margin-top: 40px; border: 3px solid var(--accent, #7fd6a6); border-right-color: transparent; border-radius: 50%; animation: boot 0.9s linear infinite; }
       [data-theme='light'] .boot { background: var(--bg, #f3f6f9); color: var(--ink, #16202c); }
@@ -45,8 +45,8 @@
   <body>
     <div id="root">
       <div class="boot" role="status" aria-label="LIFEORA is loading">
-        <img src="/icon.svg" alt="" width="112" height="112" />
-        <svg viewBox="0 0 98 18" aria-hidden="true"><path d="M2 2v14h8M15.5 2v14M22 16V2h8M22 9h6.5M43 2h-8v14h8M35 9h6.5M69 16V2h5.5a4.2 4.2 0 0 1 0 8.4H69M74 10.4l5 5.6M83 16l6.5-14L96 16" /><circle cx="55.5" cy="9" r="7" /></svg>
+        <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d1522" /><g fill="none" stroke-width="3.2" stroke-linecap="round" transform="translate(16 16) scale(0.86) translate(-16 -16)"><path stroke="#e8eef6" d="M7 6v12.5a7.5 7.5 0 0 0 7.5 7.5H25" /><circle stroke="#7fd6a6" cx="19" cy="13" r="6" /></g></svg>
+        <svg class="boot-name" viewBox="0 0 98 18" aria-hidden="true"><path d="M2 2v14h8M15.5 2v14M22 16V2h8M22 9h6.5M43 2h-8v14h8M35 9h6.5M69 16V2h5.5a4.2 4.2 0 0 1 0 8.4H69M74 10.4l5 5.6M83 16l6.5-14L96 16" /><circle cx="55.5" cy="9" r="7" /></svg>
         <p>Your Life. Your System.</p>
         <i></i>
       </div>

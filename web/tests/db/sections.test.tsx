@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { loadComing, textFor } from '../../src/reminders/plan'
@@ -75,4 +75,51 @@ it('leaves planned workouts out of the daily reminder', async () => {
   expect(await text()).toBe('1 task due')
   showSection('fitness', true)
   expect(await text()).toBe('1 task due, 1 workout')
+})
+
+const names = (nav: string) =>
+  within(screen.getByRole('navigation', { name: nav, hidden: true }))
+    .getAllByRole('link', { hidden: true })
+    .map((link) => link.textContent.trim().replace(/\s*\d.*/, ''))
+const heads = () => screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
+
+it('follows the chosen order in the menu, the bottom bar and the dashboard', async () => {
+  const { router } = await openApp(server, '/settings', AMINA)
+  const order = () => screen.getAllByRole('button', { name: /^Move .* up$/ }).map((button) => button.getAttribute('aria-label')?.slice(5, -3))
+  await screen.findByRole('heading', { name: 'Order of sections' })
+  expect(order()).toEqual(['Study', 'Money', 'Tasks', 'Planner', 'Tuition', 'Trackers'])
+  expect(names('Quick')).toEqual(['Dashboard', 'Study', 'Money', 'Tasks'])
+  expect(screen.getByRole('button', { name: 'Move Study up' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Move Trackers down' })).toBeDisabled()
+
+  // Fitness and Food are off and between these two, and are stepped over.
+  await userEvent.click(screen.getByRole('button', { name: 'Move Tuition up' }))
+  expect(order()).toEqual(['Study', 'Money', 'Tasks', 'Tuition', 'Planner', 'Trackers'])
+  expect(screen.getByText('Tuition is now number 4 of 6')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Move Tuition up' })).toHaveFocus())
+  await userEvent.click(screen.getByRole('button', { name: 'Move Tuition up' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Move Study down' }))
+  expect(names('Quick')).toEqual(['Dashboard', 'Money', 'Study', 'Tuition'])
+  expect(names('Main').slice(2, 8)).toEqual(['Money', 'Study', 'Tuition', 'Tasks', 'Planner', 'Trackers'])
+
+  await visit(router, '/')
+  await card('Tuition')
+  expect(heads()).toEqual(['Today', 'Money in December', 'Bills and debts', 'Study', 'Tuition', 'Tasks', 'Trackers', 'Recent activity', 'Last 7 days'])
+  const kept = localStorage.getItem('lifeora-order') ?? ''
+  cleanup()
+  await closeApps()
+
+  // The next start reads what was written down, and it can be undone.
+  localStorage.setItem('lifeora-order', kept)
+  await openApp(server, '/settings', AMINA)
+  expect(names('Quick')).toEqual(['Dashboard', 'Money', 'Study', 'Tuition'])
+  await userEvent.click(await screen.findByRole('button', { name: 'Back to the usual order' }))
+  expect(names('Quick')).toEqual(['Dashboard', 'Study', 'Money', 'Tasks'])
+  expect(screen.queryByRole('button', { name: 'Back to the usual order' })).not.toBeInTheDocument()
+})
+
+it('copes with a saved order that is old or damaged', async () => {
+  localStorage.setItem('lifeora-order', 'trackers,habits,trackers,,money')
+  await openApp(server, '/settings', AMINA)
+  expect(names('Main').slice(2, 8)).toEqual(['Trackers', 'Money', 'Study', 'Tasks', 'Planner', 'Tuition'])
 })

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Archive, Check } from 'lucide-react'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { backupDue, readReminder } from '../backup/reminder'
 import { Loading, RemoteView } from '../components/RemoteView'
@@ -18,7 +18,7 @@ import { useRemote, type Remote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { BUDGET_PERIODS } from '../money/forms'
 import { dueLabel } from '../money/shared'
-import { useSections } from '../sections'
+import { useOrder, useSections, type SectionName } from '../sections'
 import { countdown } from '../study/Exams'
 import { streaks, totalOf } from '../study/shared'
 import { announceTaskChange } from '../tasks/reminders'
@@ -76,34 +76,84 @@ const createMemory = (client: SupabaseClient, userId: string, today: string) => 
 function Cards({ api, client, userId, today }: { api: DashboardApi; client: SupabaseClient; userId: string; today: string }) {
   const known = useMemo(() => createMemory(client, userId, today), [client, userId, today])
   const shown = useSections()
+  const { order } = useOrder()
   const [showFitness, showFood] = [shown('fitness'), shown('food')]
-  const profile = useRemote(useCallback(() => api.profile(), [api]), known.profile)
+  const profile = useRemote(
+    useCallback(() => api.profile(), [api]),
+    known.profile,
+  )
   const weekStartsOn = profile.data?.week_starts_on
   const currency = profile.data?.currency
-  const study = after(profile, useRemote(useCallback(() => (weekStartsOn === undefined ? NEVER : api.study(today, weekStartsOn)), [api, today, weekStartsOn]), known.study))
-  const money = after(profile, useRemote(useCallback(() => api.money(today), [api, today]), known.money))
-  const tasks = useRemote(useCallback(() => api.tasks(today), [api, today]), known.tasks)
-  const fitness = after(profile, useRemote(useCallback(() => (!showFitness || weekStartsOn === undefined ? NEVER : api.fitness(today, weekStartsOn)), [api, today, weekStartsOn, showFitness]), known.fitness))
-  const food = useRemote(useCallback(() => (showFood ? api.food(today) : NEVER), [api, today, showFood]), known.food)
-  const tuition = after(profile, useRemote(useCallback(() => api.tuition(today), [api, today]), known.tuition))
-  const bills = after(profile, useRemote(useCallback(() => api.bills(today), [api, today]), known.bills))
-  const trackers = useRemote(useCallback(() => api.trackers(), [api]), known.trackers)
+  const study = after(
+    profile,
+    useRemote(
+      useCallback(() => (weekStartsOn === undefined ? NEVER : api.study(today, weekStartsOn)), [api, today, weekStartsOn]),
+      known.study,
+    ),
+  )
+  const money = after(
+    profile,
+    useRemote(
+      useCallback(() => api.money(today), [api, today]),
+      known.money,
+    ),
+  )
+  const tasks = useRemote(
+    useCallback(() => api.tasks(today), [api, today]),
+    known.tasks,
+  )
+  const fitness = after(
+    profile,
+    useRemote(
+      useCallback(() => (!showFitness || weekStartsOn === undefined ? NEVER : api.fitness(today, weekStartsOn)), [api, today, weekStartsOn, showFitness]),
+      known.fitness,
+    ),
+  )
+  const food = useRemote(
+    useCallback(() => (showFood ? api.food(today) : NEVER), [api, today, showFood]),
+    known.food,
+  )
+  const tuition = after(
+    profile,
+    useRemote(
+      useCallback(() => api.tuition(today), [api, today]),
+      known.tuition,
+    ),
+  )
+  const bills = after(
+    profile,
+    useRemote(
+      useCallback(() => api.bills(today), [api, today]),
+      known.bills,
+    ),
+  )
+  const trackers = useRemote(
+    useCallback(() => api.trackers(), [api]),
+    known.trackers,
+  )
   const first = addDays(today, -6)
-  const days = useRemote(useCallback(() => api.days(first, today), [api, first, today]), known.days)
+  const days = useRemote(
+    useCallback(() => api.days(first, today), [api, first, today]),
+    known.days,
+  )
   // A section that is off is not loaded, and nothing waits for it.
   const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), tuition, bills, trackers]
-  const modules: Modules = { study: study.data, money: money.data, tasks: tasks.data, fitness: showFitness ? fitness.data : undefined, food: showFood ? food.data : undefined, tuition: tuition.data, bills: bills.data, trackers: trackers.data }
+  const modules: Modules = {
+    study: study.data,
+    money: money.data,
+    tasks: tasks.data,
+    fitness: showFitness ? fitness.data : undefined,
+    food: showFood ? food.data : undefined,
+    tuition: tuition.data,
+    bills: bills.data,
+    trackers: trackers.data,
+  }
   // Lists that combine modules say so when a part is missing.
   const state = remotes.some((remote) => !remote.data && !remote.error) ? 'loading' : remotes.some((remote) => !remote.data) ? 'incomplete' : 'ready'
   const refreshing = [...remotes, days].some((remote) => remote.savedAt !== undefined && remote.pending)
-  return (
-    <>
-      {refreshing && <div className="progress-line" role="status" aria-label="Checking for newer entries" />}
-    <div className="dashboard">
-      {state === 'ready' && !refreshing && isNew(modules) && <GettingStarted />}
-      <Card title="Today" className="wide">
-        <Agenda modules={modules} today={today} state={state} />
-      </Card>
+  /** One card for each section, in the order chosen in the settings. Bills belong to money. */
+  const cards: Partial<Record<SectionName, ReactNode>> = {
+    tasks: (
       <Section title="Tasks" to="/tasks" remote={tasks}>
         {(data) => (
           <TasksCard
@@ -118,38 +168,61 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
           />
         )}
       </Section>
+    ),
+    study: (
       <Section title="Study" to="/study" remote={study}>
         {(data) => <StudyCard data={data} today={today} weekStartsOn={data.library.weekStartsOn} />}
       </Section>
-      <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
-        {(data) => <MoneyCard data={data} currency={currency} />}
+    ),
+    money: (
+      <>
+        <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
+          {(data) => <MoneyCard data={data} currency={currency} />}
+        </Section>
+        <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills}>
+          {(data) => <BillsCard data={data} today={today} currency={currency} />}
+        </Section>
+      </>
+    ),
+    fitness: (
+      <Section title="Fitness" to="/fitness" remote={fitness}>
+        {(data) => <FitnessCard data={data} />}
       </Section>
-      {showFitness && (
-        <Section title="Fitness" to="/fitness" remote={fitness}>
-          {(data) => <FitnessCard data={data} />}
-        </Section>
-      )}
-      {showFood && (
-        <Section title="Food and water" to="/food" name="Food" remote={food}>
-          {(data) => <FoodCard data={data} />}
-        </Section>
-      )}
+    ),
+    food: (
+      <Section title="Food and water" to="/food" name="Food" remote={food}>
+        {(data) => <FoodCard data={data} />}
+      </Section>
+    ),
+    tuition: (
       <Section title="Tuition" to="/tuition" remote={tuition}>
         {(data) => <TuitionCard data={data} today={today} currency={currency} />}
       </Section>
-      <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills}>
-        {(data) => <BillsCard data={data} today={today} currency={currency} />}
-      </Section>
+    ),
+    trackers: (
       <Section title="Trackers" to="/trackers" remote={trackers}>
         {(data) => <TrackersCard data={data} today={today} />}
       </Section>
-      <Card title="Recent activity" className="wide activity">
-        <Activity modules={modules} state={state} />
-      </Card>
-      <Card title="Last 7 days" className="full">
-        <RemoteView remote={days}>{(data) => <WeekTable data={data} days={daysBetween(first, today)} today={today} />}</RemoteView>
-      </Card>
-    </div>
+    ),
+  }
+  return (
+    <>
+      {refreshing && <div className="progress-line" role="status" aria-label="Checking for newer entries" />}
+      <div className="dashboard">
+        {state === 'ready' && !refreshing && isNew(modules) && <GettingStarted />}
+        <Card title="Today" className="wide">
+          <Agenda modules={modules} today={today} state={state} />
+        </Card>
+        {order.map((name) => (
+          <Fragment key={name}>{cards[name]}</Fragment>
+        ))}
+        <Card title="Recent activity" className="wide activity">
+          <Activity modules={modules} state={state} />
+        </Card>
+        <Card title="Last 7 days" className="full">
+          <RemoteView remote={days}>{(data) => <WeekTable data={data} days={daysBetween(first, today)} today={today} />}</RemoteView>
+        </Card>
+      </div>
     </>
   )
 }
@@ -234,7 +307,11 @@ function Agenda({ modules, today, state }: { modules: Modules; today: string; st
           ))}
         </ul>
       )}
-      {state === 'loading' && <p className="muted spaced" role="status">Still loading the other modules</p>}
+      {state === 'loading' && (
+        <p className="muted spaced" role="status">
+          Still loading the other modules
+        </p>
+      )}
       {!items.length && state === 'ready' && <p className="muted">Nothing is planned or due today.</p>}
       {state === 'incomplete' && <Incomplete />}
     </>
@@ -259,7 +336,12 @@ function TasksCard({ data, today, onDone }: { data: Loaded<'tasks'>; today: stri
   const late = due.filter((task) => (task.due_on ?? '') < today).length
   return (
     <>
-      <Figures figures={[['Overdue', late], ['Due today', due.filter((task) => task.due_on === today).length]]} />
+      <Figures
+        figures={[
+          ['Overdue', late],
+          ['Due today', due.filter((task) => task.due_on === today).length],
+        ]}
+      />
       <Failure>{failure}</Failure>
       {due.length ? (
         <ul className="records spaced">
@@ -303,12 +385,24 @@ function StudyCard({ data, today, weekStartsOn }: { data: Loaded<'study'>; today
       <Figures
         figures={[
           ['Today', formatMinutes(studied)],
-          ['This week', formatMinutes(totalOf(totals.filter((row) => row.day >= week.from && row.day <= week.to), 'studied'))],
+          [
+            'This week',
+            formatMinutes(
+              totalOf(
+                totals.filter((row) => row.day >= week.from && row.day <= week.to),
+                'studied',
+              ),
+            ),
+          ],
           ['Current streak', count(current, 'day')],
           ['Assignments due', late ? `${open.length}, ${late} overdue` : open.length],
         ]}
       />
-      {planned > 0 && <Spaced><Meter label="Today's plan" value={`${formatMinutes(studied)} of ${formatMinutes(planned)}`} percent={Math.min(100, Math.round((studied / planned) * 100))} /></Spaced>}
+      {planned > 0 && (
+        <Spaced>
+          <Meter label="Today's plan" value={`${formatMinutes(studied)} of ${formatMinutes(planned)}`} percent={Math.min(100, Math.round((studied / planned) * 100))} />
+        </Spaced>
+      )}
       <p className="muted spaced">{exam ? `Next exam: ${exam.title}, ${countdown(exam.exam_at, today, now).replace(/^[IT]/, (letter) => letter.toLowerCase())}` : 'No upcoming exams.'}</p>
     </>
   )
@@ -365,7 +459,11 @@ function FitnessCard({ data }: { data: Loaded<'fitness'> }) {
           ['Body weight', weight === null ? 'Not recorded' : `${formatNumber(weight)} kg`],
         ]}
       />
-      {weeklyTarget !== null && <Spaced><Meter label="Weekly goal" value={`${week.length} of ${count(weeklyTarget, 'workout')}`} percent={Math.min(100, Math.floor((week.length / weeklyTarget) * 100))} /></Spaced>}
+      {weeklyTarget !== null && (
+        <Spaced>
+          <Meter label="Weekly goal" value={`${week.length} of ${count(weeklyTarget, 'workout')}`} percent={Math.min(100, Math.floor((week.length / weeklyTarget) * 100))} />
+        </Spaced>
+      )}
       <p className="spaced">{latest[0] ? <span className="muted">{`Last workout: ${latest[0].name}, ${formatDate(latest[0].performed_on)}`}</span> : <Link to="/fitness/log">Log your first workout</Link>}</p>
     </>
   )
@@ -408,8 +506,20 @@ function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today
   return (
     <Figures
       figures={[
-        ['Paid this month', formatTotals(payments.map((row) => ({ currency: currencyOf(row.student_id), amount: row.amount })), fallback)],
-        ['Unpaid, all months', formatTotals(unpaid.map((row) => ({ currency: currencyOf(row.student_id), amount: row.outstanding })), fallback)],
+        [
+          'Paid this month',
+          formatTotals(
+            payments.map((row) => ({ currency: currencyOf(row.student_id), amount: row.amount })),
+            fallback,
+          ),
+        ],
+        [
+          'Unpaid, all months',
+          formatTotals(
+            unpaid.map((row) => ({ currency: currencyOf(row.student_id), amount: row.outstanding })),
+            fallback,
+          ),
+        ],
         ['Overdue fees', unpaid.filter((row) => row.due_on && row.due_on < today).length],
         ['Active students', students.filter((student) => student.active).length],
       ]}
@@ -418,10 +528,21 @@ function TuitionCard({ data, today, currency }: { data: Loaded<'tuition'>; today
 }
 
 function BillsCard({ data, today, currency }: { data: Loaded<'bills'>; today: string; currency?: string }) {
-  const owed = (direction: 'i_owe' | 'owed_to_me') => formatTotals(data.debts.filter((debt) => debt.direction === direction).map((debt) => ({ currency: debt.currency, amount: debt.left })), currency)
+  const owed = (direction: 'i_owe' | 'owed_to_me') =>
+    formatTotals(
+      data.debts.filter((debt) => debt.direction === direction).map((debt) => ({ currency: debt.currency, amount: debt.left })),
+      currency,
+    )
   return (
     <>
-      {data.debts.length > 0 && <Figures figures={[['I owe', owed('i_owe')], ['Owed to me', owed('owed_to_me')]]} />}
+      {data.debts.length > 0 && (
+        <Figures
+          figures={[
+            ['I owe', owed('i_owe')],
+            ['Owed to me', owed('owed_to_me')],
+          ]}
+        />
+      )}
       {data.due.length ? (
         <ul className="records spaced">
           {data.due.slice(0, 4).map((item) => (
@@ -485,7 +606,12 @@ function WeekTable({ data, days, today }: { data: Loaded<'days'>; days: string[]
     ['Study time', (day) => formatMinutes(study(day))],
     ['Tasks completed', metric('tasks_done')],
     ...(shown('fitness') ? ([['Workouts', metric('workouts')]] as WeekRow[]) : []),
-    ...(shown('food') ? ([['Calories', nutrition('calories')], ['Water', nutrition('water_ml')]] as WeekRow[]) : []),
+    ...(shown('food')
+      ? ([
+          ['Calories', nutrition('calories')],
+          ['Water', nutrition('water_ml')],
+        ] as WeekRow[])
+      : []),
   ]
   return (
     <div className="table-scroll">

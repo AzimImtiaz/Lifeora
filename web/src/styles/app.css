@@ -2379,3 +2379,27 @@ input[readonly] {
 .planner-days .card.current {
   border-color: var(--accent);
 }
+
+/* Order of sections */
+.section-order {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.records.section-order > li:has(> .actions) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding-block: 4px;
+}
+.records.section-order > li:has(> .actions) > div:first-child {
+  flex: 1;
+}
+.records.section-order > li > .actions {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+.section-order + .sr-only + .button {
+  margin-top: 16px;
+}

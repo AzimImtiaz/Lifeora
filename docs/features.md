@@ -12,9 +12,13 @@ A goal is a row in the existing `goals` table (`module` general, `metric` plan_w
 
 Both are off until they are turned on in Settings, "More sections". A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).
 
+## Order of sections
+
+Settings, "Order of sections", moves each section up or down. The menu and the cards of the dashboard follow that order, and the first three are in the bar at the bottom of a phone. It is kept on the device.
+
 ## Opening screen
 
-The logo, the name and a turning ring show from the first moment until the first page is ready (`index.html` and `src/components/Opening.tsx`). It never holds the app back.
+The logo, the name and a turning ring show from the first moment until the first page is ready (`index.html` and `src/components/Opening.tsx`). It never holds the app back. On Android the start logo stays until this screen is drawn, for at most three seconds (`MainActivity.java`).
 
 ## Daily reminder
 

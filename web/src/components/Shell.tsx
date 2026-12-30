@@ -6,7 +6,7 @@ import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
 import { isNative } from '../native'
-import { useSections } from '../sections'
+import { SECTIONS, useOrder, type SectionName } from '../sections'
 import { useAssistant } from '../ai/useAssistant'
 import { useAutomaticBackup } from '../backup/useAutomaticBackup'
 import { useDailyReminder } from '../reminders/useDailyReminder'
@@ -17,8 +17,17 @@ import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
 const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
-const MODULE_LINKS = MODULES.map(({ id, label, icon }) => ({ to: `/${id}`, label, icon }))
-const BOTTOM_BAR = [DASHBOARD, ...MODULE_LINKS.filter((link) => ['/tasks', '/money', '/study'].includes(link.to))]
+/** These live only in the account, so they appear once accounts are set up. */
+const IN_ACCOUNT: Partial<Record<SectionName, LucideIcon>> = { planner: CalendarRange, tuition: GraduationCap, trackers: ClipboardList }
+
+function useSectionLinks() {
+  const { order } = useOrder()
+  const { status } = useAuth()
+  return order.flatMap((name) => {
+    const icon = MODULES.find((module) => module.id === name)?.icon ?? (status === 'unavailable' ? undefined : IN_ACCOUNT[name])
+    return icon ? [{ to: `/${name}`, label: SECTIONS[name], icon }] : []
+  })
+}
 
 function NavItem({ to, label, icon: Icon, count = 0 }: { to: string; label: string; icon: LucideIcon; count?: number }) {
   return (
@@ -36,19 +45,15 @@ function NavItem({ to, label, icon: Icon, count = 0 }: { to: string; label: stri
 
 function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: boolean }) {
   const { status } = useAuth()
-  const shown = useSections()
+  const links = useSectionLinks()
   return (
     <>
       <NavItem {...DASHBOARD} />
       {status === 'signedIn' && <NavItem to="/search" label="Search" icon={Search} />}
       <hr />
-      {status !== 'unavailable' && <NavItem to="/planner" label="Planner" icon={CalendarRange} />}
-      {MODULE_LINKS.filter((link) => shown(link.to.slice(1))).map((link) => (
+      {links.map((link) => (
         <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
       ))}
-      {/* Tuition and trackers live only in the account, so they appear once accounts are set up. */}
-      {status !== 'unavailable' && <NavItem to="/tuition" label="Tuition" icon={GraduationCap} />}
-      {status !== 'unavailable' && <NavItem to="/trackers" label="Trackers" icon={ClipboardList} />}
       {assistant && <NavItem to="/assistant" label="AI Assistant" icon={Sparkles} />}
       <hr />
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
@@ -66,7 +71,6 @@ function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: bool
   )
 }
 
-
 export function Shell() {
   return (
     <AppearanceProvider>
@@ -80,6 +84,7 @@ function Frame() {
   const [turn, setTurn] = useState(0)
   const taskCount = useTaskReminders()?.total ?? 0
   const assistant = useAssistant()
+  const links = useSectionLinks()
   useDailyReminder()
   useAutomaticBackup()
   const [collapsed, setCollapsed] = useState(() => readStorage(SIDEBAR_KEY) === 'collapsed')
@@ -145,7 +150,7 @@ function Frame() {
       </main>
 
       <nav className="bottom-bar" aria-label="Quick">
-        {BOTTOM_BAR.map((link) => (
+        {[DASHBOARD, ...links.slice(0, 3)].map((link) => (
           <NavItem key={link.to} {...link} count={link.to === '/tasks' ? taskCount : 0} />
         ))}
         <button type="button" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
