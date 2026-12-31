@@ -2596,6 +2596,10 @@ input[readonly] {
 .months details {
   border-top: 1px solid var(--line);
 }
+/* Bangla has no slanted letters, so the browser would only bend them. */
+.duas [lang='bn'] em {
+  font-style: normal;
+}
 .months details:first-child {
   border-top: 0;
 }
@@ -2731,7 +2735,7 @@ input[readonly] {
   list-style: none;
 }
 .filters > summary::-webkit-details-marker,
-.fold summary::-webkit-details-marker {
+.fold > details > summary::-webkit-details-marker {
   display: none;
 }
 .filters[open] {
@@ -2740,7 +2744,7 @@ input[readonly] {
 .filters > .toolbar {
   margin-top: 12px;
 }
-.fold summary {
+.fold > details > summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2750,12 +2754,12 @@ input[readonly] {
   cursor: pointer;
   list-style: none;
 }
-.fold summary .muted {
+.fold > details > summary .muted {
   margin-left: auto;
   font-size: calc(14px * var(--text-scale));
   text-align: right;
 }
-.fold summary::after {
+.fold > details > summary::after {
   flex: none;
   width: 8px;
   height: 8px;
@@ -2765,10 +2769,10 @@ input[readonly] {
   content: '';
   transform: translateY(-2px) rotate(45deg);
 }
-.fold summary:not(:has(.muted))::after {
+.fold > details > summary:not(:has(.muted))::after {
   margin-left: auto;
 }
-.fold [open] > summary::after {
+.fold > [open] > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 .fold-body {

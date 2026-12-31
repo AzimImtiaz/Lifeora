@@ -87,7 +87,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
   const known = useMemo(() => createMemory(client, userId, today), [client, userId, today])
   const shown = useSections()
   const { order } = useOrder()
-  const [showFitness, showFood, showTrackers] = [shown('fitness'), shown('food'), shown('trackers')]
+  const [showFitness, showFood, showTrackers, showTuition] = [shown('fitness'), shown('food'), shown('trackers'), shown('tuition')]
   const profile = useRemote(
     useCallback(() => api.profile(), [api]),
     known.profile,
@@ -126,7 +126,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
   const tuition = after(
     profile,
     useRemote(
-      useCallback(() => api.tuition(today), [api, today]),
+      useCallback(() => (showTuition ? api.tuition(today) : NEVER), [api, today, showTuition]),
       known.tuition,
     ),
   )
@@ -147,14 +147,14 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
     known.days,
   )
   // A section that is off is not loaded, and nothing waits for it.
-  const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), tuition, bills, ...(showTrackers ? [trackers] : [])]
+  const remotes = [study, money, tasks, ...(showFitness ? [fitness] : []), ...(showFood ? [food] : []), ...(showTuition ? [tuition] : []), bills, ...(showTrackers ? [trackers] : [])]
   const modules: Modules = {
     study: study.data,
     money: money.data,
     tasks: tasks.data,
     fitness: showFitness ? fitness.data : undefined,
     food: showFood ? food.data : undefined,
-    tuition: tuition.data,
+    tuition: showTuition ? tuition.data : undefined,
     bills: bills.data,
     trackers: showTrackers ? trackers.data : undefined,
   }
@@ -224,7 +224,7 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
       {refreshing && <div className="progress-line" role="status" aria-label="Checking for newer entries" />}
       <div className="dashboard">
         {state === 'ready' && !refreshing && isNew(modules) && <GettingStarted />}
-        <QuickLinks tuition={Boolean(tuition.data?.students.length)} />
+        <QuickLinks tuition={Boolean(modules.tuition?.students.length)} />
         <Card title="Today" className="wide">
           <Agenda modules={modules} today={today} state={state} />
         </Card>

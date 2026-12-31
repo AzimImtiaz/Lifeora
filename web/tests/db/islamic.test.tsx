@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { readKept, writeKept } from '../../src/islamic/tasbih'
+import { DUAS } from '../../src/islamic/duas'
+import { NEEDS } from '../../src/islamic/needs'
 import { saveTimeSettings } from '../../src/islamic/times'
 import { showSection } from '../../src/sections'
 import { card, closeApps, openApp, press, submit, PASSWORD, visit } from './app'
@@ -102,6 +104,11 @@ it('keeps the duas beside the amal, with their source, also at their old address
   expect(day.getByText('Sayyidul istighfar')).toBeVisible()
   expect(within(await card('Through the day')).getByText('Leaving home')).toBeVisible()
   expect(screen.getByText('Sunan Abi Dawud 5088')).toBeInTheDocument()
+  expect(within(await card('Parents and family')).getByText('মা-বাবার জন্য রহমত')).toBeVisible()
+  // Every one names where it is from.
+  const all = [...Object.values(NEEDS), ...Object.values(DUAS)].flat()
+  expect(all.filter((dua) => !/^(Quran \d+:\d+|(Sahih|Sunan|Jami) .+ \d+)/.test(dua.source))).toEqual([])
+  expect(new Set(all.map((dua) => dua.id)).size).toBe(all.length)
 })
 
 it('keeps a list of daily amal, with Quran and fasting', async () => {
@@ -147,17 +154,17 @@ it('ticks what was read after each prayer, for the prayer whose time it is', asy
   saveTimeSettings({ place: 'Dhaka', method: 'karachi', asr: 'hanafi', hijri: -1 })
   const saved = () => rows('select done_on::text as day, prayer, done from public.prayer_amal order by done_on, prayer')
   await openApp(server, '/islamic/amal', AMINA)
-  expect(within(await card('After Asr')).getByText('0 of 48')).toBeVisible()
+  expect(within(await card('After Asr')).getByText('0 of 44')).toBeVisible()
   // Quick taps are all kept.
   await press('দরুদ শরিফ')
   await press('আয়াতুল কুরসি')
   await press('সূরা ফাতিহা')
   await press('দরুদ শরিফ')
-  expect(screen.getByText('2 of 48')).toBeVisible()
+  expect(screen.getByText('2 of 44')).toBeVisible()
   await waitFor(async () => expect(await saved()).toEqual([{ day: TODAY, prayer: 'asr', done: ['a7', 'a9'] }]))
   // Each prayer has its own ticks, and those of another one are still there on return.
   await press('Fajr')
-  expect(within(await card('After Fajr')).getByText('0 of 48')).toBeVisible()
+  expect(within(await card('After Fajr')).getByText('0 of 44')).toBeVisible()
   await press('Asr')
   expect(screen.getByRole('button', { name: 'আয়াতুল কুরসি' })).toHaveAttribute('aria-pressed', 'true')
   await press('আয়াতুল কুরসি')
@@ -166,7 +173,7 @@ it('ticks what was read after each prayer, for the prayer whose time it is', asy
   // A Friday has five more after Jumu'ah.
   await press('Friday 25 December')
   await press("Jumu'ah")
-  expect(within(await card("After Jumu'ah")).getByText('0 of 53')).toBeVisible()
+  expect(within(await card("After Jumu'ah")).getByText('0 of 49')).toBeVisible()
   await press('সূরা কাহাফের প্রথম ১০ আয়াত')
   await waitFor(async () => expect(await saved()).toEqual([{ day: '2026-12-25', prayer: 'dhuhr', done: ['f5'] }]))
 })

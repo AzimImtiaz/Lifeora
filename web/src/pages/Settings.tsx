@@ -111,9 +111,9 @@ export function Settings() {
           </ul>
         </Card>
         <SectionOrder />
-        <FoldCard title="More sections" hint={(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => OPTIONAL[name].label).join(', ')}>
+        <FoldCard title="Sections to show" hint={(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => OPTIONAL[name].label).join(', ')}>
           <fieldset className="check-list">
-            <legend>Show also</legend>
+            <legend>Turn off what you do not need</legend>
             {(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => (
               <label key={name}>
                 <input type="checkbox" checked={shown(name)} onChange={(event) => showSection(name, event.target.checked)} />

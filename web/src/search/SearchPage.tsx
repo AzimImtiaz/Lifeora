@@ -87,7 +87,7 @@ function Search({ client }: { client: SupabaseClient }) {
           </label>
         </form>
         {words.length < 2 ? (
-          <p className="muted">{`Type at least 2 letters. Tasks, subjects, transactions, ${shown('fitness') ? 'workouts, ' : ''}${shown('food') ? 'meals, ' : ''}${shown('trackers') ? 'trackers, ' : ''}students and their notes are searched.`}</p>
+          <p className="muted">{`Type at least 2 letters. Tasks, subjects, transactions, ${shown('fitness') ? 'workouts, ' : ''}${shown('food') ? 'meals, ' : ''}${shown('trackers') ? 'trackers, ' : ''}${shown('tuition') ? 'students ' : ''}and their notes are searched.`}</p>
         ) : (
           <RemoteView remote={remote}>
             {(found) =>

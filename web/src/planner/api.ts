@@ -9,6 +9,7 @@ import { createStudyApi } from '../study/api'
 import { planTitle } from '../study/shared'
 import { createTasksApi } from '../tasks/api'
 import type { Attendance } from '../tuition/api'
+import { isShown } from '../sections'
 import { createTuitionApi } from '../tuition/api'
 import { classesOn, shortTime } from '../tuition/shared'
 import { VIEWS, type Dated, type PlannerGoal, type View } from './shared'
@@ -94,13 +95,14 @@ export function createPlannerApi(client: SupabaseClient, userId: string) {
   }
 
   async function readTimetable(first: string, last: string): Promise<Dated[]> {
+    const teaches = isShown('tuition')
     const [plans, subjects, chapters, students, schedules, attendance] = await Promise.all([
       study.plans(first, last),
       study.subjects(),
       study.chapters(),
-      tuition.students(),
-      tuition.schedules(),
-      all<Attendance>((from, to) => client.from('attendance').select('id, student_id, class_on, starts_at, status').gte('class_on', first).lte('class_on', last).order('id').range(from, to)),
+      teaches ? tuition.students() : [],
+      teaches ? tuition.schedules() : [],
+      !teaches ? [] : all<Attendance>((from, to) => client.from('attendance').select('id, student_id, class_on, starts_at, status').gte('class_on', first).lte('class_on', last).order('id').range(from, to)),
     ])
     const library = { subjects, chapters, topics: [], weekStartsOn: 0 }
     return [

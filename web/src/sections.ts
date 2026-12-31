@@ -1,8 +1,9 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { readStorage, writeStorage } from './lib/storage'
 
-/** Not everybody wants to track these, so they are off until someone turns them on in the settings. Their entries always stay. */
+/** Not everybody wants to track these, so they can be turned off in the settings. Their entries always stay. */
 export const OPTIONAL = {
+  tuition: { label: 'Tuition', summary: 'Students, classes, attendance and fees' },
   fitness: { label: 'Fitness', summary: 'Workouts, plans and body measurements' },
   food: { label: 'Food', summary: 'Meals, calories and water' },
   trackers: { label: 'Trackers', summary: 'Your own trackers with your own fields' },
@@ -11,10 +12,12 @@ export const OPTIONAL = {
 export type OptionalSection = keyof typeof OPTIONAL
 const NAMES = Object.keys(OPTIONAL) as OptionalSection[]
 
-/** Kept on this device: the names of the sections that are on, with commas between them. */
+/** Kept on this device: the names of the sections that are on, with commas between them, and `no-tuition` when that one is off. */
 const KEY = 'lifeora-sections'
+/** What is on before anybody has chosen. */
+const ON_AT_FIRST: OptionalSection = 'islamic'
 /** The sections in the order in which they come before anybody has changed it. The first three are also in the bar at the bottom of a phone. */
-export const SECTIONS = { study: 'Study', money: 'Money', tasks: 'Tasks', planner: 'Planner', fitness: 'Fitness', food: 'Food', tuition: 'Tuition', trackers: 'Trackers', islamic: 'Islamic' }
+export const SECTIONS = { islamic: 'Islamic', study: 'Study', money: 'Money', tasks: 'Tasks', planner: 'Planner', fitness: 'Fitness', food: 'Food', tuition: 'Tuition', trackers: 'Trackers' }
 export type SectionName = keyof typeof SECTIONS
 const DEFAULT = Object.keys(SECTIONS) as SectionName[]
 const ORDER_KEY = 'lifeora-order'
@@ -27,8 +30,9 @@ const subscribe = (listener: () => void) => {
     window.removeEventListener('storage', listener)
   }
 }
-const saved = () => readStorage(KEY) ?? ''
-const among = (list: string, name: string) => !(name in OPTIONAL) || list.split(',').includes(name)
+const saved = () => readStorage(KEY) ?? ON_AT_FIRST
+/** Tuition was always there before it could be turned off, so a list that does not mention it leaves it on. */
+const among = (list: string, name: string) => (name === 'tuition' ? !list.split(',').includes('no-tuition') : !(name in OPTIONAL) || list.split(',').includes(name))
 
 /** Whether a section is shown. Every section that is not optional always is. */
 export const isShown = (name: string) => among(saved(), name)
@@ -40,7 +44,7 @@ function write(key: string, names: string[]) {
 export const showSection = (name: OptionalSection, on: boolean) =>
   write(
     KEY,
-    NAMES.filter((item) => (item === name ? on : isShown(item))),
+    NAMES.flatMap((item) => ((item === name ? on : isShown(item)) ? [item] : item === 'tuition' ? ['no-tuition'] : [])),
   )
 
 const savedOrder = () => readStorage(ORDER_KEY) ?? ''
