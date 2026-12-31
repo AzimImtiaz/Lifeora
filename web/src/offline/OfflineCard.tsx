@@ -39,6 +39,7 @@ const NAMES: Record<string, string> = {
   amal_logs: 'Tick of daily amal',
   quran_readings: 'Quran reading',
   fasts: 'Fast',
+  prayer_amal: 'Amal after prayer',
 }
 const words = (text: string) => {
   const spaced = text.replaceAll('_', ' ').trim()

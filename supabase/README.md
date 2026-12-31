@@ -92,7 +92,7 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Tuition | `students`, `class_schedules`, `attendance`, `tuition_dues`, `tuition_payments` |
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `project_milestones`, `tasks`, `subtasks`, `task_attachments` |
 | Custom trackers | `tracker_categories`, `trackers`, `tracker_fields`, `tracker_records` |
-| Islamic | `prayers`, `tasbih_counts`, `amal`, `amal_logs`, `quran_readings`, `fasts` |
+| Islamic | `prayers`, `tasbih_counts`, `amal`, `amal_logs`, `quran_readings`, `fasts`, `prayer_amal` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
 | Summaries (views) | `tracker_status`, `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `class_counts`, `tuition_income`, `money_history`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
 | Functions | `record_recurring`, `search_everything`, `my_files`, `delete_my_account`, `charge_monthly_fees`, `money_totals`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup`; for the server only: `ai_status`, `reserve_ai_request`, `finish_ai_request` |

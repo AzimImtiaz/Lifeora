@@ -24,7 +24,7 @@ export function ReportPage() {
     useCallback(async () => {
       const weekStartsOn = await api.weekStartsOn()
       const { from, to } = rangeOf(span, day, weekStartsOn)
-      const [first, prayers, recent, counts, readings, fasts, logs] = await Promise.all([
+      const [first, prayers, recent, counts, readings, fasts, logs, after] = await Promise.all([
         api.firstPrayer(),
         api.prayers(from, to),
         api.prayers(addDays(today, -365), today),
@@ -32,8 +32,9 @@ export function ReportPage() {
         api.readings(from, to),
         api.fasts(from, to),
         api.amalLogs(from, to),
+        api.prayerAmal(from, to),
       ])
-      return { weekStartsOn, span, from, to, first, prayers, streak: streakOf(recent, today), counts, readings, fasts, logs }
+      return { weekStartsOn, span, from, to, first, prayers, streak: streakOf(recent, today), counts, readings, fasts, logs, after }
     }, [api, span, day, today]),
   )
   return (
@@ -90,6 +91,7 @@ export function ReportPage() {
                     ['Quran pages', formatNumber(sum(data.readings.map((row) => row.pages)))],
                     ['Fasts', data.fasts.length],
                     ['Daily amal', data.logs.length],
+                    ['Amal after prayer', formatNumber(sum(data.after.map((row) => row.done.length)))],
                   ]}
                 />
                 {extras.length > 0 && <p className="muted spaced">{extras.map((row) => `${EXTRA[row.prayer]} ${row.times}`).join(', ')}</p>}

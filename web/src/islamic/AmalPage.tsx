@@ -1,20 +1,36 @@
 import { Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { DayStrip, lastOf } from '../components/DayStrip'
 import { Field, Form, Select } from '../components/form'
 import { ConfirmButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
+import { Segments } from '../components/Tabs'
 import { Card, Failure } from '../components/ui'
 import { addDays, formatDate, formatNumber } from '../lib/format'
 import { useAction } from '../lib/useAction'
 import { attempt, useRemote, userMessage } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
+import { AfterPrayer } from './AfterPrayer'
 import type { Amal, Fast, Reading } from './api'
 import { SUGGESTED_AMAL } from './duas'
 import { useIslamic } from './IslamicLayout'
 import { FASTS, SURAHS, type FastKind } from './shared'
 
+const LISTS = { day: 'Every day', prayer: 'After prayer' }
+
 export function AmalPage() {
+  const [params, setParams] = useSearchParams()
+  const list = params.get('list') === 'prayer' ? 'prayer' : 'day'
+  return (
+    <div className="stack">
+      <Segments label="Which amal" options={LISTS} value={list} onChange={(value) => setParams(value === 'prayer' ? { list: 'prayer' } : {}, { replace: true })} />
+      {list === 'prayer' ? <AfterPrayer /> : <EveryDay />}
+    </div>
+  )
+}
+
+function EveryDay() {
   const { api } = useIslamic()
   const today = useToday()
   const [chosen, setChosen] = useState<string>()
@@ -30,7 +46,7 @@ export function AmalPage() {
   const { data } = remote
   const marked = data && new Set([...data.logs.map((row) => row.done_on), ...data.readings.map((row) => row.read_on), ...data.fasts.map((row) => row.fasted_on)])
   return (
-    <div className="stack">
+    <>
       <DayStrip day={day} today={today} marked={marked} onChange={setChosen} />
       <RemoteView remote={remote}>
         {({ amal, logs, readings, stop, fasts }) => (
@@ -45,7 +61,7 @@ export function AmalPage() {
           </>
         )}
       </RemoteView>
-    </div>
+    </>
   )
 }
 

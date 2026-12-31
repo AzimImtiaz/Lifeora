@@ -34,7 +34,7 @@ export function PrayersPage() {
             <Card title={formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })} aside={<span className="muted">{`${rows.filter((row) => isFard(row.prayer)).length} of 5`}</span>}>
               <PrayerList key={day} api={api} day={day} rows={rows} times={times} current={day === usual ? moment?.current?.prayer : undefined} extras onChange={remote.reload} />
               <p className="after-list">
-                <Link to="/islamic/duas">Duas after prayer</Link>
+                <Link to="/islamic/amal?list=prayer">Amal after prayer</Link>
               </p>
             </Card>
           )

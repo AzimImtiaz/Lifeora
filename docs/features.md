@@ -17,6 +17,7 @@ Off until it is turned on under Settings > More sections. The code is in `web/sr
 - **Islamic date:** the Umm al-Qura calendar of the device, one day later for places in Bangladesh. The sighting of the moon decides, so it can be set.
 - **Duas:** the Arabic text follows the named hadith collection, and the Quran text is the simple text of tanzil.net, unchanged. The meanings are our own words. When a dua is added, compare it with its source letter by letter.
 - **Tasbih:** the total of the day is saved shortly after the last tap. Until then it is kept on the device, so closing the app loses nothing.
+- **Amal after prayer:** 44 duas and verses to tick after each of the five prayers, five more after Jumu'ah, in Bangla, with their source where one was found.
 - **Daily amal:** a list of the person's own, Quran pages with the place where the reading stopped, and fasts.
 - **Report:** a week, month or year. Days before the first mark and the day that is still running are not counted as missed.
 

@@ -57,6 +57,7 @@ export const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   amal_logs: (id) => ({ amal_id: id.amal, done_on: day }),
   quran_readings: () => ({ read_on: day, pages: 2, surah: 18, ayah: 10 }),
   fasts: () => ({ fasted_on: day, kind: 'nafl' }),
+  prayer_amal: () => ({ done_on: day, prayer: 'fajr', done: ['a1', 'a7'] }),
   tracker_records: (id) => ({ tracker_id: id.trackers, recorded_on: day, data: { [String(id.tracker_fields)]: 20 } }),
   goals: (id) => ({ title: 'Read more', module: 'tracker', tracker_id: id.trackers, tracker_field_id: id.tracker_fields, exercise_id: id.exercises, target: 100 }),
   goal_progress: (id) => ({ goal_id: id.goals, recorded_on: day, amount: 10 }),

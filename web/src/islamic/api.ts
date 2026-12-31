@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { all, check } from '../lib/database'
 import { loadProfile } from '../lib/profile'
-import type { FastKind, How, Prayer, PrayerRow } from './shared'
+import type { Fard, FastKind, How, Prayer, PrayerRow } from './shared'
 
 export interface Count {
   counted_on: string
@@ -16,6 +16,12 @@ export interface Amal {
 export interface AmalLog {
   amal_id: string
   done_on: string
+}
+/** What was read after one prayer. */
+export interface PrayerAmalRow {
+  done_on: string
+  prayer: Fard
+  done: string[]
 }
 export interface ReadingInput {
   read_on: string
@@ -57,6 +63,11 @@ export function createIslamicApi(client: SupabaseClient, userId: string) {
     amalLogs: (from: string, to: string) => between<AmalLog>('amal_logs', 'amal_id, done_on', 'done_on', from, to),
     tickAmal: (amal_id: string, done_on: string, on: boolean) =>
       done(on ? table('amal_logs').upsert({ amal_id, done_on }, { onConflict: 'user_id,amal_id,done_on' }) : table('amal_logs').delete().eq('amal_id', amal_id).eq('done_on', done_on)),
+
+    prayerAmal: (from: string, to: string) => between<PrayerAmalRow>('prayer_amal', 'done_on, prayer, done', 'done_on', from, to),
+    /** Saves the whole list of one prayer, so sending it twice changes nothing. */
+    setPrayerAmal: (done_on: string, prayer: Fard, items: string[]) =>
+      done(items.length ? table('prayer_amal').upsert({ done_on, prayer, done: items }, { onConflict: 'user_id,done_on,prayer' }) : table('prayer_amal').delete().eq('done_on', done_on).eq('prayer', prayer)),
 
     readings: (from: string, to: string) => between<Reading>('quran_readings', 'id, read_on, pages, surah, ayah', 'read_on', from, to),
     /** Where the reading last stopped. */

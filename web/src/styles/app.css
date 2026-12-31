@@ -2435,7 +2435,7 @@ input[readonly] {
   border: 1px solid var(--control-line);
   border-radius: 50%;
 }
-.records .tick svg {
+.tick svg {
   width: 16px;
   height: 16px;
   color: var(--on-accent);
@@ -2447,6 +2447,56 @@ input[readonly] {
 }
 [aria-pressed='true'] > .tick svg {
   opacity: 1;
+}
+.after-prayer {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.after-prayer > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+}
+.after-prayer > li:first-child {
+  border-top: 0;
+}
+.after-prayer li > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 56px;
+  margin-inline-start: -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.after-prayer details {
+  flex: 1;
+  min-width: 0;
+}
+.after-prayer summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+.after-prayer summary::-webkit-details-marker {
+  display: none;
+}
+.after-prayer summary svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.after-prayer details[open] summary svg {
+  transform: rotate(180deg);
 }
 /* Tuition: attendance in months of a number of classes. */
 .months details {

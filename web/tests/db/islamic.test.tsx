@@ -19,7 +19,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   // A Thursday, in the time of Asr.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31, 16) })
-  await server.database.db.exec('delete from public.prayers; delete from public.tasbih_counts; delete from public.amal; delete from public.quran_readings; delete from public.fasts')
+  await server.database.db.exec('delete from public.prayers; delete from public.tasbih_counts; delete from public.amal; delete from public.quran_readings; delete from public.fasts; delete from public.prayer_amal')
   showSection('islamic', true)
 })
 afterEach(async () => {
@@ -164,11 +164,51 @@ it('keeps a list of daily amal, with Quran and fasting', async () => {
   await waitFor(async () => expect(await rows('select 1 from public.fasts')).toEqual([]))
 })
 
+it('ticks what was read after each prayer, for the prayer whose time it is', async () => {
+  saveTimeSettings({ place: 'Dhaka', method: 'karachi', asr: 'hanafi', hijri: -1 })
+  const saved = () => rows('select done_on::text as day, prayer, done from public.prayer_amal order by done_on, prayer')
+  await openApp(server, '/islamic/amal', AMINA)
+  await press('After prayer')
+  expect(within(await card('After Asr')).getByText('0 of 44')).toBeVisible()
+  // Quick taps are all kept.
+  await press('দরুদ শরিফ')
+  await press('আয়াতুল কুরসি')
+  await press('সূরা ফাতিহা')
+  await press('দরুদ শরিফ')
+  expect(screen.getByText('2 of 44')).toBeVisible()
+  await waitFor(async () => expect(await saved()).toEqual([{ day: TODAY, prayer: 'asr', done: ['a7', 'a9'] }]))
+  // Each prayer has its own ticks, and those of another one are still there on return.
+  await press('Fajr')
+  expect(within(await card('After Fajr')).getByText('0 of 44')).toBeVisible()
+  await press('Asr')
+  expect(screen.getByRole('button', { name: 'আয়াতুল কুরসি' })).toHaveAttribute('aria-pressed', 'true')
+  await press('আয়াতুল কুরসি')
+  await press('সূরা ফাতিহা')
+  await waitFor(async () => expect(await saved()).toEqual([]))
+  // A Friday has five more after Jumu'ah.
+  await press('Friday 25 December')
+  await press("Jumu'ah")
+  expect(within(await card("After Jumu'ah")).getByText('0 of 49')).toBeVisible()
+  await press('সূরা কাহাফের প্রথম ১০ আয়াত')
+  await waitFor(async () => expect(await saved()).toEqual([{ day: '2026-12-25', prayer: 'dhuhr', done: ['f5'] }]))
+})
+
+it('takes a tick back and says so when it could not be saved', async () => {
+  await openApp(server, '/islamic/amal?list=prayer', AMINA)
+  await screen.findByRole('button', { name: 'দরুদ শরিফ' })
+  const handle = server.handle.bind(server)
+  vi.spyOn(server, 'handle').mockImplementation((request) => (request.method === 'POST' ? Promise.resolve(Response.json({ message: 'broken' }, { status: 500 })) : handle(request)))
+  await press('দরুদ শরিফ')
+  expect(await screen.findByRole('alert')).toHaveTextContent('That did not work')
+  expect(screen.getByRole('button', { name: 'দরুদ শরিফ' })).toHaveAttribute('aria-pressed', 'false')
+})
+
 it('reports what was marked, and does not count the day that is still running as missed', async () => {
   for (const prayer of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) await add('prayers', { prayed_on: '2026-12-29', prayer, how: 'jamaat' })
   for (const prayer of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr']) await add('prayers', { prayed_on: '2026-12-30', prayer, how: prayer === 'fajr' ? 'qaza' : 'alone' })
   await add('prayers', { prayed_on: TODAY, prayer: 'fajr', how: 'jamaat' })
   await add('quran_readings', { read_on: TODAY, pages: 4 })
+  await add('prayer_amal', { done_on: TODAY, prayer: 'fajr', done: ['a1', 'a2', 'a3'] })
   await openApp(server, '/islamic/report', AMINA)
   const five = await card('Five prayers')
   const figure = (box: HTMLElement, name: string) => within(box).getByText(name).nextSibling?.textContent
@@ -177,7 +217,7 @@ it('reports what was marked, and does not count the day that is still running as
   expect(within(five).getByRole('meter', { name: 'Fajr' })).toHaveAttribute('aria-valuetext', '3 of 3, 2 in jamaat')
   expect(within(five).getByRole('meter', { name: 'Asr' })).toHaveAttribute('aria-valuetext', '2 of 2, 1 in jamaat')
   const rest = await card('Everything else')
-  expect([figure(rest, 'Extra prayers'), figure(rest, 'Quran pages')]).toEqual(['1', '4'])
+  expect([figure(rest, 'Extra prayers'), figure(rest, 'Quran pages'), figure(rest, 'Amal after prayer')]).toEqual(['1', '4', '3'])
   await server.database.db.exec("delete from public.prayers where prayed_on = '2026-12-30' and prayer in ('asr', 'isha')")
   await press('Month')
   await waitFor(async () => expect(figure(await card('Five prayers'), 'Not marked')).toBe('2'))
