@@ -92,6 +92,55 @@ describe('students', () => {
   })
 })
 
+describe('student cards', () => {
+  const listed = async (name: string) => within((await screen.findByRole('link', { name })).closest('li') as HTMLElement)
+  it('ticks the class of today and takes it back', async () => {
+    await student({ name: 'Karim', fee_classes: 12, count_from: '2026-12-01', classes_before: 4 })
+    await openApp(server, '/tuition/students', AMINA)
+    expect((await listed('Karim')).getByText('8 classes left, then ৳3,000')).toBeVisible()
+    await press('Class today with Karim')
+    expect(await screen.findByText('7 classes left, then ৳3,000')).toBeVisible()
+    expect(await rows('select class_on::text as day, status from public.attendance')).toEqual([{ day: '2026-12-27', status: 'present' }])
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Class today with Karim' })).toBeEnabled())
+    await press('Class today with Karim')
+    expect(await screen.findByText('8 classes left, then ৳3,000')).toBeVisible()
+    expect(await rows('select 1 from public.attendance')).toEqual([])
+  })
+
+  it('takes a payment, and says when nothing is unpaid', async () => {
+    const id = await student({ name: 'Karim' })
+    await student({ name: 'Rahim' })
+    await add('tuition_dues', { student_id: id, month: '2026-12-01', amount: 3000 })
+    await openApp(server, '/tuition/students', AMINA)
+    expect((await listed('Karim')).getByText('৳3,000 unpaid')).toBeVisible()
+    expect((await listed('Rahim')).queryByRole('button', { name: /payment/ })).not.toBeInTheDocument()
+    await press('Record payment from Karim')
+    await submit('Payment from Karim', {}, 'Save payment')
+    await waitFor(async () => expect((await listed('Karim')).getByText('Nothing unpaid')).toBeVisible())
+    expect(await rows('select amount::int from public.tuition_payments')).toEqual([{ amount: 3000 }])
+  })
+
+  it('leads to the attendance page when a day has more than one class or a cancelled one', async () => {
+    const two = await student({ name: 'Karim' })
+    const off = await student({ name: 'Rahim' })
+    for (const starts_at of ['09:00', '17:00']) await add('class_schedules', { student_id: two, weekday: 0, starts_at, minutes: 60 })
+    await add('attendance', { student_id: off, class_on: '2026-12-27', status: 'cancelled' })
+    await openApp(server, '/tuition/students', AMINA)
+    expect((await listed('Karim')).getByRole('link', { name: '2 classes today' })).toHaveAttribute('href', '/tuition/attendance')
+    expect((await listed('Rahim')).getByRole('link', { name: 'Today: I cancelled' })).toBeVisible()
+  })
+
+  it('takes the tick back and says so when it could not be saved', async () => {
+    await student({ name: 'Karim' })
+    await openApp(server, '/tuition/students', AMINA)
+    await screen.findByRole('button', { name: 'Class today with Karim' })
+    server.auth.state.offline = true
+    await press('Class today with Karim')
+    expect(await screen.findByRole('alert')).toHaveTextContent('could not reach the server')
+    expect(screen.getByRole('button', { name: 'Class today with Karim' })).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
 describe('schedule and attendance', () => {
   it('plans weekly classes and refuses a duplicate time', async () => {
     const id = await student()
@@ -237,7 +286,8 @@ describe('fees and payments', () => {
     expect(await screen.findByText('0 / 3')).toBeVisible()
 
     await userEvent.click(tabs.getByRole('link', { name: 'Students' }))
-    expect(await screen.findByText(/^0 \/ 3 classes · .*3,000.* for 3 classes$/)).toBeVisible()
+    expect(await screen.findByText('0 of 3 classes taken')).toBeInTheDocument()
+    expect(screen.getByText('3 classes left, then ৳3,000')).toBeVisible()
     expect(screen.getByText(/3,000.* unpaid$/)).toBeVisible()
 
     // The history is in months of three classes.

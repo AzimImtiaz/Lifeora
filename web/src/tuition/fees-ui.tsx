@@ -38,7 +38,7 @@ export function DueList({ dues, byId, today, onChange, single, short }: ListProp
           <li key={due.id}>
             <div>
               {short ? (
-                <Link to={`/tuition/students/${student.id}`}>
+                <Link className="plain-name" to={`/tuition/students/${student.id}`}>
                   <strong>{student.name}</strong>
                 </Link>
               ) : (

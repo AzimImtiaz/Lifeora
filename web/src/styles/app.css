@@ -2498,6 +2498,106 @@ input[readonly] {
 .after-prayer details[open] summary svg {
   transform: rotate(180deg);
 }
+/* Tuition: one card for each student. */
+.plain-name,
+.student-top a {
+  text-decoration: none;
+}
+.student-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.student-card {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 16px;
+}
+.student-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.student-top > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.student-top a strong {
+  color: var(--ink);
+  font-size: calc(18px * var(--text-scale));
+}
+/* The whole card opens the student; the buttons lie above it. */
+.student-top a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+.student-card:active {
+  background: var(--raised);
+}
+.student-top > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.student-ring {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: calc(64px * var(--text-scale));
+  height: calc(64px * var(--text-scale));
+  border: 5px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--raised), var(--raised)) padding-box,
+    conic-gradient(var(--accent) var(--part), var(--control-line) 0) border-box;
+  line-height: 1.15;
+  text-align: center;
+}
+.student-ring strong {
+  font-size: calc(20px * var(--text-scale));
+  font-variant-numeric: tabular-nums;
+}
+.student-ring span {
+  color: var(--muted);
+  font-size: calc(12px * var(--text-scale));
+}
+.student-owed {
+  color: var(--danger);
+  font-weight: calc(600 + var(--weight-shift));
+}
+.student-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+.student-actions > :first-child {
+  flex: 1;
+}
+.student-today svg {
+  opacity: 0.45;
+}
+.student-today[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  opacity: 1;
+}
+.student-today[aria-pressed='true'] svg {
+  color: var(--accent);
+  opacity: 1;
+}
 /* Tuition: attendance in months of a number of classes. */
 .months details {
   border-top: 1px solid var(--line);
