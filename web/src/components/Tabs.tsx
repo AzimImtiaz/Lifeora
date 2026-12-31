@@ -1,10 +1,23 @@
-import { useEffect, useRef } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { useCallback, useEffect, useRef } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router'
+import { useSlide } from './useSlide'
 
-/** Links between the pages of one section. The first one is the section's own address. */
+/** Links between the pages of one section. The first one is the section's own address. Sliding over the page opens the one beside it. */
 export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label: string }[] }) {
   const nav = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  useSlide(
+    useCallback(
+      (step) => {
+        // Pages behind a tab, such as one student, are left with their own link.
+        const here = tabs.findIndex((tab) => tab.to === pathname)
+        const next = here < 0 ? undefined : tabs[here + step]
+        if (next) void navigate(next.to)
+      },
+      [tabs, pathname, navigate],
+    ),
+  )
   // On a phone the row scrolls sideways, so the current tab is brought into view.
   useEffect(() => {
     const active = nav.current?.querySelector<HTMLElement>('.active')

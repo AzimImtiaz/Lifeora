@@ -28,7 +28,7 @@ button {
 }
 a {
   color: var(--accent);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 svg {
   width: 20px;
@@ -785,17 +785,21 @@ h2 {
   color: var(--danger);
 }
 
+/* No underlines, so a link inside a sentence is also heavier than the words around it. */
+p a {
+  font-weight: calc(600 + var(--weight-shift));
+}
+
 /* Section pages */
 .tabs {
   display: flex;
   gap: 4px;
   margin-bottom: 24px;
   overflow-x: auto;
-  border-bottom: 1px solid var(--line);
 }
 .tabs a {
   padding: 11px 14px;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-small);
   color: var(--muted);
   font-weight: calc(550 + var(--weight-shift));
   text-decoration: none;
@@ -805,8 +809,8 @@ h2 {
   color: var(--ink);
 }
 .tabs a.active {
-  border-color: var(--accent);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .stack {
   display: grid;
@@ -1446,7 +1450,7 @@ h2 {
   text-decoration: none;
 }
 .plain-link:hover {
-  text-decoration: underline;
+  color: var(--accent);
 }
 .tag.urgent {
   border-color: var(--danger);

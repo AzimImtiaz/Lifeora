@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
@@ -104,3 +104,28 @@ it('keeps the food diary short, with every action still there', async () => {
   expect(within(breakfast).getByRole('button', { name: 'Delete Oat bowl' })).toBeVisible()
   expect(within(await card('Lunch')).getByRole('button', { name: 'Add to Lunch' })).toBeVisible()
 })
+
+it('opens the section beside this one when a finger slides over the page', async () => {
+  const { router } = await openApp(server, '/tuition/fees', AMINA)
+  await screen.findByRole('heading', { name: 'Tuition' })
+  const at = () => router.state.location.pathname
+  const slide = (x: number, y = 0, from = 180, target: Element = screen.getByRole('main')) => {
+    fireEvent.touchStart(target, { touches: [{ clientX: from, clientY: 300 }] })
+    fireEvent.touchEnd(target, { touches: [], changedTouches: [{ clientX: from + x, clientY: 300 + y }] })
+  }
+  slide(-120)
+  await waitFor(() => expect(at()).toBe('/tuition/reports'))
+  // The last one has nothing after it.
+  slide(-120)
+  expect(at()).toBe('/tuition/reports')
+  slide(120)
+  await waitFor(() => expect(at()).toBe('/tuition/fees'))
+  // Scrolling, a small movement, the edge of the screen and the row of tabs do not count.
+  slide(-120, 200)
+  slide(-30)
+  slide(120, 0, 5)
+  slide(-120, 0, 180, screen.getByRole('navigation', { name: 'Tuition' }))
+  expect(at()).toBe('/tuition/fees')
+  slide(120)
+  await waitFor(() => expect(at()).toBe('/tuition/attendance'))
+}, 20_000)
