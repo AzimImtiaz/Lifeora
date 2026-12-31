@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Field, Form, Select } from '../components/form'
+import { Segments } from '../components/Tabs'
 import { CURRENCIES, MONEY_ERROR, PAYMENT_METHODS, money, type PaymentMethod } from '../lib/amounts'
 import { attempt } from '../lib/useRemote'
 import type { Budget, BudgetInput, BudgetPeriod, Category, Entry, EntryInput, EntryType, Goal, GoalInput } from './api'
@@ -16,8 +18,9 @@ export function CurrencySelect({ value }: { value: string }) {
   )
 }
 
-export function EntryForm({ entry, categories, currency, today, onSave }: { entry?: Entry; categories: Category[]; currency: string; today: string; onSave: (input: EntryInput) => Promise<void> }) {
-  const [type, setType] = useState<EntryType>(entry?.type ?? 'expense')
+/** The amount, one tap on a category, and save. The rest is filled in already and waits behind one line. */
+export function EntryForm({ entry, type: fixed, categories, currency, today, onSave }: { entry?: Entry; type?: EntryType; categories: Category[]; currency: string; today: string; onSave: (input: EntryInput) => Promise<void> }) {
+  const [type, setType] = useState<EntryType>(entry?.type ?? fixed ?? 'expense')
   // An archived category stays available on the entries that already use it.
   const options = categories.filter((category) => category.type === type && (!category.archived || category.id === entry?.category_id))
   return (
@@ -40,27 +43,33 @@ export function EntryForm({ entry, categories, currency, today, onSave }: { entr
     >
       {(errors) => (
         <>
-          <Select label="Type" name="type" value={type} onChange={(event) => setType(event.target.value as EntryType)}>
-            <option value="expense">Expense</option>
-            <option value="income">Income</option>
-          </Select>
-          <div className="field-row">
+          {!fixed && <Segments label="Type" options={{ expense: 'Expense', income: 'Income' }} value={type} onChange={setType} />}
+          <div className="big-amount">
             <Field label="Amount" name="amount" inputMode="decimal" autoComplete="off" defaultValue={entry?.amount ?? ''} error={errors.amount} />
-            <CurrencySelect value={entry?.currency ?? currency} />
           </div>
-          <div className="field-row">
-            <Select key={type} label="Category" name="category_id" defaultValue={entry?.type === type ? (entry.category_id ?? '') : ''}>
-              <option value="">No category</option>
-              {options.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </Select>
-            <PaymentMethodSelect value={entry ? entry.payment_method : 'cash'} />
-          </div>
-          <Field label="Date" name="occurred_on" type="date" defaultValue={entry?.occurred_on ?? today} error={errors.occurred_on} />
+          <fieldset key={type} className="chips" aria-label="Category">
+            <legend>Category</legend>
+            {[...options.map(({ id, name }) => ({ id, name })), { id: '', name: 'No category' }].map(({ id, name }) => (
+              <label key={id}>
+                <input type="radio" name="category_id" value={id} defaultChecked={id === (entry?.type === type ? (entry.category_id ?? '') : '')} />
+                <span>{name}</span>
+              </label>
+            ))}
+          </fieldset>
+          {!options.length && (
+            <p className="muted">
+              <Link to="/money/categories">Add categories</Link> to see where your money goes.
+            </p>
+          )}
           <Field label="Note" name="notes" maxLength={1000} defaultValue={entry?.notes ?? ''} />
+          <details className="history" open={Boolean(entry || errors.occurred_on)}>
+            <summary>Date, payment method and currency</summary>
+            <Field label="Date" name="occurred_on" type="date" defaultValue={entry?.occurred_on ?? today} error={errors.occurred_on} />
+            <div className="field-row">
+              <PaymentMethodSelect value={entry ? entry.payment_method : 'cash'} />
+              <CurrencySelect value={entry?.currency ?? currency} />
+            </div>
+          </details>
         </>
       )}
     </Form>

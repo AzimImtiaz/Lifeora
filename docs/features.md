@@ -22,6 +22,14 @@ On and first in the menu on a new device, and can be turned off under Settings >
 
 It sends no call to prayer and has no compass for the Qibla.
 
+## Money
+
+Four tabs hold all pages: Overview (with Reports), Entries (with Categories, under "Search and filter" on a phone), Bills and debts, and Budgets and savings. The addresses of the pages are the same as before.
+
+- **Overview:** what is left this month, one button for an expense and one for income, the latest entries and where the money went. A budget that is nearly used up or over its limit gives one line here, and nowhere else.
+- **Adding:** the amount, one tap on a category, save. The date is today and the payment method is cash until somebody opens that line.
+- **Entries** stand under their day. A day has a total when it has more than one entry and all of them are on the screen.
+
 ## Fitness, food and trackers are optional
 
 They are off until they are turned on in Settings, "Sections to show". Islamic and Tuition are on until they are turned off there. A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).

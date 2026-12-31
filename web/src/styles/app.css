@@ -900,7 +900,7 @@ p a {
   flex: none;
   gap: 4px;
 }
-.segments button {
+.segments :is(button, a) {
   min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--line);
@@ -909,7 +909,7 @@ p a {
   color: var(--muted);
   font-size: calc(14px * var(--text-scale));
 }
-.segments button[aria-pressed='true'] {
+.segments :is([aria-pressed='true'], .active) {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
@@ -2891,4 +2891,130 @@ input[readonly] {
 }
 .dua .arabic {
   width: 100%;
+}
+
+/* Money */
+.segments a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.day-group .records li:first-child {
+  padding-top: 0;
+}
+.left-over {
+  display: grid;
+  margin: 0 0 16px;
+}
+.left-over span {
+  color: var(--muted);
+}
+.left-over strong {
+  font-size: calc(34px * var(--text-scale));
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.month-card .summary + p {
+  margin-top: 14px;
+}
+.quick-links > .button {
+  justify-content: center;
+}
+.stack > .alerts {
+  margin: 0;
+}
+.stack > .alerts:empty {
+  display: none;
+}
+.day-group + .day-group {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.day-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: calc(14px * var(--text-scale));
+}
+.day-group h3 time {
+  color: var(--muted);
+}
+.day-group h3 .muted {
+  font-weight: calc(400 + var(--weight-shift));
+}
+.big-amount input {
+  min-height: 60px;
+  font-size: calc(28px * var(--text-scale));
+  font-weight: calc(600 + var(--weight-shift));
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chips legend {
+  margin-bottom: 8px;
+}
+.chips label {
+  position: relative;
+  cursor: pointer;
+}
+.chips input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chips span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-small);
+}
+.chips input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: calc(600 + var(--weight-shift));
+}
+.chips input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.history > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale));
+  cursor: pointer;
+}
+.history > * + * {
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .records.bills li {
+    flex-wrap: nowrap;
+  }
+  .records.bills li > div:first-child {
+    flex: 1 1 0;
+  }
+  .records.bills li:has(> .actions > :nth-child(3)) {
+    flex-wrap: wrap;
+  }
+  .records.bills li:has(> .actions > :nth-child(3)) > div:first-child {
+    flex-basis: 100%;
+  }
 }

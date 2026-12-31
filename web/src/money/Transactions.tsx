@@ -1,6 +1,6 @@
-import { Download, Wallet } from 'lucide-react'
+import { Download, Tags, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Filters } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
@@ -144,6 +144,10 @@ function History({ settings, categories }: { settings: Settings; categories: Cat
             <Download aria-hidden="true" />
             Export CSV
           </button>
+          <Link className="button" to="/money/categories">
+            <Tags aria-hidden="true" />
+            Categories
+          </Link>
         </Filters>
         <AddEntryButton categories={categories} currency={settings.currency} onChange={remote.reload} />
       </div>
@@ -156,7 +160,7 @@ function History({ settings, categories }: { settings: Settings; categories: Cat
         {({ entries, more }) =>
           entries.length ? (
             <Card title={filtered ? 'Matching entries' : 'All entries'} aside={<span className="muted">{more ? `Latest ${entries.length}` : `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`}</span>}>
-              <EntryList entries={entries} categories={categories} onChange={remote.reload} />
+              <EntryList entries={entries} more={more} categories={categories} onChange={remote.reload} />
               {more && (
                 <button
                   className="button"

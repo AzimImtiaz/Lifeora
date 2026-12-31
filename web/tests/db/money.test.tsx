@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { card, closeApps, dialog, openApp, press, submit, PASSWORD } from './app'
+import { card, closeApps, dialog, openApp, press, submit, visit, PASSWORD } from './app'
 import { createTestServer, type TestServer } from './server'
 
 const AMINA = 'amina@example.test'
@@ -104,14 +104,15 @@ describe('entries', () => {
     const box = await dialog('Add entry')
     await press('Save entry', box)
     expect(within(box).getByText(/amount above 0/)).toBeVisible()
-    expect(within(box).queryByRole('option', { name: 'Salary' })).not.toBeInTheDocument()
+    expect(within(box).queryByRole('radio', { name: 'Salary' })).not.toBeInTheDocument()
     await submit('Add entry', { Amount: '250.75', Category: 'Food', 'Payment method': 'Mobile Banking', Date: '2026-12-26', Note: 'Lunch' }, 'Save entry')
-    expect(await screen.findByText('26 Dec 2026 · Food · Mobile Banking')).toBeVisible()
+    expect(within(await screen.findByRole('region', { name: 'Yesterday' })).getByText('Food · Mobile Banking')).toBeVisible()
     expect(await rows('select user_id, type, amount, payment_method, occurred_on::text from public.transactions')).toEqual([
       { user_id: amina, type: 'expense', amount: '250.75', payment_method: 'mobile_banking', occurred_on: '2026-12-26' },
     ])
     await press(/^Edit: Lunch/)
-    await submit('Edit entry', { Type: 'Income', Category: 'Salary', Amount: '900', Note: 'Bonus' }, 'Save entry')
+    await press('Income', await dialog('Edit entry'))
+    await submit('Edit entry', { Category: 'Salary', Amount: '900', Note: 'Bonus' }, 'Save entry')
     expect(await screen.findByText('Bonus')).toBeVisible()
     expect(await rows('select t.type, c.name from public.transactions t join public.money_categories c on c.id = t.category_id')).toEqual([{ type: 'income', name: 'Salary' }])
     await press(/^Delete: Bonus/)
@@ -158,6 +159,51 @@ describe('entries', () => {
   })
 })
 
+describe('overview', () => {
+  it('shows this month, adds with an amount and one tap, and lists entries by day', async () => {
+    await add('money_categories', { name: 'Food', type: 'expense' })
+    await add('money_categories', { name: 'Salary', type: 'income' })
+    await spend(100, '2026-12-26', { notes: 'Bus' })
+    await spend(40, '2026-11-26')
+    await spend(7, '2026-12-20', { currency: 'USD' })
+    await openApp(server, '/money', AMINA)
+    await press('Add income')
+    await submit('Add income', { Amount: '500', Category: 'Salary' }, 'Save entry')
+    await press('Add expense')
+    const box = await dialog('Add expense')
+    expect(within(box).queryByRole('button', { name: 'Income' })).not.toBeInTheDocument()
+    expect(within(box).getByText('Date, payment method and currency').closest('details')).not.toHaveAttribute('open')
+    await submit('Add expense', { Amount: '30', Category: 'Food' }, 'Save entry')
+    const month = within(await card('December 2026'))
+    expect(await month.findByText('৳370')).toBeVisible()
+    expect(month.getByText('Left this month')).toBeVisible()
+    expect(month.getByText('৳90 more spent than last month')).toBeVisible()
+    expect(month.getByText('Also US$0.00 in and US$7.00 out')).toBeVisible()
+    expect(within(await screen.findByRole('region', { name: 'Today' })).getByText('৳30 spent, ৳500 received')).toBeVisible()
+    expect(within(await screen.findByRole('region', { name: 'Yesterday' })).getByText('Bus')).toBeVisible()
+    expect(within(await card('Where it went this month')).getByRole('meter', { name: 'Food' })).toHaveAttribute('aria-valuetext', '৳30 · 23%')
+    expect(await rows("select occurred_on::text, payment_method, currency from public.transactions where amount = 30")).toEqual([{ occurred_on: '2026-12-27', payment_method: 'cash', currency: 'BDT' }])
+  })
+
+  it('gives no total to a day that goes on below', async () => {
+    await server.database.as(amina, (tx) => tx.exec("insert into public.transactions (type, amount, occurred_on, notes) select 'expense', n, '2026-12-27', 'Bulk ' || n from generate_series(1, 6) n"))
+    await openApp(server, '/money', AMINA)
+    const today = await screen.findByRole('region', { name: 'Today' })
+    expect(within(today).getAllByRole('listitem')).toHaveLength(5)
+    expect(today).not.toHaveTextContent('spent')
+  })
+
+  it('has four tabs, and marks the one a page belongs to', async () => {
+    const { router } = await openApp(server, '/money', AMINA)
+    const tabs = () => within(screen.getByRole('navigation', { name: 'Money' }))
+    await waitFor(() => expect(tabs().getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Entries', 'Bills, debts', 'Budgets']))
+    for (const [page, tab] of [['reports', 'Overview'], ['categories', 'Entries'], ['debts', 'Bills, debts'], ['savings', 'Budgets']] as const) {
+      await visit(router, `/money/${page}`)
+      expect(tabs().getByRole('link', { name: tab })).toHaveAttribute('aria-current')
+    }
+  })
+})
+
 describe('periods and reports', () => {
   it('totals the day, week, month and year, by category and payment method', async () => {
     const food = await add('money_categories', { name: 'Food', type: 'expense' })
@@ -166,7 +212,7 @@ describe('periods and reports', () => {
     await spend(100, '2026-11-30', { category_id: food })
     await spend(7, '2026-12-27', { currency: 'USD' })
     await add('transactions', { type: 'income', amount: 500, occurred_on: '2026-12-01' })
-    await openApp(server, '/money', AMINA)
+    await openApp(server, '/money/reports', AMINA)
 
     const amounts = async () => within(await card('Summary')).getAllByRole('definition').map((item) => item.textContent)
     expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeVisible()
@@ -195,7 +241,7 @@ describe('periods and reports', () => {
 })
 
 describe('budgets', () => {
-  it('warns near the limit and over it, on every Money page, as entries change', async () => {
+  it('warns near the limit and over it in one line on the overview, as entries change', async () => {
     await add('money_categories', { name: 'Food', type: 'expense' })
     await openApp(server, '/money/budgets', AMINA)
     await press('Add budget')
@@ -210,19 +256,23 @@ describe('budgets', () => {
     expect(await within(box).findByRole('alert')).toHaveTextContent('already have this budget')
     await press('Close', box)
 
-    await userEvent.click(screen.getByRole('link', { name: 'Transactions' }))
-    await press('Add entry')
-    await submit('Add entry', { Amount: '750', Category: 'Food' }, 'Save entry')
-    expect(await screen.findByText('Food, monthly budget: ৳750 of ৳1,000 used.')).toBeVisible()
-    await press('Add entry')
-    await submit('Add entry', { Amount: '250.5', Category: 'Food' }, 'Save entry')
-    expect(await screen.findByText('Food, monthly budget: over the ৳1,000 limit by ৳0.5.')).toBeVisible()
+    await userEvent.click(screen.getByRole('link', { name: 'Overview' }))
+    await press('Add expense')
+    await submit('Add expense', { Amount: '750', Category: 'Food' }, 'Save entry')
+    expect(await screen.findByText('Food: ৳250 left')).toBeVisible()
+    await add('budgets', { period: 'monthly', amount: 900 })
+    await press('Add expense')
+    await submit('Add expense', { Amount: '250.5', Category: 'Food' }, 'Save entry')
+    expect(await screen.findByText('All spending: ৳100.5 over budget')).toBeVisible()
+    expect(screen.getByRole('link', { name: '1 more' })).toHaveAttribute('href', '/money/budgets')
+    await rows("delete from public.budgets where amount = 900")
 
     await userEvent.click(within(screen.getByRole('navigation', { name: 'Money' })).getByRole('link', { name: 'Budgets' }))
+    expect(screen.queryByText(/over budget/)).not.toBeInTheDocument()
     expect(await screen.findByText('Over by ৳0.5')).toBeVisible()
     await press('Edit monthly budget: Food')
     await submit('Edit budget', { Limit: '5000' }, 'Save budget')
-    await waitFor(() => expect(screen.queryByText(/monthly budget:/)).not.toBeInTheDocument())
+    expect(await screen.findByText('৳3,999.5 left')).toBeVisible()
     await press('Delete monthly budget: Food')
     await submit('Delete budget', {}, 'Delete budget')
     expect(await screen.findByText('No budgets yet')).toBeVisible()
@@ -285,10 +335,10 @@ describe('privacy', () => {
     await spend(75, '2026-12-05', { category_id: food, notes: 'Secret lunch' })
     await add('budgets', { period: 'monthly', amount: 1 })
     await add('savings_goals', { name: 'Hidden goal', target: 5 })
-    await openApp(server, '/money/transactions', RAFI)
+    const { router } = await openApp(server, '/money/transactions', RAFI)
     expect(await screen.findByText('No entries yet')).toBeVisible()
-    for (const [tab, empty] of [['Budgets', 'No budgets yet'], ['Savings', 'No savings goals yet'], ['Categories', 'No categories yet']] as const) {
-      await userEvent.click(within(screen.getByRole('navigation', { name: 'Money' })).getByRole('link', { name: tab }))
+    for (const [page, empty] of [['budgets', 'No budgets yet'], ['savings', 'No savings goals yet'], ['categories', 'No categories yet'], ['reports', 'No expenses in this month.'], ['', 'Nothing spent yet this month.']] as const) {
+      await visit(router, `/money/${page}`)
       expect(await screen.findByText(empty)).toBeVisible()
     }
     expect(document.body).not.toHaveTextContent(/Secret|Hidden|over the/)

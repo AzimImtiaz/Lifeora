@@ -1,8 +1,9 @@
 import { Plus, Target } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { RowActions } from '../components/Phone'
+import { FoldCard, RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
+import { SubTabs } from '../components/Tabs'
 import { Card, EmptyState, Meter } from '../components/ui'
 import { formatMonth, monthOf, sum } from '../lib/amounts'
 import { formatMoney } from '../lib/format'
@@ -10,13 +11,13 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Budget, BudgetPeriod } from './api'
 import { BUDGET_PERIODS, BudgetForm } from './forms'
-import { useMoney } from './MoneyLayout'
+import { BUDGETS_AND_SAVINGS, useMoney } from './MoneyLayout'
 import { rangeOf } from '../lib/period'
 
 const HEADINGS: Record<BudgetPeriod, string> = { daily: 'Day', weekly: 'Week', monthly: 'Month', yearly: 'Year' }
 
 export function Budgets() {
-  const { api, refreshAlerts } = useMoney()
+  const { api } = useMoney()
   const today = useToday()
   const [month, setMonth] = useState(() => monthOf(today))
   const isNow = month === monthOf(today)
@@ -31,16 +32,12 @@ export function Budgets() {
   const done = async (work: Promise<void>, close?: () => void) => {
     await work
     close?.()
-    refreshAlerts()
     remote.reload()
   }
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Month
-          <input type="month" value={month.slice(0, 7)} onChange={(event) => /^\d{4}-\d{2}$/.test(event.target.value) && setMonth(`${event.target.value}-01`)} />
-        </label>
+        <SubTabs label="Budgets and savings" tabs={BUDGETS_AND_SAVINGS} />
         {remote.data && (
           <ModalButton
             className="button primary push"
@@ -108,6 +105,14 @@ export function Budgets() {
           })
         }}
       </RemoteView>
+      <FoldCard title="Look at another month" hint={isNow ? undefined : formatMonth(month)}>
+        <div className="toolbar">
+          <label>
+            Month
+            <input type="month" value={month.slice(0, 7)} onChange={(event) => /^\d{4}-\d{2}$/.test(event.target.value) && setMonth(`${event.target.value}-01`)} />
+          </label>
+        </div>
+      </FoldCard>
       <p className="muted">A budget repeats every period. Changing its limit also changes how earlier periods are shown.</p>
     </div>
   )

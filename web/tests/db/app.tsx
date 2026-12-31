@@ -54,7 +54,8 @@ export async function submit(title: string | RegExp, values: Record<string, stri
     const field = within(box).getByLabelText(label)
     if (field instanceof HTMLInputElement && field.type === 'checkbox') {
       if (field.checked !== (value === 'yes')) await userEvent.click(field)
-    } else if (field instanceof HTMLSelectElement) await userEvent.selectOptions(field, value)
+    } else if (field instanceof HTMLFieldSetElement) await userEvent.click(within(field).getByRole('radio', { name: value }))
+    else if (field instanceof HTMLSelectElement) await userEvent.selectOptions(field, value)
     else {
       await userEvent.clear(field)
       if (value) await userEvent.type(field, value)

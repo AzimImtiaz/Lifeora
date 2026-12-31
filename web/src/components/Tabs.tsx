@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useSlide } from './useSlide'
 
 /** Links between the pages of one section. The first one is the section's own address. Sliding over the page opens the one beside it. */
-export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label: string }[] }) {
+export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label: string; also?: string[] }[] }) {
   const nav = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -11,7 +11,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label
     useCallback(
       (step) => {
         // Pages behind a tab, such as one student, are left with their own link.
-        const here = tabs.findIndex((tab) => tab.to === pathname)
+        const here = tabs.findIndex((tab) => tab.to === pathname || tab.also?.includes(pathname))
         const next = here < 0 ? undefined : tabs[here + step]
         if (next) void navigate(next.to)
       },
@@ -25,8 +25,27 @@ export function Tabs({ label, tabs }: { label: string; tabs: { to: string; label
   }, [pathname])
   return (
     <nav className="tabs" ref={nav} aria-label={label}>
-      {tabs.map((tab, index) => (
-        <NavLink key={tab.to} to={tab.to} end={index === 0}>
+      {tabs.map((tab, index) =>
+        tab.also?.includes(pathname) ? (
+          <Link key={tab.to} to={tab.to} className="active" aria-current="true">
+            {tab.label}
+          </Link>
+        ) : (
+          <NavLink key={tab.to} to={tab.to} end={index === 0}>
+            {tab.label}
+          </NavLink>
+        ),
+      )}
+    </nav>
+  )
+}
+
+/** The pages behind one tab, as a row of links. */
+export function SubTabs({ label, tabs }: { label: string; tabs: { to: string; label: string }[] }) {
+  return (
+    <nav className="segments" aria-label={label}>
+      {tabs.map((tab) => (
+        <NavLink key={tab.to} to={tab.to}>
           {tab.label}
         </NavLink>
       ))}

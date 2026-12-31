@@ -1,7 +1,9 @@
 import { PiggyBank, Plus } from 'lucide-react'
 import { useCallback } from 'react'
 import { ConfirmButton, ModalButton } from '../components/Modal'
+import { RowActions } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
+import { SubTabs } from '../components/Tabs'
 import { Card, EmptyState, Meter } from '../components/ui'
 import { sum } from '../lib/amounts'
 import { formatDate, formatMoney } from '../lib/format'
@@ -9,7 +11,7 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Goal, SavingsEntry } from './api'
 import { GoalForm, SavingsForm } from './forms'
-import { useMoney } from './MoneyLayout'
+import { BUDGETS_AND_SAVINGS, useMoney } from './MoneyLayout'
 
 const SHOWN = 5
 
@@ -26,7 +28,7 @@ export function Savings() {
       {({ goals, entries, currency }) => (
         <div className="stack">
           <div className="toolbar">
-            <p className="muted">Savings are tracked separately and do not change your income or expenses.</p>
+            <SubTabs label="Budgets and savings" tabs={BUDGETS_AND_SAVINGS} />
             <ModalButton
               className="button primary push"
               title="Add savings goal"
@@ -60,6 +62,7 @@ export function Savings() {
               Add a goal with a target amount, then record what you put aside.
             </EmptyState>
           )}
+          <p className="muted">Savings are tracked separately and do not change your income or expenses.</p>
         </div>
       )}
     </RemoteView>
@@ -80,7 +83,19 @@ function GoalCard({ goal, entries, onChange }: { goal: Goal; entries: SavingsEnt
     <Card
       title={goal.name}
       aside={
-        <div className="actions">
+        <RowActions name={goal.name}>
+          {goal.saved > 0 && (
+            <ModalButton className="small-button" label="Withdraw" ariaLabel={`Withdraw: ${goal.name}`} title={`Withdraw from ${goal.name}`}>
+              {(close) => (
+                <SavingsForm
+                  label="Withdraw"
+                  currency={goal.currency}
+                  today={today}
+                  onSave={({ amount, saved_on }) => done(api.addSavings({ amount: -amount, saved_on, savings_goal_id: goal.id }), close)}
+                />
+              )}
+            </ModalButton>
+          )}
           <ModalButton className="small-button" label="Edit" ariaLabel={`Edit goal: ${goal.name}`} title="Edit savings goal">
             {(close) => <GoalForm goal={goal} currency={goal.currency} onSave={(input) => done(api.updateGoal(goal.id, input), close)} />}
           </ModalButton>
@@ -92,7 +107,7 @@ function GoalCard({ goal, entries, onChange }: { goal: Goal; entries: SavingsEnt
             message={`“${goal.name}” and its savings history will be deleted. This cannot be undone.`}
             onConfirm={() => done(api.removeGoal(goal.id))}
           />
-        </div>
+        </RowActions>
       }
     >
       <Meter
@@ -104,48 +119,39 @@ function GoalCard({ goal, entries, onChange }: { goal: Goal; entries: SavingsEnt
         {left > 0 ? `${formatMoney(left, goal.currency)} to go` : 'Target reached'}
         {left > 0 && goal.target_on && `, ${late ? 'was due' : 'due'} ${formatDate(goal.target_on)}`}
       </p>
-      <div className="actions">
+      <div className="actions spaced">
         <ModalButton label="Add money" ariaLabel={`Add money: ${goal.name}`} title={`Add to ${goal.name}`}>
           {(close) => <SavingsForm label="Add money" currency={goal.currency} today={today} onSave={(input) => done(api.addSavings({ ...input, savings_goal_id: goal.id }), close)} />}
         </ModalButton>
-        {goal.saved > 0 && (
-          <ModalButton label="Withdraw" ariaLabel={`Withdraw: ${goal.name}`} title={`Withdraw from ${goal.name}`}>
-            {(close) => (
-              <SavingsForm
-                label="Withdraw"
-                currency={goal.currency}
-                today={today}
-                onSave={({ amount, saved_on }) => done(api.addSavings({ amount: -amount, saved_on, savings_goal_id: goal.id }), close)}
-              />
-            )}
-          </ModalButton>
-        )}
       </div>
       {entries.length > 0 && (
-        <ul className="records">
-          {entries.slice(0, SHOWN).map((entry) => {
-            const amount = formatMoney(Math.abs(entry.amount), goal.currency)
-            const name = `${entry.amount > 0 ? 'Added' : 'Withdrew'} ${amount}`
-            return (
-              <li key={entry.id}>
-                <div>
-                  <strong>{name}</strong>
-                  <span>{formatDate(entry.saved_on)}</span>
-                </div>
-                <ConfirmButton
-                  className="small-button"
-                  label="Delete"
-                  ariaLabel={`Delete: ${name}, ${formatDate(entry.saved_on)}`}
-                  title="Delete savings entry"
-                  message={`“${name}” on ${formatDate(entry.saved_on)} will be deleted.`}
-                  onConfirm={() => done(api.removeSavings(entry.id))}
-                />
-              </li>
-            )
-          })}
-        </ul>
+        <details className="history">
+          <summary>{`History, ${entries.length}`}</summary>
+          <ul className="records">
+            {entries.slice(0, SHOWN).map((entry) => {
+              const amount = formatMoney(Math.abs(entry.amount), goal.currency)
+              const name = `${entry.amount > 0 ? 'Added' : 'Withdrew'} ${amount}`
+              return (
+                <li key={entry.id}>
+                  <div>
+                    <strong>{name}</strong>
+                    <span>{formatDate(entry.saved_on)}</span>
+                  </div>
+                  <ConfirmButton
+                    className="small-button"
+                    label="Delete"
+                    ariaLabel={`Delete: ${name}, ${formatDate(entry.saved_on)}`}
+                    title="Delete savings entry"
+                    message={`“${name}” on ${formatDate(entry.saved_on)} will be deleted.`}
+                    onConfirm={() => done(api.removeSavings(entry.id))}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+          {entries.length > SHOWN && <p className="muted">{`Showing the latest ${SHOWN} of ${entries.length}.`}</p>}
+        </details>
       )}
-      {entries.length > SHOWN && <p className="muted">{`Showing the latest ${SHOWN} of ${entries.length}.`}</p>}
     </Card>
   )
 }

@@ -54,7 +54,7 @@ it('starts what is added most from the dashboard, once', async () => {
   // The address no longer asks, so coming back does not open it again.
   expect(router.state.location.search).toBe('')
   await router.navigate('/money?add=1')
-  expect(await dialog('Add entry')).toBeVisible()
+  expect(await dialog('Add expense')).toBeVisible()
   await waitFor(() => expect(router.state.location.search).toBe(''))
 })
 

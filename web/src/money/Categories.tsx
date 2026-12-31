@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
-import { Card, EmptyState } from '../components/ui'
+import { BackLink, Card, EmptyState } from '../components/ui'
 import { useRemote, userMessage } from '../lib/useRemote'
 import type { Category, EntryType } from './api'
 import { CategoryForm } from './forms'
@@ -20,14 +20,13 @@ const GROUPS: [EntryType, string][] = [
 ]
 
 export function Categories() {
-  const { api, refreshAlerts } = useMoney()
+  const { api } = useMoney()
   const remote = useRemote(useCallback(() => api.categories(), [api]))
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string>()
   const done = async (work: Promise<void>, close?: () => void) => {
     await work
     close?.()
-    refreshAlerts()
     remote.reload()
   }
   const addCommon = async () => {
@@ -45,6 +44,7 @@ export function Categories() {
     <RemoteView remote={remote}>
       {(categories) => (
         <div className="stack">
+          <BackLink to="/money/transactions">Entries</BackLink>
           <div className="toolbar">
             {!categories.length && (
               <button className="button" type="button" onClick={addCommon} disabled={busy}>

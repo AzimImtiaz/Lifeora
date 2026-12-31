@@ -1,10 +1,10 @@
 import { Plus, Repeat } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { RowActions } from '../components/Phone'
+import { FoldCard, RowActions } from '../components/Phone'
 import { Field, Form, Select } from '../components/form'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
-import { Segments } from '../components/Tabs'
+import { SubTabs } from '../components/Tabs'
 import { Card, EmptyState, Figures } from '../components/ui'
 import { MONEY_ERROR, formatTotals, money, type PaymentMethod } from '../lib/amounts'
 import { formatDate, formatMoney } from '../lib/format'
@@ -12,16 +12,15 @@ import { attempt, useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { BillingPeriod, Category, EntryType, Recurring as Item, RecurringInput } from './api'
 import { CurrencySelect, PaymentMethodSelect } from './forms'
-import { useMoney } from './MoneyLayout'
+import { BILLS_AND_DEBTS, useMoney } from './MoneyLayout'
 import { dueLabel } from './shared'
 
 const BILLING: Record<BillingPeriod, string> = { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' }
 const PER_YEAR: Record<BillingPeriod, number> = { weekly: 52, monthly: 12, yearly: 1 }
 
 export function Recurring() {
-  const { api, refreshAlerts } = useMoney()
+  const { api } = useMoney()
   const today = useToday()
-  const [shown, setShown] = useState<'active' | 'paused'>('active')
   const remote = useRemote(
     useCallback(async () => {
       const [items, categories, settings] = await Promise.all([api.recurring(), api.categories(), api.settings()])
@@ -31,7 +30,6 @@ export function Recurring() {
   const done = async (work: Promise<unknown>, close?: () => void) => {
     await work
     close?.()
-    refreshAlerts()
     remote.reload()
   }
   return (
@@ -39,92 +37,98 @@ export function Recurring() {
       {({ items, categories, settings }) => {
         const active = items.filter((item) => item.active)
         const perMonth = (type: EntryType) => formatTotals(active.filter((item) => item.type === type).map((item) => ({ currency: item.currency, amount: (item.amount * PER_YEAR[item.billing_period]) / 12 })), settings.currency)
-        const list = items.filter((item) => item.active === (shown === 'active'))
+        const paused = items.filter((item) => !item.active)
+        const rows = (list: Item[]) => (
+          <ul className="records bills">
+            {list.map((item) => {
+              const amount = formatMoney(item.amount, item.currency)
+              const due = item.next_due_on
+              return (
+                <li key={item.id}>
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span>{[item.type === 'income' ? `${amount} income` : amount, BILLING[item.billing_period], categories.find((category) => category.id === item.category_id)?.name].filter(Boolean).join(' · ')}</span>
+                    {item.active && due && <span className={due < today ? 'status-text late' : 'status-text'}>{dueLabel(due, today)}</span>}
+                  </div>
+                  <RowActions
+                    name={item.name}
+                    main={
+                      item.active && due && (
+                        <ModalButton className="small-button" label={item.type === 'income' ? 'Received' : 'Paid'} ariaLabel={`Record ${item.name}`} title={`Record ${item.name}`}>
+                          {(close) => (
+                            <Form submitLabel="Add to entries" validate={(v) => ({ paid_on: v.paid_on ? undefined : 'Choose the date.' })} onSubmit={(v) => attempt(() => done(api.recordRecurring(item.id, due, v.paid_on ?? ''), close))}>
+                              {(errors) => (
+                                <>
+                                  <p>{`Adds ${amount} to your ${item.type === 'income' ? 'income' : 'expenses'} for the payment due on ${formatDate(due)}, and moves on to the next one.`}</p>
+                                  <Field label="Date" name="paid_on" type="date" defaultValue={due < today ? due : today} error={errors.paid_on} />
+                                </>
+                              )}
+                            </Form>
+                          )}
+                        </ModalButton>
+                      )
+                    }
+                  >
+                    <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${item.name}`} title="Edit recurring entry">
+                      {(close) => <RecurringForm item={item} categories={categories} currency={item.currency} today={today} onSave={(input) => done(api.updateRecurring(item.id, input), close)} />}
+                    </ModalButton>
+                    <ConfirmButton
+                      className="small-button"
+                      label={item.active ? 'Pause' : 'Resume'}
+                      ariaLabel={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
+                      title={item.active ? 'Pause' : 'Resume'}
+                      message={item.active ? `${item.name} is no longer shown as due. You can resume it later.` : `${item.name} is active again${due ? `. It is ${dueLabel(due, today).replace(/^./, (letter) => letter.toLowerCase())}; edit the date if that is no longer right` : ''}.`}
+                      onConfirm={() => done(api.updateRecurring(item.id, { active: !item.active }))}
+                    />
+                    <ConfirmButton
+                      className="small-button"
+                      label="Delete"
+                      ariaLabel={`Delete ${item.name}`}
+                      title="Delete recurring entry"
+                      message={`${item.name} will be deleted. Entries already recorded are kept.`}
+                      onConfirm={() => done(api.removeRecurring(item.id))}
+                    />
+                  </RowActions>
+                </li>
+              )
+            })}
+          </ul>
+        )
         return (
           <div className="stack">
             <div className="toolbar">
-              <Segments label="Shown" options={{ active: 'Active', paused: 'Paused' }} value={shown} onChange={setShown} />
+              <SubTabs label="Bills and debts" tabs={BILLS_AND_DEBTS} />
               <ModalButton
                 className="button primary push"
-                title="Add recurring entry"
+                title="Add bill or income"
                 label={
                   <>
                     <Plus aria-hidden="true" />
-                    Add recurring
+                    Add bill
                   </>
                 }
               >
                 {(close) => <RecurringForm categories={categories} currency={settings.currency} today={today} onSave={(input) => done(api.addRecurring(input), close)} />}
               </ModalButton>
             </div>
-            {active.length > 0 && (
-              <Card title="In an average month">
-                <Figures figures={[['Expenses', perMonth('expense')], ['Income', perMonth('income')], ['Due now', active.filter((item) => item.next_due_on && item.next_due_on <= today).length]]} />
-              </Card>
-            )}
-            {list.length ? (
-              <Card title={shown === 'active' ? 'Subscriptions and recurring entries' : 'Paused'}>
-                <ul className="records">
-                  {list.map((item) => {
-                    const amount = formatMoney(item.amount, item.currency)
-                    const due = item.next_due_on
-                    return (
-                      <li key={item.id}>
-                        <div>
-                          <strong>{item.name}</strong>
-                          <span>{[`${item.type === 'income' ? 'Income' : 'Expense'}, ${amount}`, BILLING[item.billing_period], categories.find((category) => category.id === item.category_id)?.name].filter(Boolean).join(' · ')}</span>
-                          {item.active && due && <span className={due < today ? 'status-text late' : 'status-text'}>{dueLabel(due, today)}</span>}
-                        </div>
-                        <RowActions
-                          name={item.name}
-                          main={
-                            item.active && due && (
-                              <ModalButton className="small-button" label={item.type === 'income' ? 'Received' : 'Paid'} ariaLabel={`Record ${item.name}`} title={`Record ${item.name}`}>
-                                {(close) => (
-                                  <Form submitLabel="Add to transactions" validate={(v) => ({ paid_on: v.paid_on ? undefined : 'Choose the date.' })} onSubmit={(v) => attempt(() => done(api.recordRecurring(item.id, due, v.paid_on ?? ''), close))}>
-                                    {(errors) => (
-                                      <>
-                                        <p>{`Adds ${amount} to your ${item.type === 'income' ? 'income' : 'expenses'} for the payment due on ${formatDate(due)}, and moves on to the next one.`}</p>
-                                        <Field label="Date" name="paid_on" type="date" defaultValue={due < today ? due : today} error={errors.paid_on} />
-                                      </>
-                                    )}
-                                  </Form>
-                                )}
-                              </ModalButton>
-                            )
-                          }
-                        >
-                          <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${item.name}`} title="Edit recurring entry">
-                            {(close) => <RecurringForm item={item} categories={categories} currency={item.currency} today={today} onSave={(input) => done(api.updateRecurring(item.id, input), close)} />}
-                          </ModalButton>
-                          <ConfirmButton
-                            className="small-button"
-                            label={item.active ? 'Pause' : 'Resume'}
-                            ariaLabel={`${item.active ? 'Pause' : 'Resume'} ${item.name}`}
-                            title={item.active ? 'Pause' : 'Resume'}
-                            message={item.active ? `${item.name} is no longer shown as due. You can resume it later.` : `${item.name} is active again${due ? `. It is ${dueLabel(due, today).replace(/^./, (letter) => letter.toLowerCase())}; edit the date if that is no longer right` : ''}.`}
-                            onConfirm={() => done(api.updateRecurring(item.id, { active: !item.active }))}
-                          />
-                          <ConfirmButton
-                            className="small-button"
-                            label="Delete"
-                            ariaLabel={`Delete ${item.name}`}
-                            title="Delete recurring entry"
-                            message={`${item.name} will be deleted. Transactions already recorded are kept.`}
-                            onConfirm={() => done(api.removeRecurring(item.id))}
-                          />
-                        </RowActions>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </Card>
+            {active.length ? (
+              <Card title="Coming up">{rows(active)}</Card>
             ) : (
-              <EmptyState icon={Repeat} title={shown === 'active' ? 'No recurring entries yet' : 'Nothing is paused'}>
-                {shown === 'active' ? 'Add rent, subscriptions, a salary or anything else that repeats.' : 'Entries you pause are kept here.'}
+              <EmptyState icon={Repeat} title="No bills yet">
+                Add rent, subscriptions, a salary or anything else that repeats.
               </EmptyState>
             )}
-            <p className="muted">Nothing is added by itself. When a payment is due it shows here and on the dashboard, and one press adds it to your transactions.</p>
+            {active.length > 0 && (
+              <Card title="In an average month">
+                <Figures figures={[['Expenses', perMonth('expense')], ['Income', perMonth('income')]]} />
+              </Card>
+            )}
+            {paused.length > 0 && (
+              <FoldCard title="Paused" hint={String(paused.length)}>
+                {rows(paused)}
+              </FoldCard>
+            )}
+            <p className="muted">Nothing is added by itself. When a payment is due it shows here and on the dashboard, and one press adds it to your entries.</p>
           </div>
         )
       }}
