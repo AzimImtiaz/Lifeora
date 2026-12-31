@@ -20,7 +20,7 @@ export function differenceOf(amount: number, currency: string) {
 export function CountButton({ label, className, expected, currency, today, onChange }: { label: ReactNode; className?: string; expected: number | null; currency: string; today: string; onChange: () => void }) {
   const { api } = useMoney()
   return (
-    <ModalButton label={label} className={className} title={expected === null ? 'Money you have' : 'Count my money'}>
+    <ModalButton label={label} className={className} title={expected === null ? 'Total savings' : 'Count my money'}>
       {(close) => (
         <CountForm
           expected={expected}

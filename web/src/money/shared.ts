@@ -12,7 +12,8 @@ export const withPayments = (debts: Debt[], payments: DebtPayment[]): OpenDebt[]
 }
 
 /** What a month changed by itself, without what a count found. */
-export const netOf = (month: Month) => sum([month.income, -month.expense, month.borrowed, -month.paid_back, -month.lent, month.returned])
+export const netOf = (month: Month) => sum([month.income, -month.expense, loansOf(month)])
+export const loansOf = (month: Month) => sum([month.borrowed, -month.paid_back, -month.lent, month.returned])
 
 export function dueLabel(day: string, today: string) {
   if (day === today) return 'Due today'

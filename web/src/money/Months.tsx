@@ -17,7 +17,7 @@ import { groupTotals, netOf } from './shared'
 
 const signed = (amount: number, currency: string) => `${amount > 0 ? '+' : ''}${formatMoney(amount, currency)}`
 
-/** Every month in one line: what it changed, and what there was at its end. */
+/** Every month in one line: what it left, starting at zero, and the savings at its end. */
 export function Months() {
   const { api } = useMoney()
   const today = useToday()
@@ -36,9 +36,9 @@ export function Months() {
           const now = months[0]?.closing ?? null
           return (
             <>
-              <Card title="Money you have" className="month-card">
+              <Card title="Total savings" className="month-card">
                 {now === null ? (
-                  <p className="card-line">Say once how much you have now. From then on it follows from your entries and loans.</p>
+                  <p className="card-line">Say once how much you have now. From then on, what each month leaves is added by itself.</p>
                 ) : (
                   <p className="left-over">
                     <span>By your entries</span>
@@ -80,10 +80,10 @@ function MonthLine({ month, currency, counts, onChange }: { month: Month; curren
       <summary>
         <span>
           <strong>{formatMonth(month.month)}</strong>
-          <span className="muted">{signed(net, currency)}</span>
+          {month.closing !== null && <span className="muted">{`Savings ${formatMoney(month.closing, currency)}`}</span>}
           {month.difference !== 0 && <span className={month.difference < 0 ? 'late' : 'muted'}>{differenceOf(month.difference, currency)}</span>}
         </span>
-        {month.closing !== null && <strong className="month-state">{formatMoney(month.closing, currency)}</strong>}
+        <strong className={net < 0 ? 'month-state late' : 'month-state'}>{signed(net, currency)}</strong>
         <ChevronDown aria-hidden="true" />
       </summary>
       {open && <MonthDetails month={month} currency={currency} counts={counts} onChange={onChange} />}
@@ -111,9 +111,9 @@ function MonthDetails({ month, currency, counts, onChange }: { month: Month; cur
             (row) => row.category_name ?? 'No category',
           )
         const others = [...new Set(totals.map((row) => row.currency))].filter((code) => code !== currency).sort()
+        const isNow = month.month.slice(0, 7) === today.slice(0, 7)
         // Loans and differences only take a line when there are any.
         const lines: [string, string, { name: string; amount: number }[]?][] = [
-          ...(month.closing === null ? [] : [['At the start', show(sum([month.closing, -netOf(month), -month.difference]))] as [string, string]]),
           ['Income', signed(month.income, currency), parts('income')],
           ['Expenses', signed(-month.expense, currency), parts('expense')],
           ...(
@@ -122,12 +122,18 @@ function MonthDetails({ month, currency, counts, onChange }: { month: Month; cur
               ['Loans returned to me', month.returned],
               ['Borrowed', month.borrowed],
               ['Paid back', -month.paid_back],
-              [month.difference < 0 ? 'Missing' : 'More than expected', month.difference],
             ] as [string, number][]
           )
             .filter(([, amount]) => amount !== 0)
             .map(([label, amount]): [string, string] => [label, signed(amount, currency)]),
-          ...(month.closing === null ? [] : [[month.month.slice(0, 7) === today.slice(0, 7) ? 'Now' : 'At the end', show(month.closing)] as [string, string]]),
+          [isNow ? 'Left this month' : 'Left at the end', signed(netOf(month), currency)],
+          ...(month.closing === null
+            ? []
+            : ([
+                ['Savings before', show(sum([month.closing, -netOf(month), -month.difference]))],
+                ...(month.difference === 0 ? [] : [[month.difference < 0 ? 'Missing' : 'More than expected', signed(month.difference, currency)]]),
+                [isNow ? 'Savings now' : 'Savings after', show(month.closing)],
+              ] as [string, string][])),
         ]
         return (
           <div className="month-sum">
@@ -181,7 +187,7 @@ function exportMonths(months: Month[], currency: string) {
   downloadFile(
     'lifeora-month-by-month.csv',
     toCsv([
-      ['Month', 'At the start', 'Income', 'Expenses', 'Loans given', 'Loans returned', 'Borrowed', 'Paid back', 'Difference when counted', 'Change', 'At the end', 'Currency'],
+      ['Month', 'Savings before', 'Income', 'Expenses', 'Loans given', 'Loans returned', 'Borrowed', 'Paid back', 'Difference when counted', 'Left', 'Savings after', 'Currency'],
       ...months
         .toReversed()
         .map((month) => [

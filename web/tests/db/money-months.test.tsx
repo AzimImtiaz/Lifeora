@@ -90,21 +90,23 @@ it('asks once, shows it on the overview, and says what is missing at the next co
   await add('debts', { person: 'Nadia', direction: 'owed_to_me', amount: 1000, started_on: '2026-12-03' })
   const user = userEvent.setup()
   await openApp(server, '/money', AMINA)
-  await screen.findByText('How much money do you have?')
+  await screen.findByText('How much have you saved so far?')
+  // The month starts at zero and counts loans too; what there was before is not in it.
+  expect(await card('December 2026')).toHaveTextContent('Left this month৳17,000Income৳20,400Expenses৳2,400Loans-৳1,000')
   await press('Enter it')
-  await press('Save', await dialog('Money you have'))
+  await press('Save', await dialog('Total savings'))
   await screen.findByText('Enter an amount, with at most 2 decimals.')
-  await submit('Money you have', { 'Amount in BDT': '90000' }, 'Save')
-  const line = (await screen.findByText('Money you have')).closest('div') as HTMLElement
+  await submit('Total savings', { 'Amount in BDT': '90000' }, 'Save')
+  const line = (await screen.findByText('Total savings')).closest('div') as HTMLElement
   expect(line).toHaveTextContent('৳90,000')
 
   await user.click(within(line).getByRole('link', { name: 'Month by month' }))
   const months = await card('Month by month')
-  expect(within(months).getByText('December 2026').closest('summary')).toHaveTextContent('December 2026+৳17,000৳90,000')
+  expect(within(months).getByText('December 2026').closest('summary')).toHaveTextContent('December 2026Savings ৳90,000+৳17,000')
   await user.click(within(months).getByText('December 2026'))
   await within(months).findByText('To mother')
   const text = months.querySelector('dl')?.textContent
-  expect(text).toBe('At the start৳73,000Income+৳20,400No category৳20,400Expenses-৳2,400To mother৳2,400Loans given-৳1,000Now৳90,000')
+  expect(text).toBe('Income+৳20,400No category৳20,400Expenses-৳2,400To mother৳2,400Loans given-৳1,000Left this month+৳17,000Savings before৳73,000Savings now৳90,000')
   within(months).getByText('88% of the income was not spent.')
 
   // The clock of the test stands still, also in the database.
@@ -115,7 +117,7 @@ it('asks once, shows it on the overview, and says what is missing at the next co
   await user.type(within(box).getByLabelText('Amount in BDT'), '75000')
   within(box).getByText('৳15,000 missing.')
   await press('Save', box)
-  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('৳15,000 missing৳75,000'))
+  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('Savings ৳75,000৳15,000 missing+৳17,000'))
   await press('Export months as CSV')
   expect((await saved[0]?.text())?.replaceAll('"', '')).toContain('2026-12,73000,20400,2400,1000,0,0,0,-15000,17000,75000,BDT')
 
@@ -124,20 +126,20 @@ it('asks once, shows it on the overview, and says what is missing at the next co
   if (!within(list).queryByText('Counted ৳75,000')) await user.click(within(list).getByText('December 2026'))
   await user.click(await within(list).findByRole('button', { name: 'Delete count: ৳75,000, 27 Dec 2026' }))
   await press('Delete count', await dialog('Delete count'))
-  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('December 2026+৳17,000৳90,000'))
+  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('December 2026Savings ৳90,000+৳17,000'))
   expect(await sql('select amount::float from public.money_counts')).toEqual([{ amount: 90000 }])
 })
 
 it('takes a count of an earlier day, and none of a day that has not come', async () => {
   const { router } = await openApp(server, '/money/months', AMINA)
   await press('Enter it')
-  const box = await dialog('Money you have')
+  const box = await dialog('Total savings')
   await userEvent.type(within(box).getByLabelText('Amount in BDT'), '0')
   await userEvent.clear(within(box).getByLabelText('Counted on'))
   await userEvent.type(within(box).getByLabelText('Counted on'), '2026-12-28')
   await press('Save', box)
   await screen.findByText('This day has not come yet.')
-  await submit('Money you have', { 'Counted on': '2026-01-01' }, 'Save')
+  await submit('Total savings', { 'Counted on': '2026-01-01' }, 'Save')
   await waitFor(async () => expect(await sql('select counted_on::text as day, amount::float from public.money_counts')).toEqual([{ day: '2026-01-01', amount: 0 }]))
   await screen.findByText('January 2026')
   await visit(router, '/money/reports')

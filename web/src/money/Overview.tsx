@@ -13,7 +13,7 @@ import type { Budget, EntryType, Month, Total } from './api'
 import { CountButton } from './CountButton'
 import { AddEntryButton, EntryList } from './EntryList'
 import { useMoney } from './MoneyLayout'
-import { groupTotals } from './shared'
+import { groupTotals, loansOf } from './shared'
 
 const LATEST = 5
 const TOP = 4
@@ -47,8 +47,11 @@ export function MoneyOverview() {
         const currency = used.size && !used.has(settings.currency) ? ([...used].sort()[0] ?? settings.currency) : settings.currency
         const amountOf = (rows: Total[], type: EntryType, of = currency) => sum(rows.filter((row) => row.type === type && row.currency === of).map((row) => row.total))
         const show = (amount: number) => formatMoney(amount, currency)
+        const month = currency === settings.currency ? months?.find((row) => row.month.slice(0, 7) === today.slice(0, 7)) : undefined
+        const loans = month ? loansOf(month) : 0
         const income = amountOf(totals, 'income')
         const expenses = amountOf(totals, 'expense')
+        const left = sum([income, -expenses, loans])
         const change = sum([expenses, -amountOf(previous, 'expense')])
         const others = [...used].filter((code) => code !== currency).sort()
         const byCategory = groupTotals(
@@ -58,13 +61,12 @@ export function MoneyOverview() {
         return (
           <div className="stack">
             <BudgetWarning budgets={budgets} />
-            {months && <MoneyNow months={months} currency={settings.currency} onChange={remote.reload} />}
             <Card title={formatMonth(today)} className="month-card">
               <p className="left-over">
-                <span>{income >= expenses ? 'Left this month' : 'Spent more than came in'}</span>
-                <strong>{show(Math.abs(sum([income, -expenses])))}</strong>
+                <span>{left >= 0 ? 'Left this month' : 'More went out than came in'}</span>
+                <strong>{show(Math.abs(left))}</strong>
               </p>
-              <Figures figures={[['Income', show(income)], ['Expenses', show(expenses)]]} />
+              <Figures figures={[['Income', show(income)], ['Expenses', show(expenses)], ...(loans === 0 ? [] : [['Loans', `${loans > 0 ? '+' : ''}${show(loans)}`] as [string, string]])]} />
               {others.map((code) => (
                 <p key={code} className="muted">{`Also ${formatMoney(amountOf(totals, 'income', code), code)} in and ${formatMoney(amountOf(totals, 'expense', code), code)} out`}</p>
               ))}
@@ -74,6 +76,7 @@ export function MoneyOverview() {
               <AddEntryButton type="expense" startOpen={adding} categories={categories} currency={settings.currency} onChange={remote.reload} />
               <AddEntryButton type="income" categories={categories} currency={settings.currency} onChange={remote.reload} />
             </div>
+            {months && <SavingsLine months={months} currency={settings.currency} onChange={remote.reload} />}
             <div className="columns">
               <Card title="Latest entries" aside={latest.length > 0 && <Link to="/money/transactions">See all</Link>}>
                 {latest.length ? <EntryList entries={latest.slice(0, LATEST)} more={latest.length > LATEST} categories={categories} onChange={remote.reload} /> : <p className="muted">Nothing yet. Add what you spent or received.</p>}
@@ -92,15 +95,15 @@ export function MoneyOverview() {
   )
 }
 
-/** What there is in all, in one line that leads to the months. */
-function MoneyNow({ months, currency, onChange }: { months: Month[]; currency: string; onChange: () => void }) {
+/** What all months together left, in one line that leads to them. The month above starts at zero. */
+function SavingsLine({ months, currency, onChange }: { months: Month[]; currency: string; onChange: () => void }) {
   const today = useToday()
   const now = months.at(-1)?.closing ?? null
   return (
     <div className="alert money-now">
       <Wallet aria-hidden="true" />
       <span>
-        <span>{now === null ? 'How much money do you have?' : 'Money you have'}</span>
+        <span>{now === null ? 'How much have you saved so far?' : 'Total savings'}</span>
         {now !== null && <strong>{formatMoney(now, currency)}</strong>}
       </span>
       {now === null ? <CountButton label="Enter it" className="small-button" expected={null} currency={currency} today={today} onChange={onChange} /> : <Link to="/money/months">Month by month</Link>}
