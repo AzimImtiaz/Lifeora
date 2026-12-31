@@ -67,7 +67,7 @@ Settings, App lock. Off by default. Android's own window asks for the fingerprin
 
 ## Automatic backup
 
-Settings, Backup and restore. On Android, every day or every week, soon after LIFEORA is opened. Android does not let the app promise a time while it is closed.
+Settings, Backup and restore. On Android, every day (or every week, if chosen), soon after LIFEORA is opened or brought back to the front. The dashboard offers the daily one until it is turned on or refused, because a password has to be chosen once. Android does not let the app promise a time while it is closed.
 
 - The file goes to **Documents/LIFEORA/Automatic**. The newest five automatic ones stay; backups made by hand are never deleted.
 - The password is not stored. The phone keeps a key made from it that programs can use but not read (`web/src/backup/vault.ts`). Checked in real Chrome: the key opens nothing outside the app, cannot be exported, and what it locks opens with the password.
@@ -76,7 +76,7 @@ Settings, Backup and restore. On Android, every day or every week, soon after LI
 
 ## Without a connection
 
-The Android app keeps a copy of the account, so every page works without a connection, also after the app was closed: lists, reports, search, and adding, changing and deleting everything, with photos and files. The details are in [offline.md](offline.md). It can be turned off under Settings, Without a connection.
+The Android app keeps a copy of the account, so every page works without a connection, also after the app was closed: lists, reports, search, and adding, changing and deleting everything, with photos and files. The details are in [offline.md](offline.md). It can be turned off under Settings, Without a connection. A lost connection is not announced; a bar at the top appears only when a change needs a decision.
 
 - **Needs a connection:** the AI Assistant, signing in and up, restoring a backup, deleting all data or the account.
 - **Changed on two devices:** different parts of an entry are joined. If both changed the same part, the page shows both versions and the person decides.

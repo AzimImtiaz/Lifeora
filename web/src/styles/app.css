@@ -1009,6 +1009,12 @@ h2 {
 .alert span {
   flex: 1;
 }
+.alert.offer {
+  flex-wrap: wrap;
+}
+.alert.offer > span {
+  flex: 1 1 70%;
+}
 .after-list {
   margin-top: 20px;
   color: var(--muted);

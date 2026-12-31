@@ -76,7 +76,8 @@ it('opens every page without a connection', async () => {
   expect(await screen.findByText('Buy resistors')).toBeInTheDocument()
   await visit(router, '/money/transactions')
   expect(await screen.findByText(/Rickshaw/)).toBeInTheDocument()
-  expect(screen.getByText(/No connection\. You are using this device’s copy\./)).toBeInTheDocument()
+  // Everything works, so nothing is announced.
+  expect(document.querySelector('.waiting-bar')).toBeNull()
 })
 
 it('shows both versions of a changed entry and does what the person decides', async () => {
@@ -85,7 +86,9 @@ it('shows both versions of a changed entry and does what the person decides', as
   const { router, client } = await open('/tasks')
   net(false)
   await client.from('tasks').update({ title: 'Report, my version' }).eq('title', 'Report')
-  expect(await screen.findByText(/1 change is sent later\./)).toBeInTheDocument()
+  await visit(router, '/settings')
+  expect(await screen.findByText('1 change is sent later')).toBeInTheDocument()
+  expect(document.querySelector('.waiting-bar')).toBeNull()
   await visit(router, '/account')
   expect(await screen.findByText(/1 change is not in your account yet/)).toBeInTheDocument()
   await row(`update public.tasks set title = 'Report, from the web'`)

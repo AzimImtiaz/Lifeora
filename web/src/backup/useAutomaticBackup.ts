@@ -16,7 +16,16 @@ export function useAutomaticBackup() {
       // What went wrong is kept and shown on the backup page. The next opening tries again.
       if (automaticDue(userId)) await backUpNow(client, userId).catch(() => undefined)
     }
-    const timer = setTimeout(() => void look(), PATIENCE)
-    return () => clearTimeout(timer)
+    let timer = setTimeout(() => void look(), PATIENCE)
+    // The app can stay open in the background for days, so coming back to it counts as opening it.
+    const back = () => {
+      clearTimeout(timer)
+      if (document.visibilityState === 'visible') timer = setTimeout(() => void look(), PATIENCE)
+    }
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', back)
+    }
   }, [client, userId])
 }

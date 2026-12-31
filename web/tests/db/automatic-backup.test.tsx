@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
-import { automaticDue, backUpNow, KEPT, readAutomatic } from '../../src/backup/automatic'
+import { automaticDue, backUpNow, KEPT, readAutomatic, wasAsked } from '../../src/backup/automatic'
 import { addToHistory, readHistory } from '../../src/backup/history'
 import { inspect, unlock } from '../../src/backup/format'
 import { card, closeApps, dialog, openApp, PASSWORD, press } from './app'
@@ -75,6 +75,53 @@ it('makes the first backup at once, never keeps the password, and restores from 
   await press('Add 1 entry', box)
   await within(box).findByText(/^1 entry added/)
   expect((await server.database.db.query('select title::text from public.tasks')).rows).toEqual([{ title: 'Keep me' }])
+}, 30_000)
+
+it('is offered on the dashboard, every day after choosing a password once', async () => {
+  localStorage.removeItem('lifeora-backup-automatic')
+  const view = await openApp(server, '/', EMAIL)
+  await press('Turn on daily backup')
+  const box = await dialog('Daily backup')
+  await press('Turn on daily backup', box)
+  expect(within(box).getByText('Use at least 10 characters.')).toBeVisible()
+  await userEvent.type(within(box).getByLabelText('Password for automatic backups'), SECRET)
+  await userEvent.type(within(box).getByLabelText('Repeat this password'), SECRET)
+  // It is offered again when the first one could not be made.
+  phone.full = true
+  await press('Turn on daily backup', box)
+  expect(await within(box).findByText('The phone could not save the backup. Check its free space.')).toBeVisible()
+  expect([readAutomatic(user).often, wasAsked(user)]).toEqual(['off', false])
+  phone.full = false
+  await press('Turn on daily backup', box)
+  expect(await screen.findByText('Daily backup is on. The first one is saved on this phone.')).toBeVisible()
+  expect(readAutomatic(user)).toEqual({ often: 'daily' })
+  expect(phone.files.size).toBe(1)
+  view.unmount()
+  await openApp(server, '/', EMAIL)
+  await screen.findByRole('heading', { name: 'Tasks' })
+  expect(screen.queryByRole('button', { name: 'Turn on daily backup' })).not.toBeInTheDocument()
+}, 30_000)
+
+it('does not ask again after a no', async () => {
+  localStorage.removeItem('lifeora-backup-automatic')
+  const view = await openApp(server, '/', EMAIL)
+  await press('No, thanks')
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Turn on daily backup' })).not.toBeInTheDocument())
+  view.unmount()
+  await openApp(server, '/', EMAIL)
+  await screen.findByRole('heading', { name: 'Tasks' })
+  expect(screen.queryByRole('button', { name: 'Turn on daily backup' })).not.toBeInTheDocument()
+}, 30_000)
+
+it('also looks when the app comes back to the front', async () => {
+  await openApp(server, '/settings/backup', EMAIL)
+  await turnOn('daily')
+  await screen.findByText('Automatic backup is on, every day.')
+  const made = phone.files.size
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: Date.now() + 86_400_000, shouldAdvanceTime: true })
+  document.dispatchEvent(new Event('visibilitychange'))
+  await vi.advanceTimersByTimeAsync(21_000)
+  await waitFor(() => expect(phone.files.size).toBe(made + 1), { timeout: 5000 })
 }, 30_000)
 
 it('runs again only when due, keeps the newest ones and no empty ones', async () => {

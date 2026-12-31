@@ -36,6 +36,9 @@ export function readAutomatic(userId: string): Automatic {
 }
 const save = (userId: string, next: Automatic) => writeStorage(KEY, JSON.stringify({ ...everyone(), [userId]: next }))
 
+/** Whether the person has turned them on or off before on this phone. */
+export const wasAsked = (userId: string) => Object.hasOwn(everyone(), userId)
+
 export function automaticDue(userId: string, now = Date.now()) {
   const { often } = readAutomatic(userId)
   if (often === 'off') return false
@@ -82,12 +85,15 @@ async function make(client: SupabaseClient, userId: string, tell: (step: string)
 
 /** The first one is made at once, so it is certain that they work. */
 export async function turnOnAutomatic(client: SupabaseClient, userId: string, password: string, often: 'daily' | 'weekly', tell: (step: string) => void) {
+  const asked = wasAsked(userId)
   await keepKey(userId, await secretOf(password))
   save(userId, { often })
   try {
     await backUpNow(client, userId, tell)
   } catch (error) {
     await turnOffAutomatic(userId)
+    // It was wanted, so the dashboard offers it again.
+    if (!asked) writeStorage(KEY, JSON.stringify(Object.fromEntries(Object.entries(everyone()).filter(([id]) => id !== userId))))
     throw error
   }
 }

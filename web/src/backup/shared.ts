@@ -18,3 +18,9 @@ export function useStayOnPage(busy: boolean) {
     return () => window.removeEventListener('beforeunload', ask)
   }, [busy])
 }
+
+export const MIN_PASSWORD = 10
+export const passwordErrors = ({ password = '', again }: Record<string, string>) => ({
+  password: password.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters.` : undefined,
+  again: password.length >= MIN_PASSWORD && password !== again ? 'The two passwords are different.' : undefined,
+})

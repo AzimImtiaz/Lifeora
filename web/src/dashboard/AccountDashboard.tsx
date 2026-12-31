@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Archive, Check } from 'lucide-react'
-import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { backupDue, readReminder } from '../backup/reminder'
 import { FoldCard, usePhone } from '../components/Phone'
@@ -20,6 +20,7 @@ import { useRemote, type Remote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { BUDGET_PERIODS } from '../money/forms'
 import { dueLabel } from '../money/shared'
+import { isNative } from '../native'
 import { useOrder, useSections, type SectionName } from '../sections'
 import { countdown } from '../study/Exams'
 import { streaks, totalOf } from '../study/shared'
@@ -28,6 +29,8 @@ import { dueText } from '../tasks/shared'
 import { dueText as trackerDue, nextOn } from '../trackers/shared'
 import { createDashboardApi, type DashboardApi, type Loaded, type Profile } from './api'
 import { activityOf, agendaOf, shortDay, type Modules } from './shared'
+
+const DailyBackup = lazy(() => import('../backup/DailyBackup'))
 
 export function AccountDashboard({ client, userId }: { client: SupabaseClient; userId: string }) {
   const api = useMemo(() => createDashboardApi(client, userId), [client, userId])
@@ -45,6 +48,11 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
             <Link to="/settings/backup">Back up now</Link>
           </p>
         </div>
+      )}
+      {isNative() && (
+        <Suspense fallback={null}>
+          <DailyBackup key={userId} client={client} userId={userId} />
+        </Suspense>
       )}
       <Cards api={api} client={client} userId={userId} today={today} />
       {classic.status === 'ready' && (

@@ -12,16 +12,15 @@ import { attempt, useRemote, UserError } from '../lib/useRemote'
 import { useAction } from '../lib/useAction'
 import { isNative, readFromDocuments } from '../native'
 import { createBackupApi, type BackupApi, type Made } from './api'
-import { FOLDER, KEPT, readAutomatic, turnOffAutomatic, turnOnAutomatic } from './automatic'
+import { FOLDER, KEPT, readAutomatic, turnOffAutomatic } from './automatic'
+import { AutomaticForm } from './AutomaticForm'
 import { saveToDevice } from './device'
 import { createDrive, watchDrive, type Drive, type DriveFile } from './drive'
 import { EXTENSION, inspect, type Locked } from './format'
 import { addToHistory, readHistory, type PastBackup, type Place } from './history'
 import { readReminder, saveReminder, type Often } from './reminder'
 import { RestoreDialog } from './RestoreDialog'
-import { fileName, formatSize, useStayOnPage } from './shared'
-
-const MIN_PASSWORD = 10
+import { fileName, formatSize, passwordErrors, useStayOnPage } from './shared'
 
 /** The address requires sign-in, so there is always an account here. */
 export function BackupPage() {
@@ -142,16 +141,9 @@ function HistoryCard({ history, open }: { history: PastBackup[]; open: (blob: Bl
 }
 
 /** Both fields have to agree, because nobody can recover this password. */
-const passwordErrors = ({ password = '', again }: Record<string, string>) => ({
-  password: password.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters.` : undefined,
-  again: password.length >= MIN_PASSWORD && password !== again ? 'The two passwords are different.' : undefined,
-})
-
 function AutomaticCard({ client, userId, onChange }: { client: SupabaseClient; userId: string; onChange: () => void }) {
   const [automatic, setAutomatic] = useState(() => readAutomatic(userId))
-  const [step, setStep] = useState('')
   const { busy, failure, run } = useAction()
-  useStayOnPage(step !== '')
   const refresh = () => {
     setAutomatic(readAutomatic(userId))
     onChange()
@@ -161,31 +153,7 @@ function AutomaticCard({ client, userId, onChange }: { client: SupabaseClient; u
       {automatic.often === 'off' ? (
         <>
           <p className="muted">When you open LIFEORA and a backup is due, it is made by itself and saved on this phone. The phone keeps a key for it that LIFEORA can use but not read. The newest {KEPT} automatic backups are kept.</p>
-          <Form
-            submitLabel="Turn on automatic backup"
-            validate={passwordErrors}
-            onSubmit={({ password = '', often }) =>
-              attempt(async () => {
-                try {
-                  await turnOnAutomatic(client, userId, password, often === 'daily' ? 'daily' : 'weekly', setStep)
-                } finally {
-                  setStep('')
-                  refresh()
-                }
-              })
-            }
-          >
-            {(errors) => (
-              <>
-                <Select label="How often" name="often" defaultValue="weekly">
-                  <option value="daily">Every day</option>
-                  <option value="weekly">Every week</option>
-                </Select>
-                <Field label="Password for automatic backups" name="password" type="password" autoComplete="new-password" error={errors.password} hint="You need it to restore one. Nobody can recover it, so write it down somewhere safe." />
-                <Field label="Repeat this password" name="again" type="password" autoComplete="new-password" error={errors.again} />
-              </>
-            )}
-          </Form>
+          <AutomaticForm client={client} userId={userId} onDone={refresh} />
         </>
       ) : (
         <>
@@ -196,11 +164,6 @@ function AutomaticCard({ client, userId, onChange }: { client: SupabaseClient; u
             Turn off automatic backup
           </button>
         </>
-      )}
-      {step && (
-        <p className="muted spaced" role="status">
-          {step}
-        </p>
       )}
       <Failure>{failure}</Failure>
     </Card>

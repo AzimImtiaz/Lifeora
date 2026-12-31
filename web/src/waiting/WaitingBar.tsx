@@ -4,30 +4,28 @@ import { useAuth } from '../auth/context'
 import { useOffline } from '../offline/offline'
 import { useOnline, useSendWaiting, useWaiting } from './useWaiting'
 
-/** At the top of every page while something waits, or while there is no connection. */
+/**
+ * At the top of every page when something needs the person. With a copy on this device a lost connection changes nothing,
+ * so it is not mentioned; the page "Without a connection" says what still waits.
+ */
 export function WaitingBar() {
   const signedIn = useAuth().status === 'signedIn'
   const waiting = useWaiting()
   const online = useOnline()
   const here = useLocation().pathname === '/waiting'
-  const { local, steps, problems, copiedAt } = useOffline()
+  const { wanted, local, problems } = useOffline()
   useSendWaiting(waiting)
-  if (!signedIn || here || (online && !waiting.length && !local && !steps && !problems.length)) return null
-  if (problems.length || local || steps) {
+  if (!signedIn || here) return null
+  if (problems.length)
     return (
       <p className="waiting-bar" role="status">
         <CloudOff aria-hidden="true" />
-        <span>
-          {problems.length
-            ? `${problems.length === 1 ? '1 change needs' : `${problems.length} changes need`} your decision.`
-            : `${local ? 'No connection. You are using this device’s copy.' : ''}${steps ? ` ${steps === 1 ? '1 change is' : `${steps} changes are`} sent later.` : ''}`.trim()}
-        </span>
-        <Link to="/waiting">{problems.length ? 'Decide' : 'Details'}</Link>
+        <span>{problems.length === 1 ? '1 change needs your decision.' : `${problems.length} changes need your decision.`}</span>
+        <Link to="/waiting">Decide</Link>
       </p>
     )
-  }
-  if (copiedAt && !waiting.length) return null
   const refused = waiting.filter((item) => item.problem).length
+  if (!refused && (wanted || local || (online && !waiting.length))) return null
   const text = refused
     ? `${refused === 1 ? '1 entry was' : `${refused} entries were`} not accepted by the server.`
     : waiting.length

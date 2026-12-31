@@ -151,7 +151,7 @@ export function Settings() {
           <ul className="setting-rows">
             {userId && (
               <Row to="/waiting" icon={CloudOff} label="Without a connection">
-                {!isNative() && !offline.wanted ? 'In the Android app' : !offline.wanted ? 'Off' : offline.problems.length ? 'Needs your decision' : offline.copiedAt ? 'Every page works offline' : 'No copy yet'}
+                {!isNative() && !offline.wanted ? 'In the Android app' : !offline.wanted ? 'Off' : offline.problems.length ? 'Needs your decision' : offline.steps ? `${offline.steps === 1 ? '1 change is' : `${offline.steps} changes are`} sent later` : offline.copiedAt ? 'Every page works offline' : 'No copy yet'}
               </Row>
             )}
             {userId && (
