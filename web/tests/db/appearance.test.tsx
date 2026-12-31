@@ -102,7 +102,7 @@ it('changes the preview with every option of every section', async () => {
   // On a dark device, the device theme equals the dark one. Tile names in two groups are looked up in their own group.
   const inGroup = (group: string) => (label: string) => userEvent.click(within(screen.getByRole('group', { name: group })).getByRole('radio', { name: label }))
   await differ(values(THEMES), inGroup('Colors of the whole app'), 7)
-  await differ(Object.keys(PRESETS), inGroup('Complete looks. Your text settings stay as they are.'))
+  await differ(Object.keys(PRESETS), inGroup('Complete looks. Some bring their own font.'))
   await tile('LIFEORA Dark')
   await section('Typography')
   await differ(values(FONTS), tile)

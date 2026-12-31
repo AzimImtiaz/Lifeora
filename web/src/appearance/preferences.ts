@@ -10,6 +10,15 @@ export const FONTS = {
   'plus-jakarta-sans': { label: 'Plus Jakarta Sans', family: "'Plus Jakarta Sans Variable'" },
   /** Installed with Windows. Microsoft does not license it for the web, so other devices show the open font Sofia Sans, which has the same three widths. */
   bahnschrift: { label: 'Bahnschrift', family: "'Bahnschrift Variable', 'Bahnschrift'" },
+  pixel: { label: 'Pixelify Sans (pixel)', family: "'Pixelify Sans Variable', 'VT323'" },
+  retro: { label: 'VT323 (old computer)', family: "'VT323'" },
+  'google-sans': { label: 'Google Sans Flex', family: "'Google Sans Flex Variable'" },
+  'space-grotesk': { label: 'Space Grotesk', family: "'Space Grotesk Variable'" },
+  outfit: { label: 'Outfit', family: "'Outfit Variable'" },
+  lexend: { label: 'Lexend (easy to read)', family: "'Lexend Variable'" },
+  orbitron: { label: 'Orbitron (space)', family: "'Orbitron Variable'" },
+  mono: { label: 'JetBrains Mono (code)', family: "'JetBrains Mono Variable'" },
+  caveat: { label: 'Caveat (handwriting)', family: "'Caveat Variable'" },
   system: { label: 'System default', family: 'system-ui' },
 }
 export const FONT_WIDTHS = { normal: 'Normal', semi: 'Semi-condensed', condensed: 'Condensed' }
@@ -27,6 +36,17 @@ export const THEMES = {
   midnight: 'Midnight Blue',
   slate: 'Slate Dark',
   warm: 'Warm Neutral',
+  forest: 'Forest',
+  arctic: 'Arctic',
+  plum: 'Plum',
+  cherry: 'Dark Cherry',
+  coffee: 'Coffee',
+  retro: 'Retro Green',
+  arcade: 'Arcade Purple',
+  mint: 'Mint Light',
+  lavender: 'Lavender Light',
+  blush: 'Blush Light',
+  sky: 'Sky Light',
   custom: 'Custom',
 }
 export const ACCENTS = { emerald: 'Emerald', blue: 'Blue', purple: 'Purple', teal: 'Teal', rose: 'Rose', orange: 'Orange', mono: 'Monochrome', custom: 'Custom' }
@@ -200,7 +220,7 @@ export function parseThemes(saved: unknown): SavedTheme[] {
     .slice(0, MAX_THEMES)
 }
 
-/** Complete looks to start from. The text settings and the picture stay as they are. */
+/** Complete looks to start from. Some bring a font; the other text settings and the picture stay as they are. */
 export const PRESETS: Record<string, Partial<Preferences>> = {
   'LIFEORA Dark': {},
   'Aurora Night': { theme: 'midnight', accent: 'teal', background: 'aurora', transparency: 25, blur: 14, radius: 18, shadow: 'soft' },
@@ -210,10 +230,23 @@ export const PRESETS: Record<string, Partial<Preferences>> = {
   'Rose Glow': { theme: 'dark', accent: 'rose', background: 'glow', radius: 20, buttons: 'pill' },
   'Warm Paper': { theme: 'warm', accent: 'orange', shadow: 'soft', radius: 10 },
   'Clean Light': { theme: 'light', accent: 'blue', shadow: 'soft', background: 'minimal' },
+  'Pixel Arcade': { theme: 'arcade', accent: 'purple', bodyFont: 'pixel', headingFont: 'same', radius: 0, buttons: 'square', border: 'strong' },
+  'Old Computer': { theme: 'retro', accent: 'emerald', bodyFont: 'retro', headingFont: 'same', radius: 0, buttons: 'square', border: 'strong', motion: 'none' },
+  'Soft Phone': { theme: 'slate', accent: 'blue', bodyFont: 'google-sans', headingFont: 'same', radius: 28, buttons: 'pill', border: 'none' },
+  'Space Station': { theme: 'midnight', accent: 'teal', headingFont: 'orbitron', background: 'particles', radius: 6 },
+  'Deep Forest': { theme: 'forest', accent: 'emerald', background: 'glow', radius: 18 },
+  'Cherry Night': { theme: 'cherry', accent: 'rose', background: 'mesh', radius: 18 },
+  'Coffee Shop': { theme: 'coffee', accent: 'orange', radius: 12, shadow: 'soft' },
+  'Fresh Mint': { theme: 'mint', accent: 'teal', radius: 18, shadow: 'soft' },
+  'Lavender Day': { theme: 'lavender', accent: 'purple', radius: 20, shadow: 'soft', buttons: 'pill' },
 }
 /** The parts of a look that a theme preset replaces. */
 export const applyPreset = (current: Preferences, preset: Partial<Preferences>): Preferences => {
-  const { bodyFont, headingFont, fontWidth, textSize, textWeight, headingWeight, headingSize, lineSpacing, letterSpacing, image, density, pageWidth } = current
+  // A font that came with the preset in use leaves with it. One that the person chose stays.
+  const last = Object.values(PRESETS).find((one) => one.theme === current.theme && (one.bodyFont ?? one.headingFont) !== undefined && (one.bodyFont ?? current.bodyFont) === current.bodyFont && (one.headingFont ?? current.headingFont) === current.headingFont)
+  const bodyFont = last?.bodyFont ? DEFAULTS.bodyFont : current.bodyFont
+  const headingFont = last?.headingFont ? DEFAULTS.headingFont : current.headingFont
+  const { fontWidth, textSize, textWeight, headingWeight, headingSize, lineSpacing, letterSpacing, image, density, pageWidth } = current
   return { ...DEFAULTS, ...{ bodyFont, headingFont, fontWidth, textSize, textWeight, headingWeight, headingSize, lineSpacing, letterSpacing, image, density, pageWidth }, ...preset }
 }
 
