@@ -2,6 +2,7 @@ import { Check, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
+import { RowActions } from '../components/Phone'
 import { Form, Select } from '../components/form'
 import { formatMinutes } from '../lib/format'
 import { attempt, userMessage } from '../lib/useRemote'
@@ -108,7 +109,7 @@ export function PlanList({ plans, dateOf, onChange }: { plans: Plan[]; dateOf?: 
           {failure}
         </p>
       )}
-      <ul className="records">
+      <ul className="records plans">
         {plans.map((plan) => {
           const title = planTitle(plan, library)
           const subject = library.subjects.find((item) => item.id === plan.subject_id)?.name
@@ -131,30 +132,36 @@ export function PlanList({ plans, dateOf, onChange }: { plans: Plan[]; dateOf?: 
                 <Check aria-hidden="true" />
               </button>
               <div>
-                <strong>{title}</strong>
+                <strong>
+                  {title}
+                  {plan.priority === 'high' && <> <span className="tag high">High<span className="sr-only"> priority</span></span></>}
+                </strong>
+                {late && <span className="status-text late">Missed</span>}
                 <span>{[dateOf?.(plan), timeRange(plan), formatMinutes(plan.minutes), subject !== title && subject, plan.exam_id && 'Revision', plan.series_id && 'Repeats'].filter(Boolean).join(' · ')}</span>
                 {plan.notes && <span className="note">{plan.notes}</span>}
               </div>
-              {late && <span className="due late">Missed</span>}
-              <span className={`tag ${plan.priority}`}>{PRIORITIES[plan.priority]}</span>
-              <div className="actions">
-                {!plan.done && !timer && (
-                  <button
-                    className="small-button"
-                    type="button"
-                    disabled={busy}
-                    aria-label={`Start timer: ${title}`}
-                    onClick={() =>
-                      run(async () => {
-                        await api.startTimer({ ...startTimer(Date.now(), { mode: 'stopwatch', focus_minutes: 25, break_minutes: 5 }), subject_id: plan.subject_id, chapter_id: plan.chapter_id, plan_id: plan.id })
-                        refreshTimer()
-                        await navigate('/study/timer')
-                      })
-                    }
-                  >
-                    Start
-                  </button>
-                )}
+              <RowActions
+                name={title}
+                main={
+                  !plan.done && !timer && (
+                    <button
+                      className="small-button"
+                      type="button"
+                      disabled={busy}
+                      aria-label={`Start timer: ${title}`}
+                      onClick={() =>
+                        run(async () => {
+                          await api.startTimer({ ...startTimer(Date.now(), { mode: 'stopwatch', focus_minutes: 25, break_minutes: 5 }), subject_id: plan.subject_id, chapter_id: plan.chapter_id, plan_id: plan.id })
+                          refreshTimer()
+                          await navigate('/study/timer')
+                        })
+                      }
+                    >
+                      Start
+                    </button>
+                  )
+                }
+              >
                 {!plan.done && (
                   <ModalButton className="small-button" label="Log" ariaLabel={`Log time: ${title}`} title="Log study time">
                     {(close) => (
@@ -175,7 +182,7 @@ export function PlanList({ plans, dateOf, onChange }: { plans: Plan[]; dateOf?: 
                   {(close) => <EditPlan plan={plan} close={close} onChange={onChange} />}
                 </ModalButton>
                 <DeletePlan plan={plan} title={title} onChange={onChange} />
-              </div>
+              </RowActions>
             </li>
           )
         })}

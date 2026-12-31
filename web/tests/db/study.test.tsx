@@ -32,7 +32,6 @@ afterEach(async () => {
 const rows = async (sql: string) => (await server.database.db.query<Record<string, unknown>>(sql)).rows
 const add = (table: string, values: Record<string, unknown>) => server.database.insert(amina, table, values)
 const asAmina = (sql: string) => server.database.as(amina, async (tx) => (await tx.query<Record<string, unknown>>(sql)).rows)
-const go = async (tab: string) => userEvent.click(within(screen.getByRole('navigation', { name: 'Study' })).getByRole('link', { name: tab }))
 async function course() {
   const subject = await add('subjects', { name: 'Circuits', code: 'EEE 101' })
   const chapter = await add('chapters', { subject_id: subject, title: 'Diodes' })
@@ -353,7 +352,7 @@ describe('timer and sessions', () => {
     await press('Save session', box)
     expect(within(box).getByText('Enter between 1 minute and 24 hours.')).toBeVisible()
     await submit('Add study time', { Subject: 'Circuits', Chapter: 'Diodes', Hours: '1', Minutes: '30', 'Break minutes': '10', Clippers: 'yes' }, 'Save session')
-    expect(await screen.findByText('27 Dec 2026 · 10 min break · 1 topic completed')).toBeVisible()
+    expect(await screen.findByText('10 min break · 1 topic completed')).toBeVisible()
     await press('Edit session: Circuits: Diodes, 27 Dec 2026')
     expect(within(await dialog('Edit session')).getByLabelText('Clippers')).toBeChecked()
     await submit('Edit session', { Hours: '2', Minutes: '0', Notes: 'Longer' }, 'Save session')
@@ -398,11 +397,11 @@ describe('exams and assignments', () => {
     await press('Edit exam: Final')
     await submit('Edit exam', { Date: '2026-12-20', Result: 'A' }, 'Save exam')
     expect(await screen.findByText('No upcoming exams.')).toBeVisible()
-    await press('Past')
+    expect(within(await card('Past exams')).getByText('Final')).toBeVisible()
     expect(within(await card('Final')).getByText(/Result A$/)).toBeVisible()
     await press('Delete exam: Final')
     await submit('Delete exam', {}, 'Delete exam')
-    expect(await screen.findByText('No past exams.')).toBeVisible()
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Past exams' })).not.toBeInTheDocument())
     expect(await rows('select count(*)::int as n from public.study_plans where exam_id is null')).toEqual([{ n: 3 }])
   })
 
@@ -415,8 +414,13 @@ describe('exams and assignments', () => {
     await submit('Edit assignment', { 'Due date': '2026-12-28' }, 'Save assignment')
     expect(await screen.findByText('Due 28 Dec 2026 at 18:00 (tomorrow)')).toBeVisible()
     await userEvent.selectOptions(screen.getByLabelText('Status of Lab report'), 'Completed')
-    expect(await screen.findByText('No assignments here.')).toBeVisible()
-    await press('Completed')
+    expect(await screen.findByText('Nothing to hand in.')).toBeVisible()
+    expect(await rows('select status from public.assignments')).toEqual([{ status: 'done' }])
+    // One tap does the same, both ways.
+    await press('Completed: Lab report')
+    expect(within(await card('To do')).getByText('Lab report')).toBeVisible()
+    await press('Completed: Lab report')
+    await card('Completed')
     await press('Delete assignment: Lab report')
     await submit('Delete assignment', {}, 'Delete assignment')
     expect(await rows('select 1 from public.assignments')).toEqual([])
@@ -424,15 +428,42 @@ describe('exams and assignments', () => {
 })
 
 describe('overview and analytics', () => {
+  it('has four tabs, and puts exams and deadlines in one list, the nearest first', async () => {
+    const { subject } = await course()
+    await add('exams', { title: 'Final', exam_at: new Date(2026, 11, 30, 10).toISOString() })
+    await add('assignments', { title: 'Lab report', subject_id: subject, due_at: new Date(2026, 11, 28, 18).toISOString() })
+    await add('assignments', { title: 'Old essay', due_at: new Date(2026, 11, 20, 18).toISOString() })
+    const { router } = await openApp(server, '/study', AMINA)
+    const coming = within(await card('Coming up'))
+    expect(coming.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Old essayAssignmentOverdue', 'Lab reportAssignment · CircuitsTomorrow', 'FinalExamIn 3 days'])
+    expect(screen.getByRole('link', { name: 'Start studying' })).toHaveAttribute('href', '/study/timer')
+    const tabs = () => within(screen.getByRole('navigation', { name: 'Study' }))
+    expect(tabs().getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Planner', 'Exams', 'Subjects'])
+    for (const page of ['timer', 'sessions', 'analytics']) {
+      await visit(router, `/study/${page}`)
+      expect(tabs().getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current')
+    }
+  })
+
+  it('adds up a day of study in the history', async () => {
+    await add('study_sessions', { studied_on: TODAY, minutes: 30 })
+    await add('study_sessions', { studied_on: TODAY, minutes: 45 })
+    await openApp(server, '/study/sessions', AMINA)
+    expect(within(await screen.findByRole('region', { name: 'Today' })).getByText('1 h 15 min')).toBeVisible()
+  })
+
   it('compares planned with actual time by day and subject', async () => {
     const { subject, chapter } = await course()
     await add('study_sessions', { subject_id: subject, chapter_id: chapter, studied_on: TODAY, minutes: 90 })
     await add('study_sessions', { studied_on: '2026-12-26', minutes: 30 })
     await add('study_plans', { subject_id: subject, planned_on: TODAY, minutes: 120 })
-    await openApp(server, '/study', AMINA)
+    const { router } = await openApp(server, '/study', AMINA)
     const time = within(await card('Study time'))
-    expect(time.getAllByRole('definition').map((item) => item.textContent)).toEqual(['1 h 30 min', '2 h', '1 h 30 min', '2 days'])
-    await go('Analytics')
+    expect(time.getAllByRole('definition').map((item) => item.textContent)).toEqual(['1 h 30 min', '2 days'])
+    expect(time.getByText('2 h planned for today')).toBeVisible()
+    await userEvent.click(time.getByRole('link', { name: 'History' }))
+    await userEvent.click(within(await screen.findByRole('navigation', { name: 'Study time' })).getByRole('link', { name: 'Reports' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/study/analytics'))
     const summary = async () => within(await card('Summary')).getAllByRole('definition').map((item) => item.textContent)
     expect(await summary()).toEqual(['1 h 30 min', '2 h', '75%', '1'])
     expect(screen.getByRole('row', { name: '27 Dec 2026 2 h 1 h 30 min' })).toBeInTheDocument()
@@ -454,10 +485,10 @@ describe('privacy, failures and the classic app', () => {
     await add('study_plans', { title: 'Private', planned_on: TODAY, minutes: 90 })
     await add('exams', { title: 'Private', exam_at: '2027-01-08T10:00:00Z' })
     await add('study_timers', { mode: 'stopwatch', started_at: '2026-12-27T03:00:00Z' })
-    await openApp(server, `/study/subjects/${subject}`, RAFI)
+    const { router } = await openApp(server, `/study/subjects/${subject}`, RAFI)
     expect(await screen.findByText('Subject not found')).toBeVisible()
-    for (const [tab, empty] of [['Overview', 'Nothing here yet'], ['Planner', 'Plan a session'], ['Timer', 'Start a study session'], ['Exams and assignments', 'No upcoming exams.'], ['Sessions', 'No sessions yet']] as const) {
-      await go(tab)
+    for (const [page, empty] of [['', 'Nothing here yet'], ['planner', '27 Dec to 2 Jan 2027'], ['timer', 'Start a study session'], ['exams', 'No upcoming exams.'], ['sessions', 'No sessions yet']] as const) {
+      await visit(router, `/study/${page}`)
       expect(await screen.findByText(empty)).toBeVisible()
       expect(document.body).not.toHaveTextContent(/Private|Circuits/)
     }

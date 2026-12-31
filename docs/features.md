@@ -30,6 +30,14 @@ Four tabs hold all pages: Overview (with Reports), Entries (with Categories, und
 - **Adding:** the amount, one tap on a category, save. The date is today and the payment method is cash until somebody opens that line.
 - **Entries** stand under their day. A day has a total when it has more than one entry and all of them are on the screen.
 
+## Study
+
+Four tabs: Overview (with the timer, the history and the reports), Planner, Exams (with assignments) and Subjects. The addresses of the pages are the same as before.
+
+- **Overview:** the time studied today, one button to start and one to plan, today's plan, and exams and deadlines in one list with the nearest first.
+- **Exams:** what is over or completed is folded at the end. The filter by subject appears when the lists are long. An assignment is completed with one tap; its other states are behind the small button.
+- **Planner on a phone:** search and filters are in the list view, and stay in sight while they are in use.
+
 ## Fitness, food and trackers are optional
 
 They are off until they are turned on in Settings, "Sections to show". Islamic and Tuition are on until they are turned off there. A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).

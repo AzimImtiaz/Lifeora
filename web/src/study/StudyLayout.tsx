@@ -12,14 +12,16 @@ import type { Library } from './shared'
 import { clock, readTimer } from './timer'
 import { useNow } from '../lib/useNow'
 
+/** Four doors for seven pages; `also` names the pages that are reached from one of them. */
 const TABS = [
-  { to: '/study', label: 'Overview' },
+  { to: '/study', label: 'Overview', also: ['/study/timer', '/study/sessions', '/study/analytics'] },
   { to: '/study/planner', label: 'Planner' },
-  { to: '/study/timer', label: 'Timer' },
+  { to: '/study/exams', label: 'Exams' },
   { to: '/study/subjects', label: 'Subjects' },
-  { to: '/study/exams', label: 'Exams and assignments' },
-  { to: '/study/sessions', label: 'Sessions' },
-  { to: '/study/analytics', label: 'Analytics' },
+]
+export const STUDY_TIME = [
+  { to: '/study/sessions', label: 'History' },
+  { to: '/study/analytics', label: 'Reports' },
 ]
 
 export function StudyLayout() {

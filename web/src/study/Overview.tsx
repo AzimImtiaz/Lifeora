@@ -2,9 +2,10 @@ import { useCallback } from 'react'
 import { Link } from 'react-router'
 import { BarChart } from '../components/BarChart'
 import { RemoteView } from '../components/RemoteView'
-import { Card, EmptyState, Meter } from '../components/ui'
-import { BookOpen } from 'lucide-react'
-import { addDays, formatDate, formatMinutes, localDay } from '../lib/format'
+import { FoldCard } from '../components/Phone'
+import { Card, EmptyState, Figures, Meter } from '../components/ui'
+import { BookOpen, Play } from 'lucide-react'
+import { addDays, formatDate, formatMinutes } from '../lib/format'
 import { bucketsOf, daysBetween, rangeOf } from '../lib/period'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
@@ -13,6 +14,8 @@ import { AddPlanButton, PlanList } from './plan-ui'
 import { progressOf, streaks, totalOf } from './shared'
 import { useStudy } from './StudyLayout'
 import { useNow } from '../lib/useNow'
+
+const COMING = 4
 
 export function StudyOverview() {
   const { api, library, timer } = useStudy()
@@ -34,8 +37,13 @@ export function StudyOverview() {
         const ofToday = totals.filter((row) => row.day === today)
         const ofWeek = totals.filter((row) => row.day >= week.from && row.day <= week.to)
         const { current } = streaks(daysBetween(since, today), new Set(totals.filter((row) => row.studied > 0 && row.day <= today).map((row) => row.day)))
-        const upcoming = exams.filter((exam) => Date.parse(exam.exam_at) >= now).slice(0, 3)
-        const due = assignments.filter((item) => item.status !== 'done' && item.due_at).slice(0, 4)
+        const planned = totalOf(ofToday, 'planned')
+        const nameOf = (id: string | null) => subjects.find((subject) => subject.id === id)?.name
+        // Exams and deadlines together, the nearest first. What is overdue comes before everything.
+        const coming = [
+          ...exams.filter((exam) => Date.parse(exam.exam_at) >= now).map((exam) => ({ id: exam.id, title: exam.title, at: exam.exam_at, detail: ['Exam', exam.units ? `${progressOf([exam]).percent}% prepared` : nameOf(exam.subject_id)] })),
+          ...assignments.flatMap((item) => (item.status !== 'done' && item.due_at ? [{ id: item.id, title: item.title, at: item.due_at, detail: ['Assignment', nameOf(item.subject_id)] }] : [])),
+        ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
         const active = subjects.filter((subject) => !subject.archived)
         const bars = bucketsOf('week', week).map(({ key, label }) => {
           const value = totalOf(ofWeek.filter((row) => row.day === key), 'studied')
@@ -50,68 +58,53 @@ export function StudyOverview() {
         }
         return (
           <div className="stack">
-            <Card title="Today's plan" aside={<AddPlanButton className="small-button" day={today} onChange={remote.reload} />}>
+            <Card title="Study time" aside={<Link to="/study/sessions">History</Link>} className="month-card">
+              <p className="left-over">
+                <span>Studied today</span>
+                <strong>{formatMinutes(totalOf(ofToday, 'studied'))}</strong>
+              </p>
+              <Figures
+                figures={[
+                  ['This week', formatMinutes(totalOf(ofWeek, 'studied'))],
+                  ['Current streak', `${current} ${current === 1 ? 'day' : 'days'}`],
+                ]}
+              />
+              {planned > 0 && <p className="muted">{`${formatMinutes(planned)} planned for today`}</p>}
+            </Card>
+            <div className="quick-links">
+              {!timer && (
+                <Link className="button primary" to="/study/timer">
+                  <Play aria-hidden="true" />
+                  Start studying
+                </Link>
+              )}
+              <AddPlanButton day={today} onChange={remote.reload} />
+            </div>
+            <Card title="Today's plan" aside={<Link to="/study/planner">Planner</Link>}>
               {plans.length ? <PlanList plans={plans} onChange={remote.reload} /> : <p className="muted">Nothing planned for today.</p>}
             </Card>
-            <Card title="Study time" aside={!timer && <Link to="/study/timer">Start timer</Link>}>
-              <dl className="summary compact">
-                <div>
-                  <dt>Today</dt>
-                  <dd>{formatMinutes(totalOf(ofToday, 'studied'))}</dd>
-                </div>
-                <div>
-                  <dt>Planned today</dt>
-                  <dd>{formatMinutes(totalOf(ofToday, 'planned'))}</dd>
-                </div>
-                <div>
-                  <dt>This week</dt>
-                  <dd>{formatMinutes(totalOf(ofWeek, 'studied'))}</dd>
-                </div>
-                <div>
-                  <dt>Current streak</dt>
-                  <dd>{`${current} ${current === 1 ? 'day' : 'days'}`}</dd>
-                </div>
-              </dl>
+            <Card title="Coming up" aside={<Link to="/study/exams">See all</Link>}>
+              {coming.length ? (
+                <ul className="records">
+                  {coming.slice(0, COMING).map((item) => {
+                    const late = Date.parse(item.at) < now
+                    return (
+                      <li key={item.id}>
+                        <div>
+                          <strong>{item.title}</strong>
+                          <span>{item.detail.filter(Boolean).join(' · ')}</span>
+                        </div>
+                        <span className={late ? 'due late' : 'due'}>{late ? 'Overdue' : countdown(item.at, today, now)}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="muted">No exams or assignments ahead.</p>
+              )}
             </Card>
             <div className="columns">
-              <Card title="Upcoming exams" aside={<Link to="/study/exams">All exams</Link>}>
-                {upcoming.length ? (
-                  <ul className="records">
-                    {upcoming.map((exam) => (
-                      <li key={exam.id}>
-                        <div>
-                          <strong>{exam.title}</strong>
-                          <span>{exam.units ? `${progressOf([exam]).percent}% prepared` : formatDate(localDay(exam.exam_at))}</span>
-                        </div>
-                        <strong className="countdown">{countdown(exam.exam_at, today, now)}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">No upcoming exams.</p>
-                )}
-              </Card>
-              <Card title="Assignments due" aside={<Link to="/study/exams">All assignments</Link>}>
-                {due.length ? (
-                  <ul className="records">
-                    {due.map((item) => {
-                      const late = Date.parse(item.due_at ?? '') < now
-                      return (
-                        <li key={item.id}>
-                          <div>
-                            <strong>{item.title}</strong>
-                            <span>{subjects.find((subject) => subject.id === item.subject_id)?.name ?? 'No subject'}</span>
-                          </div>
-                          <span className={late ? 'due late' : 'due'}>{late ? 'Overdue' : countdown(item.due_at ?? '', today, now)}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                ) : (
-                  <p className="muted">Nothing is due.</p>
-                )}
-              </Card>
-              <Card title="Study time this week">
+              <FoldCard title="Study time this week">
                 {bars.every((bar) => !bar.value) && <p className="muted">No study time recorded this week yet.</p>}
                 <BarChart bars={bars} max={Math.max(...bars.map((bar) => bar.value))} highlight={today} />
                 <div className="sr-only">
@@ -127,8 +120,8 @@ export function StudyOverview() {
                     </tbody>
                   </table>
                 </div>
-              </Card>
-              <Card title="Subject progress" aside={<Link to="/study/subjects">All subjects</Link>}>
+              </FoldCard>
+              <FoldCard title="Subject progress" aside={<Link to="/study/subjects">All subjects</Link>}>
                 {active.length ? (
                   active.slice(0, 6).map((subject) => {
                     const progress = progressOf(chapters.filter((chapter) => chapter.subject_id === subject.id))
@@ -137,7 +130,7 @@ export function StudyOverview() {
                 ) : (
                   <p className="muted">No subjects yet.</p>
                 )}
-              </Card>
+              </FoldCard>
             </div>
           </div>
         )

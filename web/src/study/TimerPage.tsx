@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ConfirmButton, Modal, ModalButton } from '../components/Modal'
 import { Segments } from '../components/Tabs'
 import { Field, Form } from '../components/form'
-import { Card } from '../components/ui'
+import { BackLink, Card } from '../components/ui'
 import { formatMinutes, localDay } from '../lib/format'
 import { attempt, userMessage } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
@@ -20,6 +20,7 @@ export function TimerPage() {
   const [saved, setSaved] = useState(false)
   return (
     <div className="stack">
+      <BackLink to="/study">Overview</BackLink>
       {timer ? <Running key={timer.started_at} timer={timer} onSaved={() => setSaved(true)} /> : <Start onStart={() => setSaved(false)} />}
       {saved && !timer && (
         <p className="notice" role="status">

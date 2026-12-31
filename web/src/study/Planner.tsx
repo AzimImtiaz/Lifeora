@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Filters } from '../components/Phone'
+import { Filters, usePhone } from '../components/Phone'
 import { Calendar } from '../components/Calendar'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
@@ -33,6 +33,7 @@ export function Planner() {
   const { library } = useStudy()
   const { weekStartsOn } = library
   const today = useToday()
+  const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const [filters, setFilters] = useState({ search: '', subject: '', priority: '', status: '' })
   const asked = params.get('view') ?? ''
@@ -58,7 +59,11 @@ export function Planner() {
     <div className="stack">
       <div className="toolbar">
         <Segments label="View" options={VIEWS} value={view} onChange={(next) => go({ view: next })} />
-        <AddPlanButton className="button primary push" day={view === 'day' ? day : today >= range.from && today <= range.to ? today : range.from} onChange={remote.reload} />
+        <AddPlanButton
+          className="button primary push"
+          ariaLabel="Plan a session"
+          label="Plan"
+          day={view === 'day' ? day : today >= range.from && today <= range.to ? today : range.from} onChange={remote.reload} />
       </div>
       <div className="period-head">
         <button className="button" type="button" onClick={() => go({ day: rangeOf(period, day, weekStartsOn, -1).from })} aria-label={`Previous ${period}`}>
@@ -74,7 +79,8 @@ export function Planner() {
           </button>
         )}
       </div>
-      <div className="toolbar">
+      {/* On a phone the calendar comes first; its filters are in the list, and stay in sight while they are in use. */}
+      {(!phone || view === 'list' || filtered) && <div className="toolbar">
         <Filters inUse={Object.values(filters)}>
           <label>
             Search
@@ -111,7 +117,7 @@ export function Planner() {
             </select>
           </label>
         </Filters>
-      </div>
+      </div>}
       <RemoteView remote={remote}>
         {({ plans: all, exams, assignments }) => {
           const plans = all.filter(matches)

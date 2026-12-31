@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react'
+import { Check, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
-import { Segments } from '../components/Tabs'
+import { Filters, FoldCard, RowActions } from '../components/Phone'
 import { Card, Meter } from '../components/ui'
 import { formatDate, localDay, localTime } from '../lib/format'
 import { dayCount } from '../lib/period'
@@ -24,11 +24,11 @@ export function countdown(moment: string, today: string, now: number): string {
 }
 const nameOf = (library: Library, id: string | null) => library.subjects.find((subject) => subject.id === id)?.name
 
+const FEW = 6
+
 export function Exams() {
   const { api, library } = useStudy()
   const now = useNow(false)
-  const [show, setShow] = useState<'upcoming' | 'past'>('upcoming')
-  const [status, setStatus] = useState('open')
   const [subject, setSubject] = useState('')
   const [failure, setFailure] = useState<string>()
   const remote = useRemote(
@@ -44,84 +44,95 @@ export function Exams() {
   }
   return (
     <div className="stack">
-      <div className="toolbar">
-        <label>
-          Subject
-          <select value={subject} onChange={(event) => setSubject(event.target.value)}>
-            <option value="">All</option>
-            {library.subjects.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
       <RemoteView remote={remote}>
         {({ exams, assignments }) => {
-          const chosen = exams.filter((exam) => (!subject || exam.subject_id === subject) && Date.parse(exam.exam_at) >= now === (show === 'upcoming'))
-          if (show === 'past') chosen.reverse()
-          const work = assignments.filter((item) => (!subject || item.subject_id === subject) && (status === 'all' || (item.status === 'done') === (status === 'done')))
+          const ofSubject = <T extends { subject_id: string | null }>(items: T[]) => items.filter((item) => !subject || item.subject_id === subject)
+          const upcoming = ofSubject(exams).filter((exam) => Date.parse(exam.exam_at) >= now)
+          const past = ofSubject(exams).filter((exam) => Date.parse(exam.exam_at) < now).reverse()
+          const open = ofSubject(assignments).filter((item) => item.status !== 'done')
+          const completed = ofSubject(assignments).filter((item) => item.status === 'done')
+          const cards = (items: Exam[]) => items.map((exam) => <ExamCard key={exam.id} exam={exam} now={now} done={done} reload={remote.reload} />)
+          const rows = (items: Assignment[]) => (
+            <ul className="records assignments">
+              {items.map((item) => (
+                <AssignmentRow key={item.id} assignment={item} now={now} done={done} onFailure={setFailure} />
+              ))}
+            </ul>
+          )
           return (
-            <div className="columns">
-              <div className="stack">
+            <>
+              {/* A short list needs no filter. */}
+              {(subject || exams.length + assignments.length > FEW) && (
                 <div className="toolbar">
-                  <h2>Exams</h2>
-                  <Segments label="Exams shown" options={{ upcoming: 'Upcoming', past: 'Past' }} value={show} onChange={setShow} />
-                  <ModalButton
-                    className="button primary push"
-                    title="Add exam"
-                    label={
-                      <>
-                        <Plus aria-hidden="true" />
-                        Add exam
-                      </>
-                    }
-                  >
-                    {(close) => <ExamForm library={library} onSave={(input, chapters) => done(api.saveExam(input, chapters), close)} />}
-                  </ModalButton>
+                  <Filters inUse={[subject]}>
+                    <label>
+                      Subject
+                      <select value={subject} onChange={(event) => setSubject(event.target.value)}>
+                        <option value="">All</option>
+                        {library.subjects.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </Filters>
                 </div>
-                {chosen.length ? (
-                  chosen.map((exam) => <ExamCard key={exam.id} exam={exam} now={now} done={done} reload={remote.reload} />)
-                ) : (
-                  <p className="muted">{show === 'upcoming' ? 'No upcoming exams.' : 'No past exams.'}</p>
-                )}
-              </div>
-              <div className="stack">
-                <div className="toolbar">
-                  <h2>Assignments</h2>
-                  <Segments label="Assignments shown" options={{ open: 'Open', done: 'Completed', all: 'All' }} value={status} onChange={setStatus} />
-                  <ModalButton
-                    className="button primary push"
-                    title="Add assignment"
-                    label={
-                      <>
-                        <Plus aria-hidden="true" />
-                        Add assignment
-                      </>
-                    }
-                  >
-                    {(close) => <AssignmentForm library={library} onSave={(input) => done(api.addAssignment(input), close)} />}
-                  </ModalButton>
+              )}
+              <div className="columns">
+                <div className="stack">
+                  <div className="toolbar">
+                    <h2>Exams</h2>
+                    <ModalButton
+                      className="button primary push"
+                      title="Add exam"
+                      label={
+                        <>
+                          <Plus aria-hidden="true" />
+                          Add exam
+                        </>
+                      }
+                    >
+                      {(close) => <ExamForm library={library} onSave={(input, chapters) => done(api.saveExam(input, chapters), close)} />}
+                    </ModalButton>
+                  </div>
+                  {upcoming.length ? cards(upcoming) : <p className="muted">No upcoming exams.</p>}
+                  {past.length > 0 && (
+                    <FoldCard title="Past exams" hint={String(past.length)}>
+                      <div className="stack">{cards(past)}</div>
+                    </FoldCard>
+                  )}
                 </div>
-                {failure && (
-                  <p className="error" role="alert">
-                    {failure}
-                  </p>
-                )}
-                {work.length ? (
-                  <Card title="Deadlines">
-                    <ul className="records">
-                      {work.map((item) => (
-                        <AssignmentRow key={item.id} assignment={item} now={now} done={done} onFailure={setFailure} />
-                      ))}
-                    </ul>
-                  </Card>
-                ) : (
-                  <p className="muted">No assignments here.</p>
-                )}
+                <div className="stack">
+                  <div className="toolbar">
+                    <h2>Assignments</h2>
+                    <ModalButton
+                      className="button primary push"
+                      title="Add assignment"
+                      label={
+                        <>
+                          <Plus aria-hidden="true" />
+                          Add assignment
+                        </>
+                      }
+                    >
+                      {(close) => <AssignmentForm library={library} onSave={(input) => done(api.addAssignment(input), close)} />}
+                    </ModalButton>
+                  </div>
+                  {failure && (
+                    <p className="error" role="alert">
+                      {failure}
+                    </p>
+                  )}
+                  {open.length ? <Card title="To do">{rows(open)}</Card> : <p className="muted">Nothing to hand in.</p>}
+                  {completed.length > 0 && (
+                    <FoldCard title="Completed" hint={String(completed.length)}>
+                      {rows(completed)}
+                    </FoldCard>
+                  )}
+                </div>
               </div>
-            </div>
+            </>
           )
         }}
       </RemoteView>
@@ -141,29 +152,29 @@ function ExamCard({ exam, now, done, reload }: { exam: Exam; now: number; done: 
           .filter(Boolean)
           .join(' · ')}
       </p>
-      <Meter label="Preparation" value={progress.units ? `${progress.done} of ${progress.units} topics · ${progress.percent}%` : 'No chapters to track yet'} percent={progress.percent} />
-      <p className="muted card-line">
-        {exam.revisions ? (
-          <>
-            {`${exam.revisions_done} of ${exam.revisions} revision sessions done. `}
-            <Link to="/study/planner">Open planner</Link>
-          </>
-        ) : (
-          'No revision planned.'
-        )}
-      </p>
+      {progress.units > 0 && <Meter label="Preparation" value={`${progress.done} of ${progress.units} topics · ${progress.percent}%`} percent={progress.percent} />}
+      {exam.revisions > 0 && (
+        <p className="muted card-line">
+          {`${exam.revisions_done} of ${exam.revisions} revision sessions done. `}
+          <Link to="/study/planner">Open planner</Link>
+        </p>
+      )}
       {exam.notes && <p className="note">{exam.notes}</p>}
-      <div className="actions">
-        {!past && (
-          <AddPlanButton
-            className="small-button"
-            label="Plan revision"
-            ariaLabel={`Plan revision: ${exam.title}`}
-            day={today}
-            preset={{ exam_id: exam.id, subject_id: exam.subject_id, title: `Revision: ${exam.title}`.slice(0, 200), priority: 'high' }}
-            onChange={reload}
-          />
-        )}
+      <RowActions
+        name={exam.title}
+        main={
+          !past && (
+            <AddPlanButton
+              className="button"
+              label="Plan revision"
+              ariaLabel={`Plan revision: ${exam.title}`}
+              day={today}
+              preset={{ exam_id: exam.id, subject_id: exam.subject_id, title: `Revision: ${exam.title}`.slice(0, 200), priority: 'high' }}
+              onChange={reload}
+            />
+          )
+        }
+      >
         <ModalButton className="small-button" label="Edit" ariaLabel={`Edit exam: ${exam.title}`} title="Edit exam">
           {(close) => <ExamForm exam={exam} library={library} onSave={(input, chapters) => done(api.saveExam(input, chapters), close)} />}
         </ModalButton>
@@ -175,7 +186,7 @@ function ExamCard({ exam, now, done, reload }: { exam: Exam; now: number; done: 
           message={`${exam.title} will be deleted. Its revision sessions stay in your planner. This cannot be undone.`}
           onConfirm={() => done(api.removeExam(exam.id))}
         />
-      </div>
+      </RowActions>
     </Card>
   )
 }
@@ -186,22 +197,26 @@ function AssignmentRow({ assignment, now, done, onFailure }: { assignment: Assig
   const { title, due_at, status } = assignment
   const late = due_at !== null && status !== 'done' && Date.parse(due_at) < now
   const due = due_at ? `${late ? 'Overdue, was due' : 'Due'} ${formatDate(localDay(due_at))} at ${localTime(due_at)}${late || status === 'done' ? '' : ` (${countdown(due_at, today, now).toLowerCase()})`}` : 'No deadline'
+  const change = (next: Assignment['status']) => {
+    onFailure(undefined)
+    done(api.updateAssignment(assignment.id, { status: next })).catch((error: unknown) => onFailure(userMessage(error)))
+  }
   return (
     <li>
+      <button className="check" type="button" aria-pressed={status === 'done'} aria-label={`Completed: ${title}`} onClick={() => change(status === 'done' ? 'todo' : 'done')}>
+        <Check aria-hidden="true" />
+      </button>
       <div>
         <strong>{title}</strong>
-        <span className={late ? 'status-text late' : 'status-text'}>{[nameOf(library, assignment.subject_id), due].filter(Boolean).join(' · ')}</span>
+        <span className={late ? 'status-text late' : 'status-text'}>{[nameOf(library, assignment.subject_id), status === 'in_progress' && ASSIGNMENT_STATUSES.in_progress, due].filter(Boolean).join(' · ')}</span>
         {assignment.notes && <span className="note">{assignment.notes}</span>}
       </div>
-      <div className="actions">
+      <RowActions name={title}>
         <select
           className="status-select"
           aria-label={`Status of ${title}`}
           value={status}
-          onChange={(event) => {
-            onFailure(undefined)
-            done(api.updateAssignment(assignment.id, { status: event.target.value as Assignment['status'] })).catch((error: unknown) => onFailure(userMessage(error)))
-          }}
+          onChange={(event) => change(event.target.value as Assignment['status'])}
         >
           {Object.entries(ASSIGNMENT_STATUSES).map(([value, label]) => (
             <option key={value} value={value}>
@@ -220,7 +235,7 @@ function AssignmentRow({ assignment, now, done, onFailure }: { assignment: Assig
           message={`${title} will be deleted. This cannot be undone.`}
           onConfirm={() => done(api.removeAssignment(assignment.id))}
         />
-      </div>
+      </RowActions>
     </li>
   )
 }

@@ -27,11 +27,3 @@ export function groupTotals(rows: Total[], nameOf: (row: Total) => string) {
     })
     .sort((a, b) => b.amount - a.amount)
 }
-
-/** Entries of one day under one heading, in the order they came. */
-export const byDay = <T extends { occurred_on: string }>(entries: T[]) => [...Map.groupBy(entries, (entry) => entry.occurred_on)]
-
-export function dayTitle(day: string, today: string) {
-  if (day === today) return 'Today'
-  return day === addDays(today, -1) ? 'Yesterday' : formatDate(day, day.slice(0, 4) === today.slice(0, 4) ? { weekday: 'short', day: 'numeric', month: 'short' } : undefined)
-}

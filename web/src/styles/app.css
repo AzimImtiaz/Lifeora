@@ -371,7 +371,7 @@ h2 {
 .dashboard .summary dd {
   font-size: calc(20px * var(--text-scale));
 }
-.today {
+.today:not(.calendar-day) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -641,7 +641,7 @@ h2 {
   .dashboard .wide {
     grid-column: auto;
   }
-  .today {
+  .today:not(.calendar-day) {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
@@ -2899,8 +2899,15 @@ input[readonly] {
   align-items: center;
   text-decoration: none;
 }
-.day-group .records li:first-child {
-  padding-top: 0;
+.day-group .records li:last-child {
+  padding-bottom: 0;
+}
+.card > .meter + .actions,
+.card > .note + .actions {
+  margin-top: 14px;
+}
+.records.plans strong > .tag {
+  white-space: nowrap;
 }
 .left-over {
   display: grid;
@@ -3005,16 +3012,26 @@ input[readonly] {
   margin-top: 10px;
 }
 @media (max-width: 600px) {
-  .records.bills li {
+  .records:is(.bills, .plans) li {
     flex-wrap: nowrap;
   }
-  .records.bills li > div:first-child {
+  .records.bills li > div:first-child,
+  .records.plans li > .check + div {
     flex: 1 1 0;
   }
-  .records.bills li:has(> .actions > :nth-child(3)) {
+  .records:is(.bills, .plans) li:has(> .actions > :nth-child(3)) {
     flex-wrap: wrap;
   }
   .records.bills li:has(> .actions > :nth-child(3)) > div:first-child {
     flex-basis: 100%;
+  }
+  .records.plans li:has(> .actions > :nth-child(3)) > .check + div {
+    flex-basis: calc(100% - 60px);
+  }
+  .records.assignments li:has(> .actions.folded) {
+    flex-wrap: nowrap;
+  }
+  .records.assignments li:has(> .actions.folded) > .check + div {
+    flex: 1 1 0;
   }
 }

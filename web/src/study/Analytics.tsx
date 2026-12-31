@@ -2,8 +2,8 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { PairChart } from '../components/BarChart'
 import { RemoteView } from '../components/RemoteView'
-import { Segments } from '../components/Tabs'
-import { Card, Meter } from '../components/ui'
+import { Segments, SubTabs } from '../components/Tabs'
+import { BackLink, Card, Meter } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
 import { addDays, formatDate, formatMinutes } from '../lib/format'
 import { bucketsOf, daysBetween, rangeOf, titleOf } from '../lib/period'
@@ -11,7 +11,7 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { DayTotal } from './api'
 import { progressOf, streaks, totalOf } from './shared'
-import { useStudy } from './StudyLayout'
+import { STUDY_TIME, useStudy } from './StudyLayout'
 
 const PERIODS = { week: 'Week', month: 'Month', year: 'Year' }
 const WEEKS = 12
@@ -38,11 +38,13 @@ export function Analytics() {
 
   return (
     <div className="stack">
+      <BackLink to="/study">Overview</BackLink>
+      <SubTabs label="Study time" tabs={STUDY_TIME} />
       <div className="toolbar">
         <Segments label="Period" options={PERIODS} value={period} onChange={setPeriod} />
-        <button className="button push" type="button" disabled={!remote.data?.length} onClick={() => exportCsv(remote.data ?? [])}>
+        <button className="button push" type="button" aria-label="Export CSV" disabled={!remote.data?.length} onClick={() => exportCsv(remote.data ?? [])}>
           <Download aria-hidden="true" />
-          Export CSV
+          Export
         </button>
       </div>
       <div className="period-head">
