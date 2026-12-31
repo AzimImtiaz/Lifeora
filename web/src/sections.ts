@@ -6,7 +6,7 @@ export const OPTIONAL = {
   fitness: { label: 'Fitness', summary: 'Workouts, plans and body measurements' },
   food: { label: 'Food', summary: 'Meals, calories and water' },
   trackers: { label: 'Trackers', summary: 'Your own trackers with your own fields' },
-  islamic: { label: 'Islamic', summary: 'Prayers with their times, duas, tasbih and daily amal' },
+  islamic: { label: 'Islamic', summary: 'Prayers with their times, daily amal, zikr and duas' },
 }
 export type OptionalSection = keyof typeof OPTIONAL
 const NAMES = Object.keys(OPTIONAL) as OptionalSection[]

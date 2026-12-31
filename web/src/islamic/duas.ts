@@ -11,117 +11,8 @@ export interface Dua {
   note?: string
 }
 
-const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'
-
 /** The Arabic follows the named source. Verses of the Quran are the simple text of tanzil.net, unchanged. */
 export const DUAS = {
-  after: [
-    {
-      id: 'istighfar',
-      title: 'Ask for forgiveness',
-      arabic: 'أَسْتَغْفِرُ اللَّهَ',
-      sound: 'Astaghfirullah',
-      meaning: 'I ask Allah for forgiveness.',
-      source: 'Sahih Muslim 591',
-      times: 3,
-    },
-    {
-      id: 'salam',
-      title: 'Allahumma antas-salam',
-      arabic: 'اللَّهُمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ تَبَارَكْتَ ذَا الْجَلاَلِ وَالإِكْرَامِ',
-      sound: 'Allahumma antas-salam, wa minkas-salam, tabarakta dhal-jalali wal-ikram',
-      meaning: 'O Allah, You are Peace and peace comes from You. Blessed are You, full of majesty and honor.',
-      source: 'Sahih Muslim 591, 592',
-    },
-    {
-      id: 'tahlil',
-      title: 'La ilaha illallah, and none can hold back',
-      arabic:
-        'لاَ إِلَهَ إِلاَّ اللَّهُ، وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهْوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
-      sound: "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Allahumma la mani'a lima a'tayt, wa la mu'tiya lima mana't, wa la yanfa'u dhal-jaddi minkal-jadd",
-      meaning: 'There is no god but Allah alone, without partner. His is the kingdom and His is the praise, and He is able to do all things. O Allah, nobody can hold back what You give or give what You hold back, and no one’s fortune helps them against You.',
-      source: 'Sahih al-Bukhari 6330, 844',
-    },
-    {
-      id: 'help',
-      title: 'Help me remember You',
-      arabic: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
-      sound: "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik",
-      meaning: 'O Allah, help me to remember You, to thank You and to worship You well.',
-      source: 'Sunan Abi Dawud 1522',
-    },
-    {
-      id: 'subhanallah',
-      title: 'Tasbih after prayer',
-      arabic: 'سُبْحَانَ اللَّهِ',
-      sound: 'Subhanallah',
-      meaning: 'Glory be to Allah.',
-      source: 'Sahih Muslim 597',
-      times: 33,
-    },
-    { id: 'alhamdulillah', title: 'Praise', arabic: 'الْحَمْدُ لِلَّهِ', sound: 'Alhamdulillah', meaning: 'Praise be to Allah.', source: 'Sahih Muslim 597', times: 33 },
-    { id: 'akbar', title: 'Takbir', arabic: 'اللَّهُ أَكْبَرُ', sound: 'Allahu akbar', meaning: 'Allah is the greatest.', source: 'Sahih Muslim 597', times: 33 },
-    {
-      id: 'hundred',
-      title: 'To complete one hundred',
-      arabic: 'لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ',
-      sound: "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
-      meaning: 'There is no god but Allah alone, without partner. His is the kingdom and His is the praise, and He is able to do all things.',
-      source: 'Sahih Muslim 597',
-    },
-    {
-      id: 'kursi',
-      title: 'Ayat al-Kursi',
-      arabic:
-        'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-      sound:
-        "Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatuw wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum. Wa la yuhituna bi-shay'im min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard. Wa la ya'uduhu hifzuhuma. Wa huwal-'aliyyul-'azim",
-      meaning:
-        'Allah: there is no god but Him, the Living, who sustains all. Neither drowsiness nor sleep takes Him. All in the heavens and on the earth is His. Who could intercede with Him without His leave? He knows what is before them and what is behind them, and they grasp nothing of His knowledge except what He wills. His Seat holds the heavens and the earth, and keeping them does not tire Him. He is the Most High, the Most Great.',
-      source: 'Quran 2:255. After prayer: Bulugh al-Maram 326',
-    },
-    {
-      id: 'ikhlas',
-      title: 'Surah al-Ikhlas',
-      arabic: `${BISMILLAH} ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ`,
-      sound: 'Qul huwallahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad',
-      meaning: 'Say: He is Allah, One. Allah, on whom all depend. He has no child and was not born. And there is none like Him.',
-      source: 'Quran 112. After prayer: Sunan Abi Dawud 1523',
-    },
-    {
-      id: 'falaq',
-      title: 'Surah al-Falaq',
-      arabic: `${BISMILLAH} ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ`,
-      sound: "Qul a'udhu bi-rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad",
-      meaning: 'Say: I seek refuge with the Lord of the daybreak, from the harm of what He created, from the harm of the night when it grows dark, from the harm of those who blow on knots, and from the harm of an envier who envies.',
-      source: 'Quran 113. After prayer: Sunan Abi Dawud 1523',
-    },
-    {
-      id: 'nas',
-      title: 'Surah an-Nas',
-      arabic: `${BISMILLAH} ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ`,
-      sound: "Qul a'udhu bi-rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas",
-      meaning: 'Say: I seek refuge with the Lord of mankind, the King of mankind, the God of mankind, from the harm of the whisperer who withdraws, who whispers into the hearts of mankind, from among jinn and mankind.',
-      source: 'Quran 114. After prayer: Sunan Abi Dawud 1523',
-    },
-    {
-      id: 'knowledge',
-      title: 'After Fajr',
-      arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلاً مُتَقَبَّلاً',
-      sound: "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",
-      meaning: 'O Allah, I ask You for knowledge that benefits, provision that is good, and deeds that are accepted.',
-      source: 'Sunan Ibn Majah 925',
-    },
-    {
-      id: 'witr',
-      title: 'After Witr',
-      arabic: 'سُبْحَانَ الْمَلِكِ الْقُدُّوسِ',
-      sound: 'Subhanal-malikil-quddus',
-      meaning: 'Glory be to the King, the Holy.',
-      source: 'Sunan an-Nasa’i 1736',
-      times: 3,
-    },
-  ],
   day: [
     {
       id: 'sayyid',
@@ -225,6 +116,15 @@ export const DUAS = {
       source: 'Sunan Abi Dawud 2357',
     },
     {
+      id: 'witr',
+      title: 'After Witr',
+      arabic: 'سُبْحَانَ الْمَلِكِ الْقُدُّوسِ',
+      sound: 'Subhanal-malikil-quddus',
+      meaning: 'Glory be to the King, the Holy.',
+      source: 'Sunan an-Nasa’i 1736',
+      times: 3,
+    },
+    {
       id: 'qunut',
       title: 'Qunut in Witr',
       arabic:
@@ -240,24 +140,7 @@ export const DUAS = {
 } satisfies Record<string, Dua[]>
 
 export type DuaGroup = keyof typeof DUAS
-export const GROUPS: Record<DuaGroup, string> = { after: 'After prayer', day: 'Morning and evening', life: 'Every day' }
-
-export interface Dhikr {
-  name: string
-  arabic: string
-  target: number
-}
-/** What can be counted from the start. The name is also what is saved. */
-export const DHIKR: Dhikr[] = [
-  { name: 'Subhanallah', arabic: 'سُبْحَانَ اللَّهِ', target: 33 },
-  { name: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', target: 33 },
-  { name: 'Allahu akbar', arabic: 'اللَّهُ أَكْبَرُ', target: 33 },
-  { name: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', target: 100 },
-  { name: 'La ilaha illallah', arabic: 'لاَ إِلَهَ إِلاَّ اللَّهُ', target: 100 },
-  { name: 'Subhanallahi wa bihamdihi', arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', target: 100 },
-  { name: 'La hawla wa la quwwata illa billah', arabic: 'لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ', target: 100 },
-  { name: 'Durood', arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ', target: 100 },
-]
+export const GROUPS: Record<DuaGroup, string> = { day: 'Morning and evening', life: 'Through the day' }
 
 /** Offered for the daily list. Everything on it can be changed. */
-export const SUGGESTED_AMAL = ['Morning duas', 'Evening duas', 'Read Quran', 'Istighfar 100 times', 'Durood', 'Surah al-Mulk before sleep', 'Give sadaqah', "Surah al-Kahf on Jumu'ah"]
+export const SUGGESTED_AMAL = ['Morning duas', 'Evening duas', 'Read Quran', 'Istighfar 100 times', 'Durood', 'Subhanallahi wa bihamdihi 100 times', 'La ilaha illallah 100 times', 'La hawla wa la quwwata illa billah', 'Surah al-Mulk before sleep', 'Give sadaqah', "Surah al-Kahf on Jumu'ah"]

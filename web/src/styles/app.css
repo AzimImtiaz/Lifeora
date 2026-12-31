@@ -2844,6 +2844,9 @@ input[readonly] {
 .prayers li.current strong {
   color: var(--accent);
 }
+.segments + form {
+  margin-top: 18px;
+}
 .card h3 + .segments {
   margin-top: 8px;
 }
@@ -2890,43 +2893,4 @@ input[readonly] {
 }
 .dua .arabic {
   width: 100%;
-}
-.tasbih {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding-top: 18px;
-  text-align: center;
-}
-.tasbih p {
-  margin: 0;
-}
-.tasbih-button {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  width: min(260px, 70vw);
-  aspect-ratio: 1;
-  border: 10px solid transparent;
-  border-radius: 50%;
-  background:
-    linear-gradient(var(--raised), var(--raised)) padding-box,
-    conic-gradient(var(--accent) var(--part), var(--line) 0) border-box;
-  color: var(--ink);
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.tasbih-button:active {
-  background:
-    linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
-    conic-gradient(var(--accent) var(--part), var(--line) 0) border-box;
-}
-.tasbih-button strong {
-  font-size: calc(64px * var(--text-scale));
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-.tasbih-button span {
-  color: var(--muted);
 }

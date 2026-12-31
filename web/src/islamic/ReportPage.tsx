@@ -87,7 +87,8 @@ export function ReportPage() {
                 <Figures
                   figures={[
                     ['Extra prayers', sum(extras.map((row) => row.times))],
-                    ['Tasbih', formatNumber(sum(data.counts.map((row) => row.amount)))],
+                    // Only counted by earlier versions.
+                    ...(data.counts.length ? [['Tasbih', formatNumber(sum(data.counts.map((row) => row.amount)))] as [string, string]] : []),
                     ['Quran pages', formatNumber(sum(data.readings.map((row) => row.pages)))],
                     ['Fasts', data.fasts.length],
                     ['Daily amal', data.logs.length],

@@ -1,6 +1,4 @@
 export { IslamicLayout } from './IslamicLayout'
 export { PrayersPage } from './PrayersPage'
-export { TasbihPage } from './TasbihPage'
-export { DuasPage } from './DuasPage'
 export { AmalPage } from './AmalPage'
 export { ReportPage } from './ReportPage'

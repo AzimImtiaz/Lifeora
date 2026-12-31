@@ -14,18 +14,22 @@ import { useToday } from '../lib/useToday'
 import { AfterPrayer } from './AfterPrayer'
 import type { Amal, Fast, Reading } from './api'
 import { SUGGESTED_AMAL } from './duas'
+import { DuaList } from './DuaList'
 import { useIslamic } from './IslamicLayout'
 import { FASTS, SURAHS, type FastKind } from './shared'
 
-const LISTS = { day: 'Every day', prayer: 'After prayer' }
+const LISTS = { prayer: 'After prayer', day: 'Every day', duas: 'Duas' }
+type List = keyof typeof LISTS
+const isList = (value: string | null): value is List => value !== null && Object.hasOwn(LISTS, value)
 
 export function AmalPage() {
   const [params, setParams] = useSearchParams()
-  const list = params.get('list') === 'prayer' ? 'prayer' : 'day'
+  const asked = params.get('list')
+  const list = isList(asked) ? asked : 'prayer'
   return (
     <div className="stack">
-      <Segments label="Which amal" options={LISTS} value={list} onChange={(value) => setParams(value === 'prayer' ? { list: 'prayer' } : {}, { replace: true })} />
-      {list === 'prayer' ? <AfterPrayer /> : <EveryDay />}
+      <Segments label="Amal and duas" options={LISTS} value={list} onChange={(value) => setParams({ list: value }, { replace: true })} />
+      {list === 'prayer' ? <AfterPrayer /> : list === 'day' ? <EveryDay /> : <DuaList />}
     </div>
   )
 }
@@ -102,7 +106,13 @@ function AmalCard({ amal, done, day, today, onChange }: { amal: Amal[]; done: Se
   const [wanted, setWanted] = useState<Record<string, boolean>>({})
   const [failure, setFailure] = useState<string>()
   const [editing, setEditing] = useState(false)
+  const { busy, failure: addFailure, run } = useAction()
   const isOn = (id: string) => wanted[id] ?? done.has(id)
+  const ideas = SUGGESTED_AMAL.filter((name) => !amal.some((item) => item.name === name))
+  const add = async (name: string) => {
+    await api.addAmal([name], Math.max(...amal.map((item) => item.position)) + 1)
+    onChange()
+  }
   const tick = async (id: string, on: boolean) => {
     setWanted((all) => ({ ...all, [id]: on }))
     setFailure(undefined)
@@ -147,6 +157,19 @@ function AmalCard({ amal, done, day, today, onChange }: { amal: Amal[]; done: Se
           </li>
         ))}
       </ul>
+      {editing && ideas.length > 0 && (
+        <>
+          <p className="muted card-line spaced">Tap one to add it.</p>
+          <div className="segments" role="group" aria-label="Add to the list">
+            {ideas.map((name) => (
+              <button key={name} type="button" disabled={busy} onClick={() => run(() => add(name))}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <Failure>{addFailure}</Failure>
+        </>
+      )}
       {editing && (
         <Form
           key={amal.length}
@@ -154,12 +177,11 @@ function AmalCard({ amal, done, day, today, onChange }: { amal: Amal[]; done: Se
           validate={(values) => ({ name: values.name?.trim() ? undefined : 'Write what you want to do every day.' })}
           onSubmit={(values) =>
             attempt(async () => {
-              await api.addAmal([(values.name ?? '').trim()], Math.max(...amal.map((item) => item.position)) + 1)
-              onChange()
+              await add((values.name ?? '').trim())
             })
           }
         >
-          {(errors) => <Field label="Add to the list" name="name" maxLength={100} autoComplete="off" error={errors.name} />}
+          {(errors) => <Field label="Add your own" name="name" maxLength={100} autoComplete="off" error={errors.name} />}
         </Form>
       )}
       <Failure>{failure}</Failure>

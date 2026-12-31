@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { Navigate, type RouteObject } from 'react-router'
+import { Navigate, redirect, type RouteObject } from 'react-router'
 import { AccountsReady, RequireSignedOut, RequireSignIn } from './auth/guards'
 import { ClassicEntries } from './components/AccountModule'
 import { Opening } from './components/Opening'
@@ -166,8 +166,8 @@ export const routes: RouteObject[] = [
                     ...page(islamic, 'IslamicLayout'),
                     children: [
                       { index: true, ...page(islamic, 'PrayersPage') },
-                      { path: 'tasbih', ...page(islamic, 'TasbihPage') },
-                      { path: 'duas', ...page(islamic, 'DuasPage') },
+                      { path: 'tasbih', loader: () => redirect('/islamic/amal') },
+                      { path: 'duas', loader: () => redirect('/islamic/amal?list=duas') },
                       { path: 'amal', ...page(islamic, 'AmalPage') },
                       { path: 'report', ...page(islamic, 'ReportPage') },
                     ],

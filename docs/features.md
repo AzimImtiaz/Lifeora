@@ -15,11 +15,10 @@ Off until it is turned on under Settings > More sections. The code is in `web/sr
 - **Prayers:** the five prayers of a day, each with one tap for jamaat, alone or qaza; the same tap again takes it back. Extra prayers have one button each. Until Fajr the page is still about the day before, so Isha after midnight lands on the right day.
 - **Times:** calculated on the device from the position of the sun (`times.ts`), so they need no connection, no location permission and no other service. The place is one of the 64 districts of Bangladesh or another city, and stays on the device. The tests compare the times with published ones: at most one minute apart, and two for Asr. A mosque can use slightly other times.
 - **Islamic date:** the Umm al-Qura calendar of the device, one day later for places in Bangladesh. The sighting of the moon decides, so it can be set.
-- **Duas:** the Arabic text follows the named hadith collection, and the Quran text is the simple text of tanzil.net, unchanged. The meanings are our own words. When a dua is added, compare it with its source letter by letter.
-- **Tasbih:** the total of the day is saved shortly after the last tap. Until then it is kept on the device, so closing the app loses nothing.
-- **Amal after prayer:** 44 duas and verses to tick after each of the five prayers, five more after Jumu'ah, in Bangla, with their source where one was found.
-- **Daily amal:** a list of the person's own, Quran pages with the place where the reading stopped, and fasts.
-- **Report:** a week, month or year. Days before the first mark and the day that is still running are not counted as missed.
+- **Amal and duas:** one page with three lists: after prayer, every day, and duas to read. The Arabic text follows the named hadith collection, and the Quran text is the simple text of tanzil.net, unchanged. The meanings are our own words. When a dua is added, compare it with its source letter by letter.
+- **Amal after prayer:** 48 duas and verses to tick after each of the five prayers, five more after Jumu'ah, in Bangla, with their source where one was found.
+- **Daily amal:** a list of the person's own with zikr to choose from, Quran pages with the place where the reading stopped, and fasts.
+- **Report:** tasbih was counted in versions 1.8 and 1.9; those totals stay in the report and the backup. a week, month or year. Days before the first mark and the day that is still running are not counted as missed.
 
 It sends no call to prayer and has no compass for the Qibla.
 
