@@ -20,10 +20,6 @@ Settings, "Order of sections", moves each section up or down. The menu and the c
 
 Below 600 pixels each page starts with what is used every day (`src/components/Phone.tsx`). Search and filters are behind one button, the buttons of a line behind another, and the cards that are needed less often show only their title until they are opened. The dashboard has links that add a task or an expense, tick classes or open the timer. A wider screen shows everything at once.
 
-## Themes and fonts
-
-Personalization has 19 themes and 17 complete looks. Nine open fonts were added, among them Pixelify Sans, VT323 and Google Sans Flex (all SIL Open Font License); only their Latin letters are in the app, and numbers in the pixel font come from VT323 because its 5 looks like an S. Every theme is tested for readable text with every accent and background.
-
 ## App updates
 
 The Android app asks GitHub for the newest release once a day, when it is opened (`src/updates/`). A newer version shows a line on every page, with a link to the APK and a button to put it off, and one phone notification if notifications are allowed. While the app is closed nothing is checked. The link is fixed in the app, so the answer can only change the number. It can be turned off under Settings, App updates. The website only shows its version.

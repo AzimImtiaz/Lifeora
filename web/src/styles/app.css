@@ -10,8 +10,6 @@ body {
   font: calc(400 + var(--weight-shift)) calc(15px * var(--text-scale)) / var(--leading) var(--font);
   font-stretch: var(--font-width);
   letter-spacing: var(--tracking);
-  /* The joined "fi" of the pixel font looks like an A. */
-  font-variant-ligatures: no-common-ligatures;
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, p, ul, dl, dd, fieldset {
@@ -2691,16 +2689,4 @@ input[readonly] {
 }
 .alert.update a {
   padding: 10px 0;
-}
-@media (max-width: 600px) {
-  /* A name is never broken inside a word; what stands beside it goes to a second line instead. */
-  .ticks strong {
-    flex: 1 0 min-content;
-    overflow-wrap: normal;
-  }
-  .ticks button > .tick ~ span:last-child {
-    flex: 0 1 auto;
-    text-align: right;
-    white-space: normal;
-  }
 }

@@ -80,7 +80,7 @@ export function Personalization() {
               </Card>
               <Card title="Theme presets">
                 <Tiles
-                  label="Complete looks. Some bring their own font."
+                  label="Complete looks. Your text settings stay as they are."
                   tiles={mapValues(P.PRESETS, (name, preset) => ({ label: name, colors: swatchOf(P.applyPreset(prefs, preset), systemIsLight) }))}
                   value={Object.keys(P.PRESETS).find((name) => P.samePreferences(P.applyPreset(prefs, P.PRESETS[name] ?? {}), prefs)) ?? null}
                   onChange={(name) => change(P.applyPreset(prefs, P.PRESETS[name] ?? {}))}

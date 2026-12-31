@@ -21,17 +21,6 @@ const TONES: Record<Exclude<Preferences['theme'], 'system' | 'custom'>, Tones> =
   midnight: { bg: '#0a1130', surface: '#111b45', raised: '#1b285c', line: '#26356f', control: '#6274b8', ink: '#e9edff', muted: '#a3b0dc', bar: '#5f74bd', danger: '#ff9ca0' },
   slate: { bg: '#16191d', surface: '#20242a', raised: '#2c3139', line: '#363c46', control: '#727b89', ink: '#eceef1', muted: '#a8afba', bar: '#717b8a', danger: '#ff9d94' },
   warm: { bg: '#f6f1e9', surface: '#fffcf7', raised: '#efe6d9', line: '#e3d8c8', control: '#93836d', ink: '#2b241c', muted: '#6b5f50', bar: '#a3917a', danger: '#a93226' },
-  forest: { bg: '#0c1a14', surface: '#13261d', raised: '#24362d', line: '#31433a', control: '#708077', ink: '#e6f2ea', muted: '#9db8a8', bar: '#728279', danger: '#ff9a94' },
-  arctic: { bg: '#242b38', surface: '#2e3646', raised: '#3d4554', line: '#49505e', control: '#828793', ink: '#eceff4', muted: '#b3bfd1', bar: '#848994', danger: '#ffa8a3' },
-  plum: { bg: '#1a1024', surface: '#271836', raised: '#372946', line: '#433551', control: '#80748c', ink: '#f2eafa', muted: '#bda9d1', bar: '#82778e', danger: '#ff9aa4' },
-  cherry: { bg: '#1c0d12', surface: '#2b151c', raised: '#3c262d', line: '#483339', control: '#867278', ink: '#fae9ed', muted: '#cda7b1', bar: '#88747a', danger: '#ffa19a' },
-  coffee: { bg: '#1c1410', surface: '#2a1f19', raised: '#3a2f29', line: '#463c35', control: '#837972', ink: '#f5ebe3', muted: '#c4ae9f', bar: '#857b74', danger: '#ff9f94' },
-  retro: { bg: '#071208', surface: '#0e1e10', raised: '#1d2f1e', line: '#283c29', control: '#607d5f', ink: '#c9f7c4', muted: '#86bb84', bar: '#628061', danger: '#ff9a8c' },
-  arcade: { bg: '#120b2e', surface: '#1d1445', raised: '#2e2554', line: '#3b325f', control: '#7b7397', ink: '#f3edff', muted: '#b3a4e0', bar: '#7d7699', danger: '#ff94b0' },
-  mint: { bg: '#eef7f2', surface: '#ffffff', raised: '#eceeed', line: '#dee1e0', control: '#97a19c', ink: '#12291f', muted: '#4c6659', bar: '#949f9a', danger: '#b3322c' },
-  lavender: { bg: '#f4f1fb', surface: '#ffffff', raised: '#ededef', line: '#e0dfe3', control: '#9e9aa7', ink: '#221a38', muted: '#62577c', bar: '#9c98a5', danger: '#b0304a' },
-  blush: { bg: '#fbf0f2', surface: '#ffffff', raised: '#efeced', line: '#e2dee0', control: '#a5989c', ink: '#33161e', muted: '#7a5360', bar: '#a3969a', danger: '#ab2b2b' },
-  sky: { bg: '#ecf5fc', surface: '#ffffff', raised: '#ecedef', line: '#dde0e3', control: '#959fa7', ink: '#0f2436', muted: '#4b6479', bar: '#939ca5', danger: '#b3322c' },
 }
 /** For dark and light surroundings. */
 export const ACCENT_TONES: Record<Exclude<Preferences['accent'], 'custom'>, [string, string]> = {

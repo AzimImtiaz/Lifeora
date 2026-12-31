@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { contrast, mix, worstContrast } from './colors'
 import { fontStack, lookOf } from './engine'
-import { ACCENTS, BACKGROUNDS, DEFAULTS, FONTS, PRESETS, STYLES, THEMES, applyPreset, parsePreferences, parseThemes, samePreferences, type Preferences } from './preferences'
+import { ACCENTS, BACKGROUNDS, DEFAULTS, PRESETS, STYLES, THEMES, applyPreset, parsePreferences, parseThemes, samePreferences, type Preferences } from './preferences'
 
 const keys = <T extends object>(value: T) => Object.keys(value) as (keyof T)[]
 const v = (look: ReturnType<typeof lookOf>, name: string) => look.vars[name] ?? ''
@@ -59,21 +59,6 @@ it('keeps the original look by default, the same as in tokens.css', () => {
       else expect(value, `${theme} ${name}`).toBe(follow(tokens[name]))
     }
   }
-})
-
-it('lets a font leave with the preset that brought it, and keeps a chosen one', () => {
-  const use = (from: Preferences, name: string) => applyPreset(from, PRESETS[name] ?? {})
-  const arcade = use(DEFAULTS, 'Pixel Arcade')
-  expect([arcade.bodyFont, arcade.theme]).toEqual(['pixel', 'arcade'])
-  expect(use(arcade, 'LIFEORA Dark')).toEqual(DEFAULTS)
-  expect(use(arcade, 'Old Computer').bodyFont).toBe('retro')
-  expect(use({ ...DEFAULTS, bodyFont: 'pixel', headingFont: 'outfit' }, 'Deep Forest')).toMatchObject({ bodyFont: 'pixel', headingFont: 'outfit' })
-  expect(use(use({ ...DEFAULTS, bodyFont: 'inter' }, 'Space Station'), 'Coffee Shop')).toMatchObject({ bodyFont: 'inter', headingFont: 'same' })
-})
-it('has a font file in the app for every font it names', () => {
-  const css = readFileSync(resolve(import.meta.dirname, '../styles/fonts.css'), 'utf8')
-  for (const [, path = ''] of css.matchAll(/url\('([^']+)'\)/g)) expect(readFileSync(resolve(import.meta.dirname, '../styles', path)).length, path).toBeGreaterThan(1000)
-  for (const font of ['pixel', 'retro', 'google-sans', 'space-grotesk', 'outfit', 'lexend', 'orbitron', 'mono', 'caveat'] as const) expect(css).toContain(`font-family: ${FONTS[font].family.split(',')[0]};`)
 })
 
 it('follows the device only when asked to', () => {
