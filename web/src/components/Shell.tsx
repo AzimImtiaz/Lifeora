@@ -11,6 +11,7 @@ import { useAssistant } from '../ai/useAssistant'
 import { useAutomaticBackup } from '../backup/useAutomaticBackup'
 import { useDailyReminder } from '../reminders/useDailyReminder'
 import { useTaskReminders } from '../tasks/reminders'
+import { UpdateBar } from '../updates/UpdateBar'
 import { WaitingBar } from '../waiting/WaitingBar'
 import { Logo, Wordmark } from './Logo'
 import { CLASSIC_LINK } from './ui'
@@ -146,6 +147,7 @@ function Frame() {
 
       <main id="main" ref={main} tabIndex={-1} data-turn={turn}>
         <WaitingBar />
+        <UpdateBar />
         <Outlet />
       </main>
 

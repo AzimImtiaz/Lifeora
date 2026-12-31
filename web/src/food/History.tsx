@@ -1,5 +1,6 @@
 import { Download, Utensils } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { Filters } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
@@ -25,29 +26,31 @@ export function FoodHistory() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Food or notes" />
-        </label>
-        <label>
-          Meal
-          <select value={meal} onChange={(event) => setMeal(event.target.value)}>
-            <option value="">All</option>
-            {Object.entries(MEALS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-        </label>
-        <label>
-          To
-          <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
-        </label>
+        <Filters inUse={[search, meal, from !== addDays(today, -89) && 'from', to !== today && 'to']}>
+          <label>
+            Search
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Food or notes" />
+          </label>
+          <label>
+            Meal
+            <select value={meal} onChange={(event) => setMeal(event.target.value)}>
+              <option value="">All</option>
+              {Object.entries(MEALS).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+          </label>
+          <label>
+            To
+            <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+          </label>
+        </Filters>
       </div>
       <RemoteView remote={remote}>
         {(entries) => {

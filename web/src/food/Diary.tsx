@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { PeriodNav } from '../components/PeriodNav'
+import { RowActions, usePhone } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Card, Failure, Figures } from '../components/ui'
 import { isDateKey } from '../lib/format'
@@ -17,6 +18,7 @@ import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue, formatWater, m
 export function Diary() {
   const { api, data } = useFood()
   const today = useToday()
+  const phone = usePhone()
   const [search, setSearch] = useSearchParams()
   const asked = search.get('day')
   const day = isDateKey(asked) ? asked : today
@@ -65,7 +67,12 @@ export function Diary() {
               <div className="columns">
                 <Card title="Daily total">
                   {targets.map(([key, target]) => key !== 'water_ml' && <TargetMeter key={key} name={key} value={values[key]} target={target} />)}
-                  {others.length > 0 && <Figures figures={others.map((key) => [TARGETS[key].label, formatValue(key, values[key])])} />}
+                  {others.length > 0 &&
+                    (phone && targets.length > 0 ? (
+                      <p className="muted spaced">{others.map((key) => `${TARGETS[key].label} ${formatValue(key, values[key])}`).join(' · ')}</p>
+                    ) : (
+                      <Figures figures={others.map((key) => [TARGETS[key].label, formatValue(key, values[key])])} />
+                    ))}
                   {unknown > 0 && <p className="muted spaced">{`${count(unknown, 'entry has', 'entries have')} no calories, so the total may be too low.`}</p>}
                   {estimates > 0 && <p className="muted spaced">{`Includes ${count(estimates, 'estimate')}.`}</p>}
                   {planned.length > 0 && <p className="muted spaced">{`Planned: ${formatValue('calories', plannedTotal.calories)}, ${planned.length - open.length} of ${count(planned.length, 'planned meal')} eaten.`}</p>}
@@ -121,7 +128,7 @@ export function Diary() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="muted">Nothing recorded.</p>
+                      !phone && <p className="muted">Nothing recorded.</p>
                     )}
                   </Card>
                 )
@@ -141,7 +148,7 @@ export function EntryRow({ entry, before, onChanged }: { entry: Entry; before?: 
   return (
     <li>
       <PortionText row={entry} before={[before, entry.eaten_at?.slice(0, 5)].filter(Boolean).join(' · ')} />
-      <div className="actions">
+      <RowActions name={name}>
         <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${name}`} title="Edit food">
           {(close) => (
             <EntryForm
@@ -167,7 +174,7 @@ export function EntryRow({ entry, before, onChanged }: { entry: Entry; before?: 
             onChanged()
           }}
         />
-      </div>
+      </RowActions>
     </li>
   )
 }

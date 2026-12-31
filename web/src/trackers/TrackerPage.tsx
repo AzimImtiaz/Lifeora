@@ -6,6 +6,7 @@ import { useAuth } from '../auth/context'
 import { BarChart } from '../components/BarChart'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { PeriodNav } from '../components/PeriodNav'
+import { Filters, RowActions, useAsked } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
 import { BackLink, Card, EmptyState, Failure, Figures, Meter, PageHeader } from '../components/ui'
@@ -77,7 +78,7 @@ function Page({ client, id }: { client: SupabaseClient; id: string }) {
                 title={tracker.name}
                 summary={[tracker.category_name, FREQUENCIES[tracker.frequency], due.text].filter(Boolean).join(' · ')}
                 action={
-                  <div className="actions">
+                  <RowActions name={tracker.name}>
                     <ModalButton label="Edit" ariaLabel="Edit tracker" title="Edit tracker">
                       {(close) => <TrackerForm tracker={tracker} categories={data.categories} onSave={(input) => done(api.updateTracker(id, input), close)} />}
                     </ModalButton>
@@ -99,7 +100,7 @@ function Page({ client, id }: { client: SupabaseClient; id: string }) {
                         await navigate('/trackers')
                       }}
                     />
-                  </div>
+                  </RowActions>
                 }
               />
               {tracker.description && <p className="muted card-line">{tracker.description}</p>}
@@ -121,6 +122,7 @@ function Page({ client, id }: { client: SupabaseClient; id: string }) {
 function Records({ api, tracker, fields, records, currency, today, done }: PartProps) {
   const [filters, setFilters] = useState({ search: '', from: '', to: '', oldest: false })
   const [limit, setLimit] = useState(PAGE)
+  const add = useAsked('add')
   const set = (change: Partial<typeof filters>) => setFilters((current) => ({ ...current, ...change }))
   const found = searchRecords(records, fields, currency, filters)
   // An archived field is shown only where old records still use it.
@@ -131,35 +133,36 @@ function Records({ api, tracker, fields, records, currency, today, done }: PartP
   return (
     <>
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={filters.search} onChange={(event) => set({ search: event.target.value })} placeholder="Any value" />
-        </label>
-        <label>
-          From
-          <input type="date" value={filters.from} onChange={(event) => set({ from: event.target.value })} />
-        </label>
-        <label>
-          To
-          <input type="date" value={filters.to} onChange={(event) => set({ to: event.target.value })} />
-        </label>
-        <label>
-          Sort by
-          <select value={filters.oldest ? 'oldest' : 'newest'} onChange={(event) => set({ oldest: event.target.value === 'oldest' })}>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-        </label>
-      </div>
-      <div className="toolbar">
-        <button className="button" type="button" onClick={exportCsv} disabled={!found.length}>
-          <Download aria-hidden="true" />
-          Export CSV
-        </button>
+        <Filters inUse={[filters.search, filters.from, filters.to]}>
+          <label>
+            Search
+            <input type="search" value={filters.search} onChange={(event) => set({ search: event.target.value })} placeholder="Any value" />
+          </label>
+          <label>
+            From
+            <input type="date" value={filters.from} onChange={(event) => set({ from: event.target.value })} />
+          </label>
+          <label>
+            To
+            <input type="date" value={filters.to} onChange={(event) => set({ to: event.target.value })} />
+          </label>
+          <label>
+            Sort by
+            <select value={filters.oldest ? 'oldest' : 'newest'} onChange={(event) => set({ oldest: event.target.value === 'oldest' })}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+          <button className="button" type="button" onClick={exportCsv} disabled={!found.length}>
+            <Download aria-hidden="true" />
+            Export CSV
+          </button>
+        </Filters>
         {!tracker.archived && usable && (
           <ModalButton
             className="button primary push"
             title="Add record"
+            startOpen={add}
             label={
               <>
                 <Plus aria-hidden="true" />
@@ -198,7 +201,7 @@ function Records({ api, tracker, fields, records, currency, today, done }: PartP
                       </td>
                     ))}
                     <td>
-                      <div className="actions">
+                      <RowActions name={`record of ${formatDate(record.recorded_on)}`}>
                         <ModalButton className="small-button" label="Edit" ariaLabel={`Edit record of ${formatDate(record.recorded_on)}`} title="Edit record">
                           {(close) => <RecordForm fields={fields} record={record} today={today} onSave={(input) => done(api.updateRecord(record.id, input), close)} />}
                         </ModalButton>
@@ -210,7 +213,7 @@ function Records({ api, tracker, fields, records, currency, today, done }: PartP
                           message={`The record of ${formatDate(record.recorded_on)} will be deleted. This cannot be undone.`}
                           onConfirm={() => done(api.removeRecord(record.id))}
                         />
-                      </div>
+                      </RowActions>
                     </td>
                   </tr>
                 ))}

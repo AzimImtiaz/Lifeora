@@ -20,6 +20,10 @@ Settings, "Order of sections", moves each section up or down. The menu and the c
 
 Below 600 pixels each page starts with what is used every day (`src/components/Phone.tsx`). Search and filters are behind one button, the buttons of a line behind another, and the cards that are needed less often show only their title until they are opened. The dashboard has links that add a task or an expense, tick classes or open the timer. A wider screen shows everything at once.
 
+## App updates
+
+The Android app asks GitHub for the newest release once a day, when it is opened (`src/updates/`). A newer version shows a line on every page, with a link to the APK and a button to put it off, and one phone notification if notifications are allowed. While the app is closed nothing is checked. The link is fixed in the app, so the answer can only change the number. It can be turned off under Settings, App updates. The website only shows its version.
+
 ## Icon on the home screen
 
 On Android the ring of the icon takes the accent color chosen under Personalization. There is one icon for each of the seven colors, and a custom color gets the nearest one. Android changes it when the app is left (`IconPlugin.java`), and some home screens need a few seconds. The start logo (Android 12 and later) and the opening screen take the same color from the next start on.

@@ -1,6 +1,7 @@
 import { Plus, Target } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmButton, ModalButton } from '../components/Modal'
+import { RowActions } from '../components/Phone'
 import { Segments } from '../components/Tabs'
 import { Card, EmptyState, Failure, Meter } from '../components/ui'
 import { formatDate } from '../lib/format'
@@ -64,47 +65,51 @@ export function Goals() {
                 <p className={due.late ? 'status-text late card-line' : 'status-text card-line'}>{`${METRICS[goal.metric]} · ${due.text}`}</p>
                 <Meter label="Progress" value={goal.status === 'achieved' ? 'Achieved' : `${progress.percent}%`} percent={goal.status === 'achieved' ? 100 : progress.percent} />
                 <p className="muted">{progress.text}</p>
-                <div className="actions spaced">
-                  {goal.status === 'active' && progress.reached && (
-                    <button
-                      className="button primary"
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        run(async () => {
-                          await api.updateGoal(goal.id, { status: 'achieved' })
-                          refresh()
-                        })
-                      }
-                    >
-                      Mark as achieved
-                    </button>
-                  )}
-                  <ModalButton label="Edit" ariaLabel={`Edit goal: ${goal.title}`} title="Edit goal">
-                    {(close) => (
-                      <GoalForm
-                        goal={goal}
-                        data={data}
-                        today={today}
-                        onSave={async (input) => {
-                          await api.updateGoal(goal.id, input)
-                          close()
-                          refresh()
-                        }}
-                      />
+                <div className="spaced">
+                  <RowActions
+                    name={goal.title}
+                    main={goal.status === 'active' && progress.reached && (
+                      <button
+                        className="button primary"
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          run(async () => {
+                            await api.updateGoal(goal.id, { status: 'achieved' })
+                            refresh()
+                          })
+                        }
+                      >
+                        Mark as achieved
+                      </button>
                     )}
-                  </ModalButton>
-                  <ConfirmButton
-                    className="button danger"
-                    label="Delete"
-                    ariaLabel={`Delete goal: ${goal.title}`}
-                    title="Delete goal"
-                    message={`${goal.title} will be deleted. This cannot be undone.`}
-                    onConfirm={async () => {
-                      await api.removeGoal(goal.id)
-                      refresh()
-                    }}
-                  />
+                  >
+                    <ModalButton label="Edit" ariaLabel={`Edit goal: ${goal.title}`} title="Edit goal">
+                      {(close) => (
+                        <GoalForm
+                          goal={goal}
+                          data={data}
+                          today={today}
+                          onSave={async (input) => {
+                            await api.updateGoal(goal.id, input)
+                            close()
+                            refresh()
+                          }}
+                        />
+                      )}
+                    </ModalButton>
+                    <ConfirmButton
+                      className="button danger"
+                      label="Delete"
+                      ariaLabel={`Delete goal: ${goal.title}`}
+                      title="Delete goal"
+                      message={`${goal.title} will be deleted. This cannot be undone.`}
+                      onConfirm={async () => {
+                        await api.removeGoal(goal.id)
+                        refresh()
+                      }}
+                    />
+                  </RowActions>
                 </div>
               </Card>
             )

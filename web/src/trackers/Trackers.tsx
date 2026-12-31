@@ -114,6 +114,12 @@ function TrackerList({ client }: { client: SupabaseClient }) {
                       <p className={due.late ? 'status-text late card-line' : 'status-text card-line'}>{due.text}</p>
                       <p className="muted">{[tracker.category_name, FREQUENCIES[tracker.frequency], `${formatNumber(tracker.records)} ${tracker.records === 1 ? 'record' : 'records'}`].filter(Boolean).join(' · ')}</p>
                       {tracker.description && <p className="muted">{tracker.description}</p>}
+                      {!tracker.archived && (
+                        <Link className="button spaced" to={`/trackers/${tracker.id}?add=1`} aria-label={`Add record: ${tracker.name}`}>
+                          <Plus aria-hidden="true" />
+                          Add record
+                        </Link>
+                      )}
                     </Card>
                   )
                 })}

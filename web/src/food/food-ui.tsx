@@ -7,6 +7,7 @@ import { useToday } from '../lib/useToday'
 import type { Portion, TargetKey } from './api'
 import { useFood } from './FoodLayout'
 import { WaterForm } from './forms'
+import { usePhone } from '../components/Phone'
 import { TARGETS, currentTime, describe, formatValue, formatWater } from './shared'
 
 export const plusLabel = (text: string) => (
@@ -16,7 +17,9 @@ export const plusLabel = (text: string) => (
   </>
 )
 
+/** On a phone only the calories are named; the other values are in the total of the day and in the form of the entry. */
 export function PortionText({ row, before }: { row: Portion; before?: string }) {
+  const phone = usePhone()
   return (
     <div>
       <strong>
@@ -28,7 +31,7 @@ export function PortionText({ row, before }: { row: Portion; before?: string }) 
           </>
         )}
       </strong>
-      <span>{[before, describe(row)].filter(Boolean).join(' · ')}</span>
+      <span>{[before, describe(row, phone)].filter(Boolean).join(' · ')}</span>
       {row.notes && <span>{row.notes}</span>}
     </div>
   )

@@ -38,9 +38,9 @@ export function averageOf(days: DayTotals[], key: TargetKey) {
 export const formatWater = (ml: number) => (ml >= 1000 ? `${formatNumber(ml / 1000)} L` : `${formatNumber(ml)} ml`)
 export const formatValue = (key: TargetKey, value: number | null) => (value === null ? 'Not recorded' : key === 'water_ml' ? formatWater(value) : `${formatNumber(key === 'calories' ? Math.round(value) : round(value, 1))} ${TARGETS[key].unit}`)
 
-export function describe(row: Portion) {
+export function describe(row: Portion, short = false) {
   const amount = [row.quantity !== 1 && `${formatNumber(row.quantity)} ×`, row.serving ?? (row.quantity !== 1 && 'serving')].filter(Boolean).join(' ')
-  const values = NUTRIENT_KEYS.flatMap((key) => (row[key] === null ? [] : [key === 'calories' ? formatValue(key, row[key]) : `${NUTRIENTS[key].label} ${formatValue(key, row[key])}`]))
+  const values = NUTRIENT_KEYS.flatMap((key) => (row[key] === null || (short && key !== 'calories' && row.calories !== null) ? [] : [key === 'calories' ? formatValue(key, row[key]) : `${NUTRIENTS[key].label} ${formatValue(key, row[key])}`]))
   return [amount, ...(values.length ? values : ['No nutrition values'])].filter(Boolean).join(' · ')
 }
 

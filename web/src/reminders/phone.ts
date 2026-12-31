@@ -9,6 +9,8 @@ import { readReminders } from './settings'
 const FIRST_ID = 7000
 const TEST_ID = 6999
 const CHANNEL = 'daily-reminder'
+const UPDATE_ID = 6998
+const UPDATE_CHANNEL = 'app-updates'
 /** What the phone was told last: the time, the first day, and the day whose reminder has already come. */
 const PLAN = 'lifeora-daily-reminder-plan'
 interface LastPlan {
@@ -39,6 +41,15 @@ const look = { title: 'LIFEORA', channelId: CHANNEL, autoCancel: true, isExactNo
 export async function sendTest() {
   await prepareChannel()
   await (await load()).LocalNotifications.schedule({ notifications: [{ ...look, id: TEST_ID, body: 'Reminders work on this phone.' }] })
+}
+
+/** Shows once that a newer version is ready. It never asks for permission; without it the line inside the app is enough. */
+export async function sendUpdate(version: string) {
+  if ((await checkPermission()) !== 'granted') return false
+  const { LocalNotifications } = await load()
+  await LocalNotifications.createChannel({ id: UPDATE_CHANNEL, name: 'App updates', description: 'When a newer version of LIFEORA is ready', importance: 3, visibility: 1 })
+  await LocalNotifications.schedule({ notifications: [{ ...look, channelId: UPDATE_CHANNEL, id: UPDATE_ID, body: `Version ${version} is ready. Open LIFEORA to download it.` }] })
+  return true
 }
 
 const clock = (now: Date) => `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`

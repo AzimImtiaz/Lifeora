@@ -1,6 +1,6 @@
 import { Camera, Download, Plus, Ruler } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { RowActions } from '../components/Phone'
+import { Filters, RowActions, useAsked } from '../components/Phone'
 import { LineChart } from '../components/LineChart'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
@@ -24,6 +24,7 @@ const listOf = (row: Measurement) => BODY_KEYS.flatMap((key) => (row[key] === nu
 export function Body() {
   const { api, data, refresh } = useFitness()
   const today = useToday()
+  const add = useAsked('add')
   const [field, setField] = useState<BodyField>('weight_kg')
   const [span, setSpan] = useState<keyof typeof SPANS>('90')
   const [limit, setLimit] = useState(PAGE)
@@ -58,6 +59,7 @@ export function Body() {
         <ModalButton
           className="button primary push"
           title="Add measurements"
+          startOpen={add}
           label={
             <>
               <Plus aria-hidden="true" />
@@ -112,14 +114,16 @@ export function Body() {
           </Card>
           <Card title="Measurement history">
             <div className="toolbar spaced-below">
-              <label>
-                From
-                <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-              </label>
-              <label>
-                To
-                <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
-              </label>
+              <Filters inUse={[from, to]}>
+                <label>
+                  From
+                  <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+                </label>
+                <label>
+                  To
+                  <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+                </label>
+              </Filters>
             </div>
             <ul className="records">
               {rows.slice(0, limit).map((row) => (

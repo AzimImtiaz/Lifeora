@@ -2,6 +2,7 @@ import { ClipboardList, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConfirmButton } from '../components/Modal'
+import { Filters, FoldCard, RowActions } from '../components/Phone'
 import { Card, EmptyState, Failure } from '../components/ui'
 import { useAction } from '../lib/useAction'
 import type { Plan, PlanItem } from './api'
@@ -25,17 +26,19 @@ export function Plans() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Plan or exercise" />
-        </label>
-        <label>
-          Show
-          <select value={archived ? 'archived' : 'active'} onChange={(event) => setArchived(event.target.value === 'archived')}>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-          </select>
-        </label>
+        <Filters inUse={[search, archived && 'archived']}>
+          <label>
+            Search
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Plan or exercise" />
+          </label>
+          <label>
+            Show
+            <select value={archived ? 'archived' : 'active'} onChange={(event) => setArchived(event.target.value === 'archived')}>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+            </select>
+          </label>
+        </Filters>
         <Link className="button primary push" to="/fitness/plans/new">
           <Plus aria-hidden="true" />
           New plan
@@ -43,7 +46,7 @@ export function Plans() {
       </div>
       <Failure>{failure}</Failure>
       {!archived && (
-        <Card title="Start from a routine">
+        <FoldCard title="Start from a routine" when={data.plans.length > 0}>
           <p className="muted card-line">Fills in common exercises that you can change before saving.</p>
           <div className="actions">
             {Object.entries(TEMPLATES).map(([key, template]) => (
@@ -52,7 +55,7 @@ export function Plans() {
               </Link>
             ))}
           </div>
-        </Card>
+        </FoldCard>
       )}
       {found.length ? (
         <div className="card-grid">
@@ -65,27 +68,33 @@ export function Plans() {
                 ))}
               </ul>
               {plan.notes && <p className="note spaced">{plan.notes}</p>}
-              <div className="actions spaced">
-                {!plan.archived && (
-                  <Link className="button primary" to={`/fitness/log?plan=${plan.id}`} aria-label={`Start ${plan.name}`}>
-                    <Play aria-hidden="true" />
-                    Start
-                  </Link>
-                )}
-                <button className="button" type="button" disabled={busy} aria-label={`${plan.archived ? 'Restore' : 'Archive'} ${plan.name}`} onClick={() => archive(plan)}>
-                  {plan.archived ? 'Restore' : 'Archive'}
-                </button>
-                <ConfirmButton
-                  className="button danger"
-                  label="Delete"
-                  ariaLabel={`Delete ${plan.name}`}
-                  title="Delete plan"
-                  message={`${plan.name} will be deleted. Workouts done with it are kept. This cannot be undone.`}
-                  onConfirm={async () => {
-                    await api.removePlan(plan.id)
-                    refresh()
-                  }}
-                />
+              <div className="spaced">
+                <RowActions
+                  name={plan.name}
+                  main={
+                    !plan.archived && (
+                      <Link className="button primary" to={`/fitness/log?plan=${plan.id}`} aria-label={`Start ${plan.name}`}>
+                        <Play aria-hidden="true" />
+                        Start
+                      </Link>
+                    )
+                  }
+                >
+                  <button className="button" type="button" disabled={busy} aria-label={`${plan.archived ? 'Restore' : 'Archive'} ${plan.name}`} onClick={() => archive(plan)}>
+                    {plan.archived ? 'Restore' : 'Archive'}
+                  </button>
+                  <ConfirmButton
+                    className="button danger"
+                    label="Delete"
+                    ariaLabel={`Delete ${plan.name}`}
+                    title="Delete plan"
+                    message={`${plan.name} will be deleted. Workouts done with it are kept. This cannot be undone.`}
+                    onConfirm={async () => {
+                      await api.removePlan(plan.id)
+                      refresh()
+                    }}
+                  />
+                </RowActions>
               </div>
             </Card>
           ))}

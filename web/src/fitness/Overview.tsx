@@ -1,5 +1,6 @@
 import { Check, Dumbbell, Play } from 'lucide-react'
 import { Link } from 'react-router'
+import { FoldCard } from '../components/Phone'
 import { Card, EmptyState, Figures, Meter } from '../components/ui'
 import { formatDate, formatMinutes, formatNumber, fromKey } from '../lib/format'
 import { daysBetween, rangeOf } from '../lib/period'
@@ -54,6 +55,9 @@ export function FitnessOverview() {
             <Link className="button" to="/fitness/log">
               Log a workout
             </Link>
+            <Link className="button" to="/fitness/body?add=1">
+              Add weight
+            </Link>
             <Link className="button" to="/fitness/plans">
               Plans
             </Link>
@@ -70,7 +74,7 @@ export function FitnessOverview() {
           />
         </Card>
       </div>
-      <Card title="Weekly schedule">
+      <FoldCard title="Weekly schedule">
         <ul className="week-strip">
           {daysBetween(week.from, week.to).map((day) => {
             const names = plansOn(day).map((plan) => plan.name)
@@ -89,9 +93,9 @@ export function FitnessOverview() {
             )
           })}
         </ul>
-      </Card>
+      </FoldCard>
       <div className="columns">
-        <Card title="Goals" aside={<Link to="/fitness/goals">All goals</Link>}>
+        <FoldCard title="Goals" hint={goals.length ? `${goals.length} active` : undefined} aside={<Link to="/fitness/goals">All goals</Link>}>
           {goals.length ? (
             goals.map((goal) => {
               const progress = progressOf(goal, data, today)
@@ -100,8 +104,8 @@ export function FitnessOverview() {
           ) : (
             <p className="muted">No active goals.</p>
           )}
-        </Card>
-        <Card title="Latest personal records">
+        </FoldCard>
+        <FoldCard title="Latest personal records">
           {records.length ? (
             <ul className="records">
               {records.map(({ exercise, row, value, previous }) => (
@@ -121,7 +125,7 @@ export function FitnessOverview() {
           ) : (
             <p className="muted">A record appears when you beat an earlier result.</p>
           )}
-        </Card>
+        </FoldCard>
       </div>
       {data.workouts.length ? (
         <Card title="Recent workouts" aside={<Link to="/fitness/workouts">All workouts</Link>}>

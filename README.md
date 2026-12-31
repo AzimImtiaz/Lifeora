@@ -21,7 +21,7 @@ The pictures show sample data.
 2. Open the file. Android asks once to allow installs from your browser or file manager; allow it, and turn it off again afterwards if you like.
 3. Tap **Install**, then open LIFEORA and create an account.
 
-Google Play is not needed, so there are also no automatic updates: new versions appear on the same page and install over the old one without losing anything. Google Play Protect may show a notice because it does not know the app. Download LIFEORA only from this repository. Each release lists the SHA-256 checksum of its file.
+Google Play is not needed. The app looks for a new version once a day when it is opened and offers the download; you can also check under **Settings > App updates**. A new version installs over the old one without losing anything. (Up to version 1.5.0 the app does not check; get the next version from the page above.) Google Play Protect may show a notice because it does not know the app. Download LIFEORA only from this repository. Each release lists the SHA-256 checksum of its file.
 
 ## Features
 

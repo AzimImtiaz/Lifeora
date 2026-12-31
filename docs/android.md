@@ -37,7 +37,7 @@ A phone refuses to replace a debug version with a release version. Uninstall the
 
 1. Raise `versionCode` by 1 and set `versionName` in `web/android/app/build.gradle`.
 2. Build the release and try it on a phone.
-3. Create a release on GitHub with the tag `v` plus the version, and attach the APK with its SHA-256 checksum. Never attach the key.
+3. Create a release on GitHub with the tag `v` plus the version, and attach the APK with its SHA-256 checksum. Never attach the key. The update check in the app needs exactly this: a tag such as `v1.6.0`, a file named `LIFEORA-release.apk`, and a release that is neither a draft nor a pre-release.
 
 ## Sign-in emails
 

@@ -25,6 +25,7 @@ import { useRemote } from '../lib/useRemote'
 import { readLock } from '../lock/settings'
 import { readReminders } from '../reminders/settings'
 import { SectionOrder } from './SectionOrder'
+import { UpdateCard } from '../updates/UpdateCard'
 import { OPTIONAL, showSection, useSections, type OptionalSection } from '../sections'
 
 const THEMES = { dark: 'Dark', light: 'Light', system: 'Match device' }
@@ -182,6 +183,7 @@ export function Settings() {
             {!hasData && <p className="muted">There is nothing to back up yet.</p>}
           </Card>
         )}
+        <UpdateCard />
       </div>
       <footer className="brand-footer">
         <Wordmark />

@@ -66,7 +66,7 @@ function contentPolicy(supabaseUrl: string | undefined): Plugin {
           'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
           'img-src': ["'self'", 'data:', 'blob:'],
           'font-src': ["'self'", 'data:'],
-          'connect-src': ["'self'", server, 'https://www.googleapis.com', 'https://accounts.google.com/gsi/'],
+          'connect-src': ["'self'", server, 'https://www.googleapis.com', 'https://accounts.google.com/gsi/', 'https://api.github.com/repos/AzimImtiaz/Lifeora/'],
           'frame-src': ['https://accounts.google.com/gsi/'],
           'object-src': ["'none'"],
           'base-uri': ["'self'"],
@@ -85,7 +85,9 @@ export default defineConfig(({ mode }) => {
   // Stops the build if a secret key was put where the public one belongs.
   const env = loadEnv(mode, import.meta.dirname, 'VITE_SUPABASE_')
   readSupabaseConfig(env)
+  const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')) as { version: string }
   return {
+    define: { __APP_VERSION__: JSON.stringify(version) },
     worker: { format: 'es' },
     // Loads its own parts beside itself.
     optimizeDeps: { exclude: ['@electric-sql/pglite'] },

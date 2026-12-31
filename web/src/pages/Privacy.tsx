@@ -16,7 +16,7 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
 export function Privacy() {
   return (
     <>
-      <PageHeader title="Privacy policy" summary="In effect from 28 December 2026." />
+      <PageHeader title="Privacy policy" summary="In effect from 31 December 2026." />
       <div className="settings">
         <Part title="In short">
           <p>LIFEORA keeps what you write so that you can use it on your devices. It shows no ads, contains no analytics or tracking, and LIFEORA does not sell your data or use it for anything else.</p>
@@ -40,6 +40,7 @@ export function Privacy() {
           <p>The Android app also keeps a copy of all your entries, and of your newest pictures and files up to 200 MB, so that every page works without a connection. The copy is encrypted with a key that the phone lets LIFEORA use but not read out. It protects against other apps, not against somebody who can open LIFEORA on your unlocked phone; the app lock is for that. Signing out removes the copy. Changes that have not reached your account stay on the phone, encrypted, until you sign in again. You can turn the copy off under Settings, Without a connection.</p>
           <p>Without that copy, entries you add without a connection are kept on your device, without encryption, until they reach your account. They stay there after signing out, so that they are not lost, and are sent only when you sign in again. You can remove them under Without a connection.</p>
           <p>App lock uses the fingerprint check of your phone. The phone tells LIFEORA only whether it matched; LIFEORA never sees or stores your fingerprint. The daily reminder is planned on your phone, shows numbers only and is not sent over the internet.</p>
+          <p>Once a day, when you open it, the Android app asks GitHub for the number of the newest version. Nothing you entered goes along, but GitHub sees your internet address, as with every page you visit. You can turn this off under Settings, App updates.</p>
         </Part>
         <Part title="AI">
           <p>AI works for accounts chosen for a test, and for everyone who enters a key of their own from an AI company. Nothing goes to an AI service unless you write a message to the AI Assistant and send it. Your name and email address are not added to it. Your open tasks and study plans go along only with a message for which you tick that, and you can read them before you send it. This is offered only with services that do not train on them.</p>

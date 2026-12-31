@@ -2661,4 +2661,32 @@ input[readonly] {
   .records li:has(> .actions.folded) > .tag.normal {
     display: none;
   }
+  /* With nothing else beside it, the small button sits in the corner instead of on a line of its own. */
+  .card:has(> .spaced > .actions.folded),
+  .page-header:has(> .actions.folded) {
+    position: relative;
+  }
+  .card > .spaced > .actions.folded,
+  .page-header > .actions.folded {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+  }
+  .page-header > .actions.folded {
+    top: 0;
+    right: 0;
+  }
+  .card:has(> .spaced > .actions.folded) > .card-head,
+  .page-header:has(> .actions.folded) > div:first-of-type {
+    padding-right: 48px;
+  }
+}
+
+/* A newer version is ready. */
+.alert.update {
+  margin-bottom: 16px;
+}
+.alert.update a {
+  padding: 10px 0;
 }

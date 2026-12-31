@@ -3,9 +3,9 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { PeriodNav } from '../components/PeriodNav'
+import { FoldCard, RowActions } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
-import { Card } from '../components/ui'
 import { formatDate } from '../lib/format'
 import { daysBetween, rangeOf } from '../lib/period'
 import { useRemote } from '../lib/useRemote'
@@ -56,8 +56,10 @@ export function MealPlanner() {
               const rows = planned.filter((row) => row.planned_on === date)
               const title = formatDate(date, { weekday: 'long', day: 'numeric', month: 'short' })
               return (
-                <Card
+                <FoldCard
                   key={date}
+                  when={view === 'week' && date < today}
+                  hint={rows.length ? `${rows.filter((row) => row.eaten_id).length} of ${rows.length} eaten` : 'Nothing planned'}
                   title={date === today ? `${title}, today` : title}
                   aside={
                     <ModalButton className="small-button" label={plusLabel('Add')} ariaLabel={`Plan a meal for ${title}`} title="Plan a meal">
@@ -84,7 +86,7 @@ export function MealPlanner() {
                   ) : (
                     <p className="muted">Nothing planned.</p>
                   )}
-                </Card>
+                </FoldCard>
               )
             })}
           </div>
@@ -100,8 +102,9 @@ function PlannerRow({ planned, canEat, onChanged }: { planned: Planned; canEat: 
   return (
     <li>
       <PortionText row={planned} before={mealName(planned.meal_type)} />
-      <div className="actions">
-        {planned.eaten_id ? (
+      <RowActions
+        name={name}
+        main={planned.eaten_id ? (
           <span className="eaten">
             <Check aria-hidden="true" />
             Eaten
@@ -109,6 +112,7 @@ function PlannerRow({ planned, canEat, onChanged }: { planned: Planned; canEat: 
         ) : (
           canEat && <EatButton planned={planned} onEaten={onChanged} />
         )}
+      >
         <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${name}`} title="Edit planned meal">
           {(close) => (
             <PlannedForm
@@ -133,7 +137,7 @@ function PlannerRow({ planned, canEat, onChanged }: { planned: Planned; canEat: 
             onChanged()
           }}
         />
-      </div>
+      </RowActions>
     </li>
   )
 }
