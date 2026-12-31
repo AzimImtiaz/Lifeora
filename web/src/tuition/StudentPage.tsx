@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useCallback } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
@@ -201,7 +202,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
                       <strong>{name}</strong>
                       <span>{schedule.minutes} minutes</span>
                     </div>
-                    <div className="actions">
+                    <RowActions name={name}>
                       <ModalButton className="small-button" label="Edit" ariaLabel={`Edit class: ${name}`} title="Edit weekly class">
                         {(close) => <ScheduleForm schedule={schedule} onSave={(input) => done(api.updateSchedule(schedule.id, input), close)} />}
                       </ModalButton>
@@ -213,7 +214,7 @@ function Profile({ student, schedules, attendance, dues, payments, count, onChan
                         message={`${name} will no longer be scheduled. Attendance already taken is kept.`}
                         onConfirm={() => done(api.removeSchedule(schedule.id))}
                       />
-                    </div>
+                    </RowActions>
                   </li>
                 )
               })}

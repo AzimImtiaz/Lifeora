@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/context'
-import { Card } from '../components/ui'
+import { FoldCard } from '../components/Phone'
 import { moveSection, resetOrder, SECTIONS, useOrder, type SectionName } from '../sections'
 
 const IN_ACCOUNT: SectionName[] = ['planner', 'tuition', 'trackers']
@@ -19,7 +19,7 @@ export function SectionOrder() {
     requestAnimationFrame(() => (button.disabled ? button.parentElement?.querySelector<HTMLButtonElement>('button:enabled') : button)?.focus())
   }
   return (
-    <Card title="Order of sections">
+    <FoldCard title="Order of sections">
       <p className="muted card-line">Used for the menu and the dashboard. On a phone the first three are also at the bottom of the screen.</p>
       <ol className="records section-order">
         {sections.map((name, index) => (
@@ -46,6 +46,6 @@ export function SectionOrder() {
           Back to the usual order
         </button>
       )}
-    </Card>
+    </FoldCard>
   )
 }

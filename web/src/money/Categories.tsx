@@ -1,5 +1,6 @@
 import { Plus, Tags } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
@@ -98,7 +99,7 @@ function CategoryList({ categories, done }: { categories: Category[]; done: (wor
             <strong>{category.name}</strong>
             {category.archived && <span>Archived, not offered for new entries</span>}
           </div>
-          <div className="actions">
+          <RowActions name={category.name}>
             <ModalButton className="small-button" label="Rename" ariaLabel={`Rename: ${category.name}`} title="Rename category">
               {(close) => <CategoryForm category={category} onSave={({ name }) => done(api.updateCategory(category.id, { name }), close)} />}
             </ModalButton>
@@ -118,7 +119,7 @@ function CategoryList({ categories, done }: { categories: Category[]; done: (wor
               message={`${category.name} and its budgets will be deleted. Entries that use it are kept without a category. To keep it on them, archive it instead.`}
               onConfirm={() => done(api.removeCategory(category.id))}
             />
-          </div>
+          </RowActions>
         </li>
       ))}
     </ul>

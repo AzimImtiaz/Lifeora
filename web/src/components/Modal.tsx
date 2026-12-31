@@ -25,8 +25,8 @@ export function Modal({ title, onClose, locked = false, children }: { title: str
 }
 
 /** A button that opens a dialog. The content gets a function that closes it. */
-export function ModalButton({ label, title, className = 'button', ariaLabel, children }: { label: ReactNode; title: string; className?: string; ariaLabel?: string; children: (close: () => void) => ReactNode }) {
-  const [open, setOpen] = useState(false)
+export function ModalButton({ label, title, className = 'button', ariaLabel, startOpen = false, children }: { label: ReactNode; title: string; className?: string; ariaLabel?: string; startOpen?: boolean; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(startOpen)
   const close = () => setOpen(false)
   return (
     <>

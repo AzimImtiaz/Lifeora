@@ -1,5 +1,6 @@
 import { Plus, Repeat } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { RowActions } from '../components/Phone'
 import { Field, Form, Select } from '../components/form'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
@@ -74,21 +75,25 @@ export function Recurring() {
                           <span>{[`${item.type === 'income' ? 'Income' : 'Expense'}, ${amount}`, BILLING[item.billing_period], categories.find((category) => category.id === item.category_id)?.name].filter(Boolean).join(' · ')}</span>
                           {item.active && due && <span className={due < today ? 'status-text late' : 'status-text'}>{dueLabel(due, today)}</span>}
                         </div>
-                        <div className="actions">
-                          {item.active && due && (
-                            <ModalButton className="small-button" label={item.type === 'income' ? 'Received' : 'Paid'} ariaLabel={`Record ${item.name}`} title={`Record ${item.name}`}>
-                              {(close) => (
-                                <Form submitLabel="Add to transactions" validate={(v) => ({ paid_on: v.paid_on ? undefined : 'Choose the date.' })} onSubmit={(v) => attempt(() => done(api.recordRecurring(item.id, due, v.paid_on ?? ''), close))}>
-                                  {(errors) => (
-                                    <>
-                                      <p>{`Adds ${amount} to your ${item.type === 'income' ? 'income' : 'expenses'} for the payment due on ${formatDate(due)}, and moves on to the next one.`}</p>
-                                      <Field label="Date" name="paid_on" type="date" defaultValue={due < today ? due : today} error={errors.paid_on} />
-                                    </>
-                                  )}
-                                </Form>
-                              )}
-                            </ModalButton>
-                          )}
+                        <RowActions
+                          name={item.name}
+                          main={
+                            item.active && due && (
+                              <ModalButton className="small-button" label={item.type === 'income' ? 'Received' : 'Paid'} ariaLabel={`Record ${item.name}`} title={`Record ${item.name}`}>
+                                {(close) => (
+                                  <Form submitLabel="Add to transactions" validate={(v) => ({ paid_on: v.paid_on ? undefined : 'Choose the date.' })} onSubmit={(v) => attempt(() => done(api.recordRecurring(item.id, due, v.paid_on ?? ''), close))}>
+                                    {(errors) => (
+                                      <>
+                                        <p>{`Adds ${amount} to your ${item.type === 'income' ? 'income' : 'expenses'} for the payment due on ${formatDate(due)}, and moves on to the next one.`}</p>
+                                        <Field label="Date" name="paid_on" type="date" defaultValue={due < today ? due : today} error={errors.paid_on} />
+                                      </>
+                                    )}
+                                  </Form>
+                                )}
+                              </ModalButton>
+                            )
+                          }
+                        >
                           <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${item.name}`} title="Edit recurring entry">
                             {(close) => <RecurringForm item={item} categories={categories} currency={item.currency} today={today} onSave={(input) => done(api.updateRecurring(item.id, input), close)} />}
                           </ModalButton>
@@ -108,7 +113,7 @@ export function Recurring() {
                             message={`${item.name} will be deleted. Transactions already recorded are kept.`}
                             onConfirm={() => done(api.removeRecurring(item.id))}
                           />
-                        </div>
+                        </RowActions>
                       </li>
                     )
                   })}

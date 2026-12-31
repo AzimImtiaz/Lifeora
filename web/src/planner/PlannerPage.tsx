@@ -3,6 +3,7 @@ import { Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/context'
+import { FoldCard, RowActions } from '../components/Phone'
 import { Field, Form } from '../components/form'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { PeriodNav } from '../components/PeriodNav'
@@ -156,7 +157,7 @@ function Goals({ api, view, range, goals, left, refresh }: { api: PlannerApi; vi
                 <div>
                   <strong>{goal.title}</strong>
                 </div>
-                <div className="actions">
+                <RowActions name={goal.title}>
                   <ModalButton className="icon-button" title="Edit goal" ariaLabel={`Edit goal: ${goal.title}`} label={<Pencil aria-hidden="true" />}>
                     {(close) => (
                       <GoalForm
@@ -180,7 +181,7 @@ function Goals({ api, view, range, goals, left, refresh }: { api: PlannerApi; vi
                       refresh()
                     }}
                   />
-                </div>
+                </RowActions>
               </li>
             ))}
           </ul>
@@ -214,8 +215,10 @@ function Days({ api, range, items, today, refresh }: { api: PlannerApi; range: R
           const name = formatDate(day, { weekday: 'long', day: 'numeric', month: 'long' })
           const own = items.filter((item) => item.day === day)
           return (
-            <Card
+            <FoldCard
               key={day}
+              when={day < today && range.to >= today}
+              hint={own.length ? `${own.filter((item) => item.done).length} of ${own.length} done` : 'Nothing planned'}
               title={name}
               className={day === today ? 'current' : ''}
               aside={
@@ -252,7 +255,7 @@ function Days({ api, range, items, today, refresh }: { api: PlannerApi; range: R
               ) : (
                 <p className="muted">Nothing planned</p>
               )}
-            </Card>
+            </FoldCard>
           )
         })}
       </div>

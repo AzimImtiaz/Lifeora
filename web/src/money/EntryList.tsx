@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { PAYMENT_METHODS } from '../lib/amounts'
 import { formatDate, formatMoney } from '../lib/format'
@@ -8,12 +9,13 @@ import type { Category, Entry } from './api'
 import { EntryForm } from './forms'
 import { useMoney } from './MoneyLayout'
 
-export function AddEntryButton({ categories, currency, onChange }: { categories: Category[]; currency: string; onChange: () => void }) {
+export function AddEntryButton({ categories, currency, startOpen, onChange }: { categories: Category[]; currency: string; startOpen?: boolean; onChange: () => void }) {
   const { api, refreshAlerts } = useMoney()
   const today = useToday()
   return (
     <ModalButton
       className="button primary push"
+      startOpen={startOpen}
       title="Add entry"
       label={
         <>
@@ -70,7 +72,7 @@ export function EntryList({ entries, categories, onChange }: { entries: Entry[];
                 From Tuition
               </Link>
             ) : (
-              <div className="actions">
+              <RowActions name={name}>
                 <ModalButton className="small-button" label="Edit" ariaLabel={`Edit: ${name}`} title="Edit entry">
                   {(close) => (
                     <EntryForm
@@ -97,7 +99,7 @@ export function EntryList({ entries, categories, onChange }: { entries: Entry[];
                     changed()
                   }}
                 />
-              </div>
+              </RowActions>
             )}
           </li>
         )

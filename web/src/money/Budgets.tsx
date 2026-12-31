@@ -1,5 +1,6 @@
 import { Plus, Target } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState, Meter } from '../components/ui'
@@ -85,7 +86,7 @@ export function Budgets() {
                           />
                           <span className={budget.spent > budget.amount ? 'status-text late' : 'status-text'}>{statusOf(budget)}</span>
                         </div>
-                        <div className="actions">
+                        <RowActions name={name}>
                           <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${period} budget: ${name}`} title="Edit budget">
                             {(close) => <BudgetForm budget={budget} categories={categories} currency={budget.currency} onSave={(input) => done(api.updateBudget(budget.id, input), close)} />}
                           </ModalButton>
@@ -97,7 +98,7 @@ export function Budgets() {
                             message={`The ${period} budget for ${budget.category_name ?? 'all spending'} will be deleted. Your entries are kept.`}
                             onConfirm={() => done(api.removeBudget(budget.id))}
                           />
-                        </div>
+                        </RowActions>
                       </li>
                     )
                   })}

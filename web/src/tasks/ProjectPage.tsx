@@ -1,5 +1,6 @@
 import { ArrowLeft, Check } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { Loading } from '../components/RemoteView'
 import { Card, EmptyState, Meter } from '../components/ui'
@@ -143,7 +144,7 @@ function Details({ project }: { project: Project }) {
                     <strong>{item.title}</strong>
                     <span className={overdue ? 'status-text late' : 'status-text'}>{item.due_on ? `${overdue ? 'Overdue, was due' : 'Due'} ${formatDate(item.due_on)}` : 'No due date'}</span>
                   </div>
-                  <div className="actions">
+                  <RowActions name={item.title}>
                     <ModalButton className="small-button" label="Edit" ariaLabel={`Edit milestone: ${item.title}`} title="Edit milestone">
                       {(close) => (
                         <MilestoneForm
@@ -167,7 +168,7 @@ function Details({ project }: { project: Project }) {
                         refresh()
                       }}
                     />
-                  </div>
+                  </RowActions>
                 </li>
               )
             })}

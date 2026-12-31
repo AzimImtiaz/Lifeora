@@ -16,6 +16,10 @@ They are off until they are turned on in Settings, "More sections". A section th
 
 Settings, "Order of sections", moves each section up or down. The menu and the cards of the dashboard follow that order, and the first three are in the bar at the bottom of a phone. It is kept on the device.
 
+## On a phone
+
+Below 600 pixels each page starts with what is used every day (`src/components/Phone.tsx`). Search and filters are behind one button, the buttons of a line behind another, and the cards that are needed less often show only their title until they are opened. The dashboard has links that add a task or an expense, tick classes or open the timer. A wider screen shows everything at once.
+
 ## Icon on the home screen
 
 On Android the ring of the icon takes the accent color chosen under Personalization. There is one icon for each of the seven colors, and a custom color gets the nearest one. Android changes it when the app is left (`IconPlugin.java`), and some home screens need a few seconds. The start logo (Android 12 and later) and the opening screen take the same color from the next start on.

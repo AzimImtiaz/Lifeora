@@ -1,5 +1,6 @@
 import { Camera, Download, Plus, Ruler } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { RowActions } from '../components/Phone'
 import { LineChart } from '../components/LineChart'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
@@ -128,7 +129,7 @@ export function Body() {
                     <span>{listOf(row)}</span>
                     {row.notes && <span>{row.notes}</span>}
                   </div>
-                  <div className="actions">
+                  <RowActions name={formatDate(row.measured_on)}>
                     <ModalButton className="small-button" label="Edit" ariaLabel={`Edit measurements of ${formatDate(row.measured_on)}`} title="Edit measurements">
                       {(close) => (
                         <MeasurementForm
@@ -153,7 +154,7 @@ export function Body() {
                         refresh()
                       }}
                     />
-                  </div>
+                  </RowActions>
                 </li>
               ))}
             </ul>

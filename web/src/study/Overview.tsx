@@ -50,6 +50,9 @@ export function StudyOverview() {
         }
         return (
           <div className="stack">
+            <Card title="Today's plan" aside={<AddPlanButton className="small-button" day={today} onChange={remote.reload} />}>
+              {plans.length ? <PlanList plans={plans} onChange={remote.reload} /> : <p className="muted">Nothing planned for today.</p>}
+            </Card>
             <Card title="Study time" aside={!timer && <Link to="/study/timer">Start timer</Link>}>
               <dl className="summary compact">
                 <div>
@@ -69,9 +72,6 @@ export function StudyOverview() {
                   <dd>{`${current} ${current === 1 ? 'day' : 'days'}`}</dd>
                 </div>
               </dl>
-            </Card>
-            <Card title="Today's plan" aside={<AddPlanButton className="small-button" day={today} onChange={remote.reload} />}>
-              {plans.length ? <PlanList plans={plans} onChange={remote.reload} /> : <p className="muted">Nothing planned for today.</p>}
             </Card>
             <div className="columns">
               <Card title="Upcoming exams" aside={<Link to="/study/exams">All exams</Link>}>

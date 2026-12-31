@@ -3,6 +3,7 @@ import { Archive, Check } from 'lucide-react'
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { backupDue, readReminder } from '../backup/reminder'
+import { FoldCard, usePhone } from '../components/Phone'
 import { Loading, RemoteView } from '../components/RemoteView'
 import { Card, Failure, Figures, Meter, PageHeader, RecordList } from '../components/ui'
 import { useClassicData } from '../data/useClassicData'
@@ -151,10 +152,12 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
   // Lists that combine modules say so when a part is missing.
   const state = remotes.some((remote) => !remote.data && !remote.error) ? 'loading' : remotes.some((remote) => !remote.data) ? 'incomplete' : 'ready'
   const refreshing = [...remotes, days].some((remote) => remote.savedAt !== undefined && remote.pending)
+  /** On a phone the first three are open, the same ones as in the bar below. */
+  const isFolded = (name: SectionName) => order.indexOf(name) >= 3
   /** One card for each section, in the order chosen in the settings. Bills belong to money. */
   const cards: Partial<Record<SectionName, ReactNode>> = {
     tasks: (
-      <Section title="Tasks" to="/tasks" remote={tasks}>
+      <Section title="Tasks" to="/tasks" remote={tasks} fold={isFolded('tasks')}>
         {(data) => (
           <TasksCard
             data={data}
@@ -170,37 +173,37 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
       </Section>
     ),
     study: (
-      <Section title="Study" to="/study" remote={study}>
+      <Section title="Study" to="/study" remote={study} fold={isFolded('study')}>
         {(data) => <StudyCard data={data} today={today} weekStartsOn={data.library.weekStartsOn} />}
       </Section>
     ),
     money: (
       <>
-        <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money}>
+        <Section title={`Money in ${formatDate(today, { month: 'long' })}`} to="/money" name="Money" remote={money} fold={isFolded('money')}>
           {(data) => <MoneyCard data={data} currency={currency} />}
         </Section>
-        <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills}>
+        <Section title="Bills and debts" to="/money/recurring" name="Bills" remote={bills} fold>
           {(data) => <BillsCard data={data} today={today} currency={currency} />}
         </Section>
       </>
     ),
     fitness: (
-      <Section title="Fitness" to="/fitness" remote={fitness}>
+      <Section title="Fitness" to="/fitness" remote={fitness} fold={isFolded('fitness')}>
         {(data) => <FitnessCard data={data} />}
       </Section>
     ),
     food: (
-      <Section title="Food and water" to="/food" name="Food" remote={food}>
+      <Section title="Food and water" to="/food" name="Food" remote={food} fold={isFolded('food')}>
         {(data) => <FoodCard data={data} />}
       </Section>
     ),
     tuition: (
-      <Section title="Tuition" to="/tuition" remote={tuition}>
+      <Section title="Tuition" to="/tuition" remote={tuition} fold={isFolded('tuition')}>
         {(data) => <TuitionCard data={data} today={today} currency={currency} />}
       </Section>
     ),
     trackers: (
-      <Section title="Trackers" to="/trackers" remote={trackers}>
+      <Section title="Trackers" to="/trackers" remote={trackers} fold={isFolded('trackers')}>
         {(data) => <TrackersCard data={data} today={today} />}
       </Section>
     ),
@@ -210,18 +213,19 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
       {refreshing && <div className="progress-line" role="status" aria-label="Checking for newer entries" />}
       <div className="dashboard">
         {state === 'ready' && !refreshing && isNew(modules) && <GettingStarted />}
+        <QuickLinks tuition={Boolean(tuition.data?.students.length)} />
         <Card title="Today" className="wide">
           <Agenda modules={modules} today={today} state={state} />
         </Card>
         {order.map((name) => (
           <Fragment key={name}>{cards[name]}</Fragment>
         ))}
-        <Card title="Recent activity" className="wide activity">
+        <FoldCard title="Recent activity" className="wide activity">
           <Activity modules={modules} state={state} />
-        </Card>
-        <Card title="Last 7 days" className="full">
+        </FoldCard>
+        <FoldCard title="Last 7 days" className="full">
           <RemoteView remote={days}>{(data) => <WeekTable data={data} days={daysBetween(first, today)} today={today} />}</RemoteView>
-        </Card>
+        </FoldCard>
       </div>
     </>
   )
@@ -239,11 +243,11 @@ const after = <T,>(profile: Remote<Profile>, remote: Remote<T>): Remote<T> => {
 }
 
 /** A card for one module, with its own loading and error state. */
-function Section<T>({ title, to, name = title, remote, children }: { title: string; to: string; name?: string; remote: Remote<T>; children: (data: T) => ReactNode }) {
+function Section<T>({ title, to, name = title, remote, fold = false, children }: { title: string; to: string; name?: string; remote: Remote<T>; fold?: boolean; children: (data: T) => ReactNode }) {
   return (
-    <Card title={title} aside={<Link to={to}>{`View ${name.toLowerCase()}`}</Link>}>
+    <FoldCard when={fold} title={title} aside={<Link to={to}>{`View ${name.toLowerCase()}`}</Link>}>
       <RemoteView remote={remote}>{children}</RemoteView>
-    </Card>
+    </FoldCard>
   )
 }
 
@@ -279,14 +283,43 @@ function GettingStarted() {
 type State = 'ready' | 'loading' | 'incomplete'
 const Incomplete = () => <p className="muted spaced">Some modules could not be loaded, so this list may be incomplete.</p>
 
+/** How many lines of today a phone shows at first. */
+const AGENDA = 5
+
+/** What is added most, one tap away on a phone. */
+function QuickLinks({ tuition }: { tuition: boolean }) {
+  if (!usePhone()) return null
+  return (
+    <nav className="quick-links" aria-label="Quick actions">
+      {tuition && (
+        <Link className="button" to="/tuition/attendance">
+          Tick classes
+        </Link>
+      )}
+      <Link className="button" to="/money?add=1">
+        Add expense
+      </Link>
+      <Link className="button" to="/tasks?add=1">
+        Add task
+      </Link>
+      <Link className="button" to="/study/timer">
+        Study timer
+      </Link>
+    </nav>
+  )
+}
+
 function Agenda({ modules, today, state }: { modules: Modules; today: string; state: State }) {
+  const phone = usePhone()
+  const [all, setAll] = useState(false)
   const items = agendaOf(modules, today)
+  const short = phone && !all && items.length > AGENDA + 1
   if (state === 'loading' && !items.length) return <Loading />
   return (
     <>
       {items.length > 0 && (
         <ul className="records">
-          {items.map(({ id, icon: Icon, title, detail, to, time, done }) => (
+          {(short ? items.slice(0, AGENDA) : items).map(({ id, icon: Icon, title, detail, to, time, done }) => (
             <li key={id}>
               <Icon aria-hidden="true" />
               <div>
@@ -307,6 +340,11 @@ function Agenda({ modules, today, state }: { modules: Modules; today: string; st
             </li>
           ))}
         </ul>
+      )}
+      {short && (
+        <button className="button spaced" type="button" onClick={() => setAll(true)}>
+          {`Show all ${items.length}`}
+        </button>
       )}
       {state === 'loading' && (
         <p className="muted spaced" role="status">

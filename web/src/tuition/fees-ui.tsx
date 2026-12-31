@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { formatDate, formatMoney } from '../lib/format'
 import type { Due, Payment, Student } from './api'
@@ -117,7 +118,7 @@ export function PaymentList({ payments, byId, today, onChange, single }: ListPro
               <span>{[!single && date, payment.payment_method && PAYMENT_METHODS[payment.payment_method], payment.notes].filter(Boolean).join(' · ')}</span>
             </div>
             <span className="amount">{formatMoney(payment.amount, student.currency)}</span>
-            <div className="actions">
+            <RowActions name={name}>
               <ModalButton className="small-button" label="Edit" ariaLabel={`Edit payment: ${name}`} title={`Payment from ${student.name}`}>
                 {(close) => (
                   <PaymentForm
@@ -143,7 +144,7 @@ export function PaymentList({ payments, byId, today, onChange, single }: ListPro
                   onChange()
                 }}
               />
-            </div>
+            </RowActions>
           </li>
         )
       })}

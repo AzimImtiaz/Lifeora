@@ -1,6 +1,7 @@
 import { Download, Dumbbell, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Filters } from '../components/Phone'
 import { Card, EmptyState, Failure } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
 import { useAction } from '../lib/useAction'
@@ -66,51 +67,51 @@ export function Workouts() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={filters.search} onChange={set('search')} placeholder="Name, exercise or notes" />
-        </label>
-        <label>
-          Plan
-          <select value={filters.plan} onChange={set('plan')}>
-            <option value="">All</option>
-            {data.plans.map((plan) => (
-              <option key={plan.id} value={plan.id}>
-                {plan.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Exercise
-          <select value={filters.exercise} onChange={set('exercise')}>
-            <option value="">All</option>
-            {data.exercises.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={filters.from} onChange={set('from')} />
-        </label>
-        <label>
-          To
-          <input type="date" value={filters.to} onChange={set('to')} />
-        </label>
-        {filtered && (
-          <button className="button" type="button" onClick={() => setFilters(NONE)}>
-            Clear filters
+        <Filters inUse={Object.values(filters)}>
+          <label>
+            Search
+            <input type="search" value={filters.search} onChange={set('search')} placeholder="Name, exercise or notes" />
+          </label>
+          <label>
+            Plan
+            <select value={filters.plan} onChange={set('plan')}>
+              <option value="">All</option>
+              {data.plans.map((plan) => (
+                <option key={plan.id} value={plan.id}>
+                  {plan.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Exercise
+            <select value={filters.exercise} onChange={set('exercise')}>
+              <option value="">All</option>
+              {data.exercises.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" value={filters.from} onChange={set('from')} />
+          </label>
+          <label>
+            To
+            <input type="date" value={filters.to} onChange={set('to')} />
+          </label>
+          {filtered && (
+            <button className="button" type="button" onClick={() => setFilters(NONE)}>
+              Clear filters
+            </button>
+          )}
+          <button className="button" type="button" disabled={busy || !found.length} onClick={exportCsv}>
+            <Download aria-hidden="true" />
+            Export CSV
           </button>
-        )}
-      </div>
-      <div className="toolbar">
-        <button className="button" type="button" disabled={busy || !found.length} onClick={exportCsv}>
-          <Download aria-hidden="true" />
-          Export CSV
-        </button>
+        </Filters>
         <Link className="button primary push" to="/fitness/log">
           <Plus aria-hidden="true" />
           Log a workout

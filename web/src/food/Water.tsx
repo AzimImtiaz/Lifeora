@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { RowActions } from '../components/Phone'
 import { BarChart } from '../components/BarChart'
 import { Field, Form } from '../components/form'
 import { ConfirmButton, ModalButton } from '../components/Modal'
@@ -70,7 +71,7 @@ export function Water() {
                             <strong>{formatWater(log.amount_ml)}</strong>
                             <span>{log.drunk_at?.slice(0, 5) ?? 'No time'}</span>
                           </div>
-                          <div className="actions">
+                          <RowActions name={formatWater(log.amount_ml)}>
                             <ModalButton className="small-button" label="Edit" ariaLabel={`Edit ${formatWater(log.amount_ml)}`} title="Edit water">
                               {(close) => (
                                 <WaterForm
@@ -96,7 +97,7 @@ export function Water() {
                                 remote.reload()
                               }}
                             />
-                          </div>
+                          </RowActions>
                         </li>
                       ))}
                     </ul>

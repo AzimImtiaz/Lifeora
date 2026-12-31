@@ -1,5 +1,6 @@
 import { Star, Utensils } from 'lucide-react'
 import { useState } from 'react'
+import { Filters, RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { Card, EmptyState, Failure } from '../components/ui'
 import { useAction } from '../lib/useAction'
@@ -25,27 +26,29 @@ export function Foods() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={filters.search} onChange={set('search')} placeholder="Name or notes" />
-        </label>
-        <label>
-          Category
-          <select value={filters.category} onChange={set('category')}>
-            <option value="">All</option>
-            {categories.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Show
-          <select value={filters.show} onChange={set('show')}>
-            <option value="">All foods</option>
-            <option value="favorites">Favorites</option>
-            <option value="estimates">Estimates</option>
-          </select>
-        </label>
+        <Filters inUse={Object.values(filters)}>
+          <label>
+            Search
+            <input type="search" value={filters.search} onChange={set('search')} placeholder="Name or notes" />
+          </label>
+          <label>
+            Category
+            <select value={filters.category} onChange={set('category')}>
+              <option value="">All</option>
+              {categories.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Show
+            <select value={filters.show} onChange={set('show')}>
+              <option value="">All foods</option>
+              <option value="favorites">Favorites</option>
+              <option value="estimates">Estimates</option>
+            </select>
+          </label>
+        </Filters>
         <div className="push">
           <ModalButton className="button primary" label={plusLabel('Add a food')} title="Add a food">
             {(close) => (
@@ -67,7 +70,7 @@ export function Foods() {
             {found.slice(0, limit).map((food) => (
               <li key={food.id}>
                 <PortionText row={{ ...food, food_id: food.id, meal_type: null, quantity: 1 }} before={food.category ?? ''} />
-                <div className="actions">
+                <RowActions name={food.name}>
                   <button
                     className={food.favorite ? 'icon-button star on' : 'icon-button star'}
                     type="button"
@@ -106,7 +109,7 @@ export function Foods() {
                       refresh()
                     }}
                   />
-                </div>
+                </RowActions>
               </li>
             ))}
           </ul>

@@ -1,13 +1,14 @@
 import { Download, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Filters } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
 import { PAYMENT_METHODS } from '../lib/amounts'
 import { downloadFile, toCsv } from '../lib/csv'
 import { useRemote, userMessage } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
-import type { Category, Filters, Settings } from './api'
+import type { Category, Filters as EntryFilters, Settings } from './api'
 import { AddEntryButton, EntryList } from './EntryList'
 import { useMoney } from './MoneyLayout'
 
@@ -108,42 +109,42 @@ function History({ settings, categories }: { settings: Settings; categories: Cat
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Note, category or amount" />
-        </label>
-        {select('Type', 'type', [
-          ['expense', 'Expenses'],
-          ['income', 'Income'],
-        ])}
-        {select('Category', 'category', [['none', 'No category'], ...categories.map((c): [string, string] => [c.id, c.type === 'income' ? `${c.name} (income)` : c.name])])}
-        {select('Payment method', 'method', Object.entries(PAYMENT_METHODS))}
-        <label>
-          From
-          <input type="date" value={params.get('from') ?? ''} onChange={(event) => set('from', event.target.value)} />
-        </label>
-        <label>
-          To
-          <input type="date" value={params.get('to') ?? ''} onChange={(event) => set('to', event.target.value)} />
-        </label>
-        {filtered && (
-          <button
-            className="button"
-            type="button"
-            onClick={() => {
-              setTyped('')
-              setParams({}, { replace: true })
-            }}
-          >
-            Clear filters
+        <Filters inUse={FILTERS.map((name) => params.get(name))}>
+          <label>
+            Search
+            <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Note, category or amount" />
+          </label>
+          {select('Type', 'type', [
+            ['expense', 'Expenses'],
+            ['income', 'Income'],
+          ])}
+          {select('Category', 'category', [['none', 'No category'], ...categories.map((c): [string, string] => [c.id, c.type === 'income' ? `${c.name} (income)` : c.name])])}
+          {select('Payment method', 'method', Object.entries(PAYMENT_METHODS))}
+          <label>
+            From
+            <input type="date" value={params.get('from') ?? ''} onChange={(event) => set('from', event.target.value)} />
+          </label>
+          <label>
+            To
+            <input type="date" value={params.get('to') ?? ''} onChange={(event) => set('to', event.target.value)} />
+          </label>
+          {filtered && (
+            <button
+              className="button"
+              type="button"
+              onClick={() => {
+                setTyped('')
+                setParams({}, { replace: true })
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+          <button className="button" type="button" onClick={exportCsv} disabled={exporting || !remote.data?.entries.length}>
+            <Download aria-hidden="true" />
+            Export CSV
           </button>
-        )}
-      </div>
-      <div className="toolbar">
-        <button className="button" type="button" onClick={exportCsv} disabled={exporting || !remote.data?.entries.length}>
-          <Download aria-hidden="true" />
-          Export CSV
-        </button>
+        </Filters>
         <AddEntryButton categories={categories} currency={settings.currency} onChange={remote.reload} />
       </div>
       {failure && (
@@ -180,7 +181,7 @@ function History({ settings, categories }: { settings: Settings; categories: Cat
   )
 }
 
-function readFilters(query: string): Filters {
+function readFilters(query: string): EntryFilters {
   const params = new URLSearchParams(query)
   // Anything that is not a real choice in a hand-edited address is ignored.
   const valid = { type: /^(income|expense)$/, category: /^(none|[0-9a-f-]{36})$/i, method: /^(cash|bank|mobile_banking)$/, from: /^\d{4}-\d{2}-\d{2}$/, to: /^\d{4}-\d{2}-\d{2}$/, search: /./ }

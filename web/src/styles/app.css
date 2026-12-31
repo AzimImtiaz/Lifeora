@@ -2582,3 +2582,83 @@ input[readonly] {
     padding-inline: 8px;
   }
 }
+/* Phone: filters, the buttons of a line and some cards are closed until asked for. */
+.filters > summary {
+  list-style: none;
+}
+.filters > summary::-webkit-details-marker,
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.filters[open] {
+  flex-basis: 100%;
+}
+.filters > .toolbar {
+  margin-top: 12px;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: calc(var(--card-pad) * -1);
+  padding: 12px var(--card-pad);
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary .muted {
+  margin-left: auto;
+  font-size: calc(14px * var(--text-scale));
+  text-align: right;
+}
+.fold summary::after {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: translateY(-2px) rotate(45deg);
+}
+.fold summary:not(:has(.muted))::after {
+  margin-left: auto;
+}
+.fold [open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.fold-body {
+  padding-top: calc(var(--card-pad) + 8px);
+}
+.fold-aside {
+  margin-top: 14px;
+}
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .records li:has(> .actions.folded) {
+    flex-wrap: nowrap;
+  }
+  .records li:has(> .actions.folded) > div:first-child {
+    flex: 1 1 0;
+  }
+  /* Labels go below the text, and the usual priority is not worth a line. */
+  .records li:has(> .tag, > .check):has(> .actions.folded) {
+    flex-wrap: wrap;
+  }
+  .records li:has(> .actions.folded) > .check + div {
+    flex: 1 1 calc(100% - 120px);
+  }
+  .records li:has(> .actions.folded) > .tag {
+    order: 1;
+  }
+  .records li:has(> .actions.folded) > div + .tag {
+    margin-left: 44px;
+  }
+  .records li:has(> .actions.folded) > .tag.normal {
+    display: none;
+  }
+}

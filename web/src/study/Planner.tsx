@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Filters } from '../components/Phone'
 import { Calendar } from '../components/Calendar'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
@@ -74,40 +75,42 @@ export function Planner() {
         )}
       </div>
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={filters.search} onChange={set('search')} placeholder="Title or notes" />
-        </label>
-        <label>
-          Subject
-          <select value={filters.subject} onChange={set('subject')}>
-            <option value="">All</option>
-            {library.subjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>
-                {subject.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Priority
-          <select value={filters.priority} onChange={set('priority')}>
-            <option value="">All</option>
-            {Object.entries(PRIORITIES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Status
-          <select value={filters.status} onChange={set('status')}>
-            <option value="">All</option>
-            <option value="open">Not done</option>
-            <option value="done">Done</option>
-          </select>
-        </label>
+        <Filters inUse={Object.values(filters)}>
+          <label>
+            Search
+            <input type="search" value={filters.search} onChange={set('search')} placeholder="Title or notes" />
+          </label>
+          <label>
+            Subject
+            <select value={filters.subject} onChange={set('subject')}>
+              <option value="">All</option>
+              {library.subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Priority
+            <select value={filters.priority} onChange={set('priority')}>
+              <option value="">All</option>
+              {Object.entries(PRIORITIES).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Status
+            <select value={filters.status} onChange={set('status')}>
+              <option value="">All</option>
+              <option value="open">Not done</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+        </Filters>
       </div>
       <RemoteView remote={remote}>
         {({ plans: all, exams, assignments }) => {

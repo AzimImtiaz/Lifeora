@@ -1,5 +1,6 @@
 import { Download, Plus, Timer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Filters, RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Card, EmptyState } from '../components/ui'
@@ -67,48 +68,48 @@ export function Sessions() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Subject, chapter or notes" />
-        </label>
-        <label>
-          Subject
-          <select value={filters.subject ?? ''} onChange={(event) => setFilters({ ...filters, subject: event.target.value })}>
-            <option value="">All</option>
-            <option value="none">No subject</option>
-            {library.subjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>
-                {subject.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={filters.from ?? ''} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-        </label>
-        <label>
-          To
-          <input type="date" value={filters.to ?? ''} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
-        </label>
-        {filtered && (
-          <button
-            className="button"
-            type="button"
-            onClick={() => {
-              setTyped('')
-              setFilters({})
-            }}
-          >
-            Clear filters
+        <Filters inUse={[typed, filters.subject, filters.from, filters.to]}>
+          <label>
+            Search
+            <input type="search" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Subject, chapter or notes" />
+          </label>
+          <label>
+            Subject
+            <select value={filters.subject ?? ''} onChange={(event) => setFilters({ ...filters, subject: event.target.value })}>
+              <option value="">All</option>
+              <option value="none">No subject</option>
+              {library.subjects.map((subject) => (
+                <option key={subject.id} value={subject.id}>
+                  {subject.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" value={filters.from ?? ''} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
+          </label>
+          <label>
+            To
+            <input type="date" value={filters.to ?? ''} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
+          </label>
+          {filtered && (
+            <button
+              className="button"
+              type="button"
+              onClick={() => {
+                setTyped('')
+                setFilters({})
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+          <button className="button" type="button" onClick={exportCsv} disabled={exporting || !remote.data?.sessions.length}>
+            <Download aria-hidden="true" />
+            Export CSV
           </button>
-        )}
-      </div>
-      <div className="toolbar">
-        <button className="button" type="button" onClick={exportCsv} disabled={exporting || !remote.data?.sessions.length}>
-          <Download aria-hidden="true" />
-          Export CSV
-        </button>
+        </Filters>
         <ModalButton
           className="button primary push"
           title="Add study time"
@@ -175,7 +176,7 @@ function SessionRow({ session, save }: { session: Session; save: (work: Promise<
         {session.notes && <span className="note">{session.notes}</span>}
       </div>
       <span className="amount">{formatMinutes(session.minutes)}</span>
-      <div className="actions">
+      <RowActions name={name}>
         <ModalButton className="small-button" label="Edit" ariaLabel={`Edit session: ${name}`} title="Edit session">
           {(close) => <SessionForm session={session} library={library} today={today} onSave={(input, completed) => save(api.saveSession(input, completed), close)} />}
         </ModalButton>
@@ -187,7 +188,7 @@ function SessionRow({ session, save }: { session: Session; save: (work: Promise<
           message={`${formatMinutes(session.minutes)} of ${title} on ${date} will be deleted. Completed topics stay completed. This cannot be undone.`}
           onConfirm={() => save(api.removeSession(session.id))}
         />
-      </div>
+      </RowActions>
     </li>
   )
 }

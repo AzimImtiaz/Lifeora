@@ -1,6 +1,7 @@
 import { Download, ListTodo } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useAsked } from '../components/Phone'
 import { Segments } from '../components/Tabs'
 import { Card, EmptyState } from '../components/ui'
 import { downloadFile, toCsv } from '../lib/csv'
@@ -15,6 +16,7 @@ export function TaskListPage() {
   const { data, filters, setFilters } = useTasks()
   const today = useToday()
   const [params, setParams] = useSearchParams()
+  const adding = useAsked('add')
   const [sort, setSort] = useState<Sort>('due')
   const [limit, setLimit] = useState(PAGE)
   const asked = params.get('show') ?? ''
@@ -67,11 +69,14 @@ export function TaskListPage() {
             setParams(next === 'all' ? {} : { show: next }, { replace: true })
           }}
         />
-        <div className="push">
-          <AddTaskButton preset={{ project_id: filters.project && filters.project !== 'none' ? filters.project : null, due_on: shown === 'today' ? today : null }} />
-        </div>
       </div>
-      <FilterBar>
+      <FilterBar
+        after={
+          <div className="push">
+            <AddTaskButton startOpen={adding} preset={{ project_id: filters.project && filters.project !== 'none' ? filters.project : null, due_on: shown === 'today' ? today : null }} />
+          </div>
+        }
+      >
         <label>
           Sort by
           <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>

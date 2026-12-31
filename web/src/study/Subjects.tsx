@@ -2,6 +2,7 @@ import { BookOpen, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ModalButton } from '../components/Modal'
+import { Filters } from '../components/Phone'
 import { Card, EmptyState, Meter } from '../components/ui'
 import { SubjectForm } from './forms'
 import { progressOf } from './shared'
@@ -25,29 +26,31 @@ export function Subjects() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or course code" />
-        </label>
-        {semesters.length > 0 && (
+        <Filters inUse={[search, semester, show !== 'active' && show]}>
           <label>
-            Semester
-            <select value={semester} onChange={(event) => setSemester(event.target.value)}>
-              <option value="">All</option>
-              {semesters.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
+            Search
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or course code" />
+          </label>
+          {semesters.length > 0 && (
+            <label>
+              Semester
+              <select value={semester} onChange={(event) => setSemester(event.target.value)}>
+                <option value="">All</option>
+                {semesters.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Show
+            <select value={show} onChange={(event) => setShow(event.target.value)}>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+              <option value="all">All</option>
             </select>
           </label>
-        )}
-        <label>
-          Show
-          <select value={show} onChange={(event) => setShow(event.target.value)}>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-            <option value="all">All</option>
-          </select>
-        </label>
+        </Filters>
         <ModalButton
           className="button primary push"
           title="Add subject"

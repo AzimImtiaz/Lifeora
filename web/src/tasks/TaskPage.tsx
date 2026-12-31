@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, Paperclip } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Field, Form } from '../components/form'
@@ -143,7 +144,7 @@ function Subtasks({ task }: { task: Task }) {
             <div>
               <strong>{item.title}</strong>
             </div>
-            <div className="actions">
+            <RowActions name={item.title}>
               <ModalButton className="small-button" label="Edit" ariaLabel={`Edit subtask: ${item.title}`} title="Edit subtask">
                 {(close) => (
                   <SubtaskForm
@@ -168,7 +169,7 @@ function Subtasks({ task }: { task: Task }) {
                   refresh()
                 }}
               />
-            </div>
+            </RowActions>
           </li>
         ))}
       </ul>
@@ -223,7 +224,7 @@ function Attachments({ task }: { task: Task }) {
                     <strong>{file.name}</strong>
                     <span>{size(file.size_bytes)}</span>
                   </div>
-                  <div className="actions">
+                  <RowActions name={file.name}>
                     <button
                       className="small-button"
                       type="button"
@@ -244,7 +245,7 @@ function Attachments({ task }: { task: Task }) {
                         remote.reload()
                       }}
                     />
-                  </div>
+                  </RowActions>
                 </li>
               ))}
             </ul>

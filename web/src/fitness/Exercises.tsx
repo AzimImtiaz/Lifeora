@@ -1,6 +1,7 @@
 import { Dumbbell, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Filters } from '../components/Phone'
 import { ModalButton } from '../components/Modal'
 import { Card, EmptyState, Failure } from '../components/ui'
 import { useAction } from '../lib/useAction'
@@ -20,28 +21,30 @@ export function Exercises() {
   return (
     <div className="stack">
       <div className="toolbar">
-        <label>
-          Search
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or muscle group" />
-        </label>
-        <label>
-          Muscle group
-          <select value={group} onChange={(event) => setGroup(event.target.value)}>
-            <option value="">All</option>
-            {groups.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Show
-          <select value={archived ? 'archived' : 'active'} onChange={(event) => setArchived(event.target.value === 'archived')}>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-          </select>
-        </label>
+        <Filters inUse={[search, group, archived && 'archived']}>
+          <label>
+            Search
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or muscle group" />
+          </label>
+          <label>
+            Muscle group
+            <select value={group} onChange={(event) => setGroup(event.target.value)}>
+              <option value="">All</option>
+              {groups.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Show
+            <select value={archived ? 'archived' : 'active'} onChange={(event) => setArchived(event.target.value === 'archived')}>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+            </select>
+          </label>
+        </Filters>
         <ModalButton
           className="button primary push"
           title="Add exercise"

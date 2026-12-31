@@ -3,6 +3,7 @@ import { ClipboardList, Plus } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context'
+import { Filters } from '../components/Phone'
 import { ModalButton } from '../components/Modal'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
@@ -43,32 +44,34 @@ function TrackerList({ client }: { client: SupabaseClient }) {
       <PageHeader title="Trackers" summary="Follow anything you like, with your own fields." />
       <div className="stack">
         <div className="toolbar">
-          <label>
-            Search
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or description" />
-          </label>
-          {categories.length > 0 && (
+          <Filters inUse={[search, category, shown === 'archived' && shown]}>
             <label>
-              Category
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                <option value="">All</option>
-                {categories.map((name) => (
-                  <option key={name}>{name}</option>
+              Search
+              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or description" />
+            </label>
+            {categories.length > 0 && (
+              <label>
+                Category
+                <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                  <option value="">All</option>
+                  {categories.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              Sort by
+              <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+                {Object.entries(SORTS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
                 ))}
               </select>
             </label>
-          )}
-          <label>
-            Sort by
-            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-              {Object.entries(SORTS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Segments label="Trackers shown" options={{ active: 'Active', archived: 'Archived' }} value={shown} onChange={setShown} />
+            <Segments label="Trackers shown" options={{ active: 'Active', archived: 'Archived' }} value={shown} onChange={setShown} />
+          </Filters>
           <ModalButton
             className="button primary push"
             title="New tracker"

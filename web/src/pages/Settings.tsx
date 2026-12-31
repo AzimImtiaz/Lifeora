@@ -9,6 +9,7 @@ import { useAppearance } from '../appearance/context'
 import { useAuth } from '../auth/context'
 import { readAutomatic } from '../backup/automatic'
 import { readReminder } from '../backup/reminder'
+import { FoldCard } from '../components/Phone'
 import { Card, Failure, PageHeader } from '../components/ui'
 import { CLASSIC_KEY } from '../data/classic'
 import { Wordmark } from '../components/Logo'
@@ -109,7 +110,7 @@ export function Settings() {
           </ul>
         </Card>
         <SectionOrder />
-        <Card title="More sections">
+        <FoldCard title="More sections" hint={(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => OPTIONAL[name].label).join(', ')}>
           <fieldset className="check-list">
             <legend>Show also</legend>
             {(Object.keys(OPTIONAL) as OptionalSection[]).map((name) => (
@@ -120,7 +121,7 @@ export function Settings() {
             ))}
           </fieldset>
           <p className="muted">A section that is off is left out of the menu, the dashboard, search and reminders on this device. Its entries stay in your account and come back when you turn it on.</p>
-        </Card>
+        </FoldCard>
         {userId && (
           <Card title="Notifications">
             <ul className="setting-rows">

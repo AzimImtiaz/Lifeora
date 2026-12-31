@@ -1,6 +1,7 @@
 import { Check, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Filters, RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { useAction } from '../lib/useAction'
 import { useToday } from '../lib/useToday'
@@ -23,13 +24,14 @@ export function PriorityTag({ priority }: { priority: Priority }) {
   return <span className={`tag ${priority}`}>{PRIORITIES[priority]}</span>
 }
 
-export function AddTaskButton({ preset, className = 'button primary', label, ariaLabel }: { preset?: Partial<TaskInput>; className?: string; label?: ReactNode; ariaLabel?: string }) {
+export function AddTaskButton({ preset, className = 'button primary', label, ariaLabel, startOpen }: { preset?: Partial<TaskInput>; className?: string; label?: ReactNode; ariaLabel?: string; startOpen?: boolean }) {
   const { api, data, refresh } = useTasks()
   const today = useToday()
   return (
     <ModalButton
       className={className}
       ariaLabel={ariaLabel}
+      startOpen={startOpen}
       title="Add task"
       label={
         label ?? (
@@ -158,10 +160,10 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
             </div>
             {task.status === 'in_progress' && <span className="tag">In Progress</span>}
             <PriorityTag priority={task.priority} />
-            <div className="actions">
+            <RowActions name={task.title}>
               <EditTaskButton task={task} />
               <DeleteTaskButton task={task} />
-            </div>
+            </RowActions>
           </li>
         ))}
       </ul>
@@ -170,7 +172,7 @@ export function TaskList({ tasks }: { tasks: Task[] }) {
 }
 
 /** Shared by the list, board and calendar. */
-export function FilterBar({ children }: { children?: ReactNode }) {
+export function FilterBar({ after, children }: { after?: ReactNode; children?: ReactNode }) {
   const { data, filters, setFilters } = useTasks()
   const set = (name: keyof typeof filters) => (event: { target: { value: string } }) => setFilters({ ...filters, [name]: event.target.value })
   const choices: [keyof typeof filters, string, [string, string][]][] = [
@@ -181,27 +183,30 @@ export function FilterBar({ children }: { children?: ReactNode }) {
   ]
   return (
     <div className="toolbar">
-      <label>
-        Search
-        <input type="search" value={filters.search} onChange={set('search')} placeholder="Title, notes or tag" />
-      </label>
-      {choices.map(
-        ([name, label, values]) =>
-          (values.length > 0 || filters[name]) && (
-            <label key={name}>
-              {label}
-              <select value={filters[name]} onChange={set(name)}>
-                <option value="">All</option>
-                {values.map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ),
-      )}
-      {children}
+      <Filters inUse={Object.values(filters)}>
+        <label>
+          Search
+          <input type="search" value={filters.search} onChange={set('search')} placeholder="Title, notes or tag" />
+        </label>
+        {choices.map(
+          ([name, label, values]) =>
+            (values.length > 0 || filters[name]) && (
+              <label key={name}>
+                {label}
+                <select value={filters[name]} onChange={set(name)}>
+                  <option value="">All</option>
+                  {values.map(([value, text]) => (
+                    <option key={value} value={value}>
+                      {text}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ),
+        )}
+        {children}
+      </Filters>
+      {after}
     </div>
   )
 }

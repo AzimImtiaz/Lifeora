@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
+import { FoldCard, useAsked } from '../components/Phone'
 import { BarChart } from '../components/BarChart'
 import { RemoteView } from '../components/RemoteView'
 import { Segments } from '../components/Tabs'
@@ -42,6 +43,7 @@ function groupTotals(rows: Total[], nameOf: (row: Total) => string) {
 function PeriodReport({ settings, categories }: { settings: Settings; categories: Category[] }) {
   const { api } = useMoney()
   const today = useToday()
+  const adding = useAsked('add')
   const [period, setPeriod] = useState<Period>('month')
   const [day, setDay] = useState(today)
   const [type, setType] = useState<EntryType>('expense')
@@ -80,7 +82,7 @@ function PeriodReport({ settings, categories }: { settings: Settings; categories
             </select>
           </label>
         )}
-        <AddEntryButton categories={categories} currency={settings.currency} onChange={remote.reload} />
+        <AddEntryButton startOpen={adding} categories={categories} currency={settings.currency} onChange={remote.reload} />
       </div>
       <div className="period-head">
         <button className="button" type="button" onClick={() => move(-1)} aria-label={`Previous ${period}`}>
@@ -138,6 +140,11 @@ function PeriodReport({ settings, categories }: { settings: Settings; categories
                   </div>
                 </dl>
               </Card>
+              {latest.length > 0 && (
+                <Card title="Latest in this period" aside={<Link to={`/money/transactions?from=${range.from}&to=${range.to}`}>See all</Link>}>
+                  <EntryList entries={latest} categories={categories} onChange={remote.reload} />
+                </Card>
+              )}
               <Segments label="Show" options={{ expense: 'Expenses', income: 'Income' }} value={type} onChange={setType} />
               {rows.length ? (
                 <>
@@ -175,20 +182,15 @@ function PeriodReport({ settings, categories }: { settings: Settings; categories
                         <Meter key={row.name} label={row.name} value={`${show(row.amount)} · ${row.share}%`} percent={row.share} />
                       ))}
                     </Card>
-                    <Card title="By payment method">
+                    <FoldCard title="By payment method">
                       {byMethod.map((row) => (
                         <Meter key={row.name} label={row.name} value={`${show(row.amount)} · ${row.share}%`} percent={row.share} />
                       ))}
-                    </Card>
+                    </FoldCard>
                   </div>
                 </>
               ) : (
                 <p className="muted">{`No ${word} in this ${period}.`}</p>
-              )}
-              {latest.length > 0 && (
-                <Card title="Latest in this period" aside={<Link to={`/money/transactions?from=${range.from}&to=${range.to}`}>See all</Link>}>
-                  <EntryList entries={latest} categories={categories} onChange={remote.reload} />
-                </Card>
               )}
             </>
           )

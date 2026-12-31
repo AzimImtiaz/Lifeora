@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { RowActions } from '../components/Phone'
 import { ConfirmButton, ModalButton } from '../components/Modal'
 import { Card, EmptyState, Meter } from '../components/ui'
 import { userMessage } from '../lib/useRemote'
@@ -185,8 +186,12 @@ function ChapterCard({ chapter, topics, done, quick }: { chapter: Chapter; topic
                 <strong>{topic.title}</strong>
                 {topic.notes && <span className="note">{topic.notes}</span>}
               </div>
-              <div className="actions">
-                <StatusSelect label={`Status of ${topic.title}`} value={topic.status} onChange={(status) => void quick(api.updateTopic(topic.id, { status }))} />
+              <RowActions
+                name={topic.title}
+                main={
+                  <StatusSelect label={`Status of ${topic.title}`} value={topic.status} onChange={(status) => void quick(api.updateTopic(topic.id, { status }))} />
+                }
+              >
                 <ModalButton className="small-button" label="Edit" ariaLabel={`Edit topic: ${topic.title}`} title="Edit topic">
                   {(close) => <TitleForm item={topic} label="Save topic" onSave={(input) => done(api.updateTopic(topic.id, input), close)} />}
                 </ModalButton>
@@ -198,7 +203,7 @@ function ChapterCard({ chapter, topics, done, quick }: { chapter: Chapter; topic
                   message={`${topic.title} and its notes will be deleted. This cannot be undone.`}
                   onConfirm={() => done(api.removeTopic(topic.id))}
                 />
-              </div>
+              </RowActions>
             </li>
           ))}
         </ul>
