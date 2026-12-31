@@ -30,6 +30,7 @@ Four tabs hold all pages: Overview (with Month by month and Charts), Entries (wi
 - **Adding:** the amount, one tap on a category, save. The date is today and the payment method is cash until somebody opens that line.
 - **Entries** stand under their day. A day has a total when it has more than one entry and all of them are on the screen.
 - **Total savings:** the month on the overview starts at zero; what all months left together stands apart in one line. It is counted once by hand (`money_counts`). From then on it follows from income, expenses and loans in the person's own currency; savings goals do not change it. Counting again shows what is missing or extra, in the month it was noticed. An old entry that is added later explains the difference and it goes away.
+- **Cash, bank and mobile banking** are kept apart from the first count that names all three. Entries and loans say where the money came from or went to (cash when nothing is said), and "Move money" moves it between them without being an expense. The three always add up to the total.
 - **Month by month:** one line for each month with what it left and the savings at its end. Opened, it shows income and expenses by category, loans, what was left, and the savings before and after with any difference. What is written down on the day of a count, after it, belongs after it.
 
 ## Study

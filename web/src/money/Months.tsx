@@ -1,10 +1,11 @@
 import { ChevronDown, Download } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { ConfirmButton } from '../components/Modal'
+import { FoldCard } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { SubTabs } from '../components/Tabs'
 import { BackLink, Card } from '../components/ui'
-import { formatMonth, sum } from '../lib/amounts'
+import { PAYMENT_METHODS, PLACES, formatMonth, sum } from '../lib/amounts'
 import { downloadFile, toCsv } from '../lib/csv'
 import { formatDate, formatMoney } from '../lib/format'
 import { rangeOf } from '../lib/period'
@@ -12,9 +13,12 @@ import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Count, Month } from './api'
 import { CountButton, differenceOf } from './CountButton'
+import { MoveButton } from './MoveButton'
+import { PlaceFigures } from './PlaceFigures'
 import { REPORTS, useMoney } from './MoneyLayout'
 import { groupTotals, netOf } from './shared'
 
+const MOVED = 10
 const signed = (amount: number, currency: string) => `${amount > 0 ? '+' : ''}${formatMoney(amount, currency)}`
 
 /** Every month in one line: what it left, starting at zero, and the savings at its end. */
@@ -23,8 +27,8 @@ export function Months() {
   const today = useToday()
   const remote = useRemote(
     useCallback(async () => {
-      const [settings, months, counts] = await Promise.all([api.settings(), api.months(today), api.counts()])
-      return { currency: settings.currency, months: months.toReversed(), counts: counts.filter((count) => count.currency === settings.currency) }
+      const [settings, months, counts, places, transfers] = await Promise.all([api.settings(), api.months(today), api.counts(), api.places(today), api.transfers(MOVED)])
+      return { currency: settings.currency, months: months.toReversed(), counts: counts.filter((count) => count.currency === settings.currency), places, transfers }
     }, [api, today]),
   )
   return (
@@ -32,7 +36,7 @@ export function Months() {
       <BackLink to="/money">Overview</BackLink>
       <SubTabs label="Reports" tabs={REPORTS} />
       <RemoteView remote={remote}>
-        {({ currency, months, counts }) => {
+        {({ currency, months, counts, places, transfers }) => {
           const now = months[0]?.closing ?? null
           return (
             <>
@@ -45,7 +49,12 @@ export function Months() {
                     <strong>{formatMoney(now, currency)}</strong>
                   </p>
                 )}
-                <CountButton label={now === null ? 'Enter it' : 'Count my money'} className={now === null ? 'button primary' : 'button'} expected={now} currency={currency} today={today} onChange={remote.reload} />
+                {places && <PlaceFigures places={places} currency={currency} />}
+                {now !== null && !places && <p className="card-line">Count once more to see cash, bank and mobile banking apart.</p>}
+                <div className="actions">
+                  <CountButton label={now === null ? 'Enter it' : 'Count my money'} className={now === null ? 'button primary' : 'button'} expected={now} places={places} currency={currency} today={today} onChange={remote.reload} />
+                  {places && <MoveButton currency={currency} today={today} onChange={remote.reload} />}
+                </div>
               </Card>
               {months.length > 0 && (
                 <Card
@@ -63,6 +72,31 @@ export function Months() {
                     ))}
                   </div>
                 </Card>
+              )}
+              {transfers.length > 0 && (
+                <FoldCard title="Moved money">
+                  <ul className="records">
+                    {transfers.map((transfer) => (
+                      <li key={transfer.id}>
+                        <div>
+                          <strong>{formatMoney(transfer.amount, transfer.currency)}</strong>
+                          <span>{`${PAYMENT_METHODS[transfer.from_place]} to ${PAYMENT_METHODS[transfer.to_place]}, ${formatDate(transfer.moved_on)}`}</span>
+                        </div>
+                        <ConfirmButton
+                          className="small-button"
+                          label="Delete"
+                          ariaLabel={`Delete move: ${formatMoney(transfer.amount, transfer.currency)}, ${formatDate(transfer.moved_on)}`}
+                          title="Delete move"
+                          message="The money goes back to where it was."
+                          onConfirm={async () => {
+                            await api.removeTransfer(transfer.id)
+                            remote.reload()
+                          }}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </FoldCard>
               )}
             </>
           )
@@ -159,7 +193,7 @@ function MonthDetails({ month, currency, counts, onChange }: { month: Month; cur
                   <li key={count.id}>
                     <div>
                       <strong>{`Counted ${show(count.amount)}`}</strong>
-                      <span>{[formatDate(count.counted_on), count.difference !== null && differenceOf(count.difference, currency)].filter(Boolean).join(', ')}</span>
+                      <span>{[formatDate(count.counted_on), count.cash !== null && PLACES.map((place) => `${PAYMENT_METHODS[place]} ${show(count[place] ?? 0)}`).join(', '), count.difference !== null && differenceOf(count.difference, currency)].filter(Boolean).join(', ')}</span>
                     </div>
                     <ConfirmButton
                       className="small-button"

@@ -105,8 +105,8 @@ describe('entries', () => {
     await press('Save entry', box)
     expect(within(box).getByText(/amount above 0/)).toBeVisible()
     expect(within(box).queryByRole('radio', { name: 'Salary' })).not.toBeInTheDocument()
-    await submit('Add entry', { Amount: '250.75', Category: 'Food', 'Payment method': 'Mobile Banking', Date: '2026-12-26', Note: 'Lunch' }, 'Save entry')
-    expect(within(await screen.findByRole('region', { name: 'Yesterday' })).getByText('Food · Mobile Banking')).toBeVisible()
+    await submit('Add entry', { Amount: '250.75', Category: 'Food', 'Paid from': 'bKash / Nagad', Date: '2026-12-26', Note: 'Lunch' }, 'Save entry')
+    expect(within(await screen.findByRole('region', { name: 'Yesterday' })).getByText('Food · bKash / Nagad')).toBeVisible()
     expect(await rows('select user_id, type, amount, payment_method, occurred_on::text from public.transactions')).toEqual([
       { user_id: amina, type: 'expense', amount: '250.75', payment_method: 'mobile_banking', occurred_on: '2026-12-26' },
     ])
@@ -172,7 +172,7 @@ describe('overview', () => {
     await press('Add expense')
     const box = await dialog('Add expense')
     expect(within(box).queryByRole('button', { name: 'Income' })).not.toBeInTheDocument()
-    expect(within(box).getByText('Date, payment method and currency').closest('details')).not.toHaveAttribute('open')
+    expect(within(box).getByText('Date and currency').closest('details')).not.toHaveAttribute('open')
     await submit('Add expense', { Amount: '30', Category: 'Food' }, 'Save entry')
     const month = within(await card('December 2026'))
     expect(await month.findByText('৳370')).toBeVisible()

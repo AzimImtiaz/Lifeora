@@ -3072,3 +3072,21 @@ input[readonly] {
   font-size: calc(14px * var(--text-scale));
   font-weight: calc(400 + var(--weight-shift));
 }
+.money-now {
+  flex-wrap: wrap;
+}
+.money-now .places {
+  flex: 1 1 100%;
+}
+.places .summary {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.places .summary dd {
+  font-size: calc(16px * var(--text-scale));
+}
+.month-card .places {
+  margin-bottom: 16px;
+}

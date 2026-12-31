@@ -21,4 +21,5 @@ export const MONEY_ERROR = 'Enter an amount above 0, with at most 2 decimals.'
 
 export const CURRENCIES = Intl.supportedValuesOf('currency')
 export type PaymentMethod = 'cash' | 'bank' | 'mobile_banking'
-export const PAYMENT_METHODS: Record<PaymentMethod, string> = { cash: 'Cash', bank: 'Bank', mobile_banking: 'Mobile Banking' }
+export const PAYMENT_METHODS: Record<PaymentMethod, string> = { cash: 'Cash', bank: 'Bank', mobile_banking: 'bKash / Nagad' }
+export const PLACES = Object.keys(PAYMENT_METHODS) as PaymentMethod[]

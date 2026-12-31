@@ -6,12 +6,12 @@ import { FoldCard, RowActions } from '../components/Phone'
 import { RemoteView } from '../components/RemoteView'
 import { SubTabs } from '../components/Tabs'
 import { Card, EmptyState, Figures, Meter } from '../components/ui'
-import { MONEY_ERROR, formatTotals, money, sum } from '../lib/amounts'
+import { MONEY_ERROR, formatTotals, money, sum, type PaymentMethod } from '../lib/amounts'
 import { formatDate, formatMoney } from '../lib/format'
 import { attempt, useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { Debt, DebtInput } from './api'
-import { CurrencySelect } from './forms'
+import { CurrencySelect, PlaceChips } from './forms'
 import { BILLS_AND_DEBTS, useMoney } from './MoneyLayout'
 import { withPayments, type OpenDebt } from './shared'
 
@@ -132,13 +132,16 @@ function DebtCard({ debt, onChange }: { debt: OpenDebt; onChange: () => void }) 
                   const amount = money(v.amount)
                   return { amount: !amount ? MONEY_ERROR : amount > debt.left ? `Only ${show(debt.left)} is left.` : undefined, paid_on: v.paid_on ? undefined : 'Choose the date.' }
                 }}
-                onSubmit={(v) => attempt(() => done(api.addDebtPayment({ debt_id: debt.id, amount: money(v.amount) ?? 0, paid_on: v.paid_on ?? '' }), close))}
+                onSubmit={(v) => attempt(() => done(api.addDebtPayment({ debt_id: debt.id, amount: money(v.amount) ?? 0, paid_on: v.paid_on ?? '', payment_method: (v.payment_method || 'cash') as PaymentMethod }), close))}
               >
                 {(errors) => (
-                  <div className="field-row">
-                    <Field label={`Amount in ${debt.currency}`} name="amount" inputMode="decimal" autoComplete="off" defaultValue={debt.left} error={errors.amount} />
-                    <Field label="Date" name="paid_on" type="date" defaultValue={today} error={errors.paid_on} />
-                  </div>
+                  <>
+                    <div className="field-row">
+                      <Field label={`Amount in ${debt.currency}`} name="amount" inputMode="decimal" autoComplete="off" defaultValue={debt.left} error={errors.amount} />
+                      <Field label="Date" name="paid_on" type="date" defaultValue={today} error={errors.paid_on} />
+                    </div>
+                    <PlaceChips label={debt.direction === 'i_owe' ? 'Paid from' : 'Received in'} name="payment_method" value="cash" />
+                  </>
                 )}
               </Form>
             )}
@@ -181,7 +184,7 @@ function DebtForm({ debt, paid = 0, currency, today, onSave }: { debt?: Debt; pa
         }
       }}
       onSubmit={(v) =>
-        attempt(() => onSave({ person: v.person?.trim() ?? '', direction: v.direction as Debt['direction'], amount: money(v.amount) ?? 0, currency: v.currency ?? currency, started_on: v.started_on ?? '', due_on: v.due_on || null, notes: v.notes?.trim() ?? '' }))
+        attempt(() => onSave({ person: v.person?.trim() ?? '', direction: v.direction as Debt['direction'], amount: money(v.amount) ?? 0, currency: v.currency ?? currency, started_on: v.started_on ?? '', due_on: v.due_on || null, notes: v.notes?.trim() ?? '', payment_method: (v.payment_method || 'cash') as PaymentMethod }))
       }
     >
       {(errors) => (
@@ -204,6 +207,7 @@ function DebtForm({ debt, paid = 0, currency, today, onSave }: { debt?: Debt; pa
             <Field label="Since" name="started_on" type="date" defaultValue={debt?.started_on ?? today} error={errors.started_on} />
             <Field label="Due on (optional)" name="due_on" type="date" defaultValue={debt?.due_on ?? ''} error={errors.due_on} />
           </div>
+          <PlaceChips label="Money moved in or out of" name="payment_method" value={debt?.payment_method ?? 'cash'} />
           <TextArea label="Notes (optional)" name="notes" maxLength={2000} defaultValue={debt?.notes} />
         </>
       )}

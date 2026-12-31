@@ -20,6 +20,7 @@ const NAMES: Record<string, string> = {
   transactions: 'Money entry',
   savings_goals: 'Savings goal',
   money_counts: 'Counted money',
+  money_transfers: 'Moved money',
   savings_entries: 'Savings entry',
   debts: 'Loan',
   debt_payments: 'Loan payment',

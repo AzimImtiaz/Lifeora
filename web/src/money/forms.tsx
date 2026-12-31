@@ -61,18 +61,31 @@ export function EntryForm({ entry, type: fixed, categories, currency, today, onS
               <Link to="/money/categories">Add categories</Link> to see where your money goes.
             </p>
           )}
+          <PlaceChips label={type === 'income' ? 'Received in' : 'Paid from'} name="payment_method" value={entry ? entry.payment_method : 'cash'} />
           <Field label="Note" name="notes" maxLength={1000} defaultValue={entry?.notes ?? ''} />
           <details className="history" open={Boolean(entry || errors.occurred_on)}>
-            <summary>Date, payment method and currency</summary>
+            <summary>Date and currency</summary>
             <Field label="Date" name="occurred_on" type="date" defaultValue={entry?.occurred_on ?? today} error={errors.occurred_on} />
-            <div className="field-row">
-              <PaymentMethodSelect value={entry ? entry.payment_method : 'cash'} />
-              <CurrencySelect value={entry?.currency ?? currency} />
-            </div>
+            <CurrencySelect value={entry?.currency ?? currency} />
           </details>
         </>
       )}
     </Form>
+  )
+}
+
+/** Cash, bank or mobile banking with one tap. */
+export function PlaceChips({ label, name, value }: { label: string; name: string; value: PaymentMethod | null }) {
+  return (
+    <fieldset className="chips" aria-label={label}>
+      <legend>{label}</legend>
+      {Object.entries(PAYMENT_METHODS).map(([method, text]) => (
+        <label key={method}>
+          <input type="radio" name={name} value={method} defaultChecked={method === value} />
+          <span>{text}</span>
+        </label>
+      ))}
+    </fieldset>
   )
 }
 

@@ -9,8 +9,9 @@ import { formatMoney } from '../lib/format'
 import { rangeOf } from '../lib/period'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
-import type { Budget, EntryType, Month, Total } from './api'
+import type { Budget, EntryType, Month, Places, Total } from './api'
 import { CountButton } from './CountButton'
+import { PlaceFigures } from './PlaceFigures'
 import { AddEntryButton, EntryList } from './EntryList'
 import { useMoney } from './MoneyLayout'
 import { groupTotals, loansOf } from './shared'
@@ -26,7 +27,7 @@ export function MoneyOverview() {
     useCallback(async () => {
       const now = rangeOf('month', today, 0)
       const before = rangeOf('month', today, 0, -1)
-      const [settings, categories, totals, previous, latest, budgets, months] = await Promise.all([
+      const [settings, categories, totals, previous, latest, budgets, months, places] = await Promise.all([
         api.settings(),
         api.categories(),
         api.totals(now.from, now.to, true),
@@ -36,13 +37,14 @@ export function MoneyOverview() {
         // The page is useful without the warnings.
         api.budgets(today).catch((): Budget[] => []),
         api.months(today).catch((): undefined => undefined),
+        api.places(today).catch((): undefined => undefined),
       ])
-      return { settings, categories, totals, previous, latest, budgets, months }
+      return { settings, categories, totals, previous, latest, budgets, months, places }
     }, [api, today]),
   )
   return (
     <RemoteView remote={remote}>
-      {({ settings, categories, totals, previous, latest, budgets, months }) => {
+      {({ settings, categories, totals, previous, latest, budgets, months, places }) => {
         const used = new Set(totals.map((row) => row.currency))
         const currency = used.size && !used.has(settings.currency) ? ([...used].sort()[0] ?? settings.currency) : settings.currency
         const amountOf = (rows: Total[], type: EntryType, of = currency) => sum(rows.filter((row) => row.type === type && row.currency === of).map((row) => row.total))
@@ -76,7 +78,7 @@ export function MoneyOverview() {
               <AddEntryButton type="expense" startOpen={adding} categories={categories} currency={settings.currency} onChange={remote.reload} />
               <AddEntryButton type="income" categories={categories} currency={settings.currency} onChange={remote.reload} />
             </div>
-            {months && <SavingsLine months={months} currency={settings.currency} onChange={remote.reload} />}
+            {months && <SavingsLine months={months} places={places} currency={settings.currency} onChange={remote.reload} />}
             <div className="columns">
               <Card title="Latest entries" aside={latest.length > 0 && <Link to="/money/transactions">See all</Link>}>
                 {latest.length ? <EntryList entries={latest.slice(0, LATEST)} more={latest.length > LATEST} categories={categories} onChange={remote.reload} /> : <p className="muted">Nothing yet. Add what you spent or received.</p>}
@@ -96,7 +98,7 @@ export function MoneyOverview() {
 }
 
 /** What all months together left, in one line that leads to them. The month above starts at zero. */
-function SavingsLine({ months, currency, onChange }: { months: Month[]; currency: string; onChange: () => void }) {
+function SavingsLine({ months, places, currency, onChange }: { months: Month[]; places: Places | undefined; currency: string; onChange: () => void }) {
   const today = useToday()
   const now = months.at(-1)?.closing ?? null
   return (
@@ -107,6 +109,7 @@ function SavingsLine({ months, currency, onChange }: { months: Month[]; currency
         {now !== null && <strong>{formatMoney(now, currency)}</strong>}
       </span>
       {now === null ? <CountButton label="Enter it" className="small-button" expected={null} currency={currency} today={today} onChange={onChange} /> : <Link to="/money/months">Month by month</Link>}
+      {places && <PlaceFigures places={places} currency={currency} />}
     </div>
   )
 }

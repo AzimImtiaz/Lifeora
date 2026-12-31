@@ -87,7 +87,7 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Accounts | `profiles` |
 | AI | `ai_usage`, and in the schema `private`: `ai_settings`, `ai_access` |
 | Study | `subjects`, `chapters`, `study_topics`, `study_plans`, `study_sessions`, `study_session_topics`, `study_timers`, `exams`, `exam_chapters`, `assignments`, `research_sessions` |
-| Money | `money_categories`, `transactions`, `budgets`, `subscriptions`, `savings_goals`, `savings_entries`, `debts`, `debt_payments`, `money_counts` |
+| Money | `money_categories`, `transactions`, `budgets`, `subscriptions`, `savings_goals`, `savings_entries`, `debts`, `debt_payments`, `money_counts`, `money_transfers` |
 | Fitness and food | `exercises`, `workout_plans`, `workout_plan_exercises`, `workouts`, `workout_sets`, `body_measurements`, `progress_photos`, `foods`, `meals`, `planned_meals`, `meal_plans`, `meal_plan_items`, `water_logs` |
 | Tuition | `students`, `class_schedules`, `attendance`, `tuition_dues`, `tuition_payments` |
 | Habits and tasks | `routines`, `habits`, `habit_logs`, `daily_checkins`, `projects`, `project_milestones`, `tasks`, `subtasks`, `task_attachments` |
@@ -95,7 +95,7 @@ Give it `user_id`, `created_at` and `updated_at`, include `user_id` in its refer
 | Islamic | `prayers`, `tasbih_counts`, `amal`, `amal_logs`, `quran_readings`, `fasts`, `prayer_amal` |
 | Goals and dashboard | `goals`, `goal_progress`, `dashboard_widgets` |
 | Summaries (views) | `tracker_status`, `daily_metrics`, `monthly_money`, `student_balances`, `tuition_due_status`, `class_counts`, `tuition_income`, `money_history`, `money_flow`, `money_count_status`, `savings_status`, `chapter_progress`, `exam_status`, `study_history`, `exercise_history`, `nutrition_days`, `planned_meal_status` |
-| Functions | `record_recurring`, `search_everything`, `my_files`, `delete_my_account`, `charge_monthly_fees`, `money_totals`, `money_months`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup`; for the server only: `ai_status`, `reserve_ai_request`, `finish_ai_request` |
+| Functions | `record_recurring`, `search_everything`, `my_files`, `delete_my_account`, `charge_monthly_fees`, `money_totals`, `money_months`, `money_places`, `budget_status`, `save_study_session`, `save_exam`, `study_totals`, `save_workout`, `save_workout_plan`, `save_food_targets`, `save_days_as_meal_plan`, `restore_backup`; for the server only: `ai_status`, `reserve_ai_request`, `finish_ai_request` |
 
 The app no longer has Research or Habits screens. `research_sessions`, `routines`, `habits` and `habit_logs` are kept so no data is lost.
 

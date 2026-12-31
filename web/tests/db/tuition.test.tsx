@@ -296,7 +296,7 @@ describe('fees and payments', () => {
 
     await press('Record payment: Nadia, December 2026')
     expect(within(await dialog('Payment from Nadia')).getByLabelText('Amount in BDT')).toHaveValue('3000')
-    await submit('Payment from Nadia', { 'Amount in BDT': '1000.10', 'Payment method': 'Mobile Banking', Note: 'first part' }, 'Save payment')
+    await submit('Payment from Nadia', { 'Amount in BDT': '1000.10', 'Payment method': 'bKash / Nagad', Note: 'first part' }, 'Save payment')
     expect(await within(fees).findByText(/৳1,000.1 paid, overdue/)).toBeVisible()
     expect(await rows('select amount, notes, payment_method from public.transactions')).toEqual([{ amount: '1000.10', notes: 'Tuition: Nadia', payment_method: 'mobile_banking' }])
 

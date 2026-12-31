@@ -104,6 +104,7 @@ export interface DebtInput {
   started_on: string
   due_on: string | null
   notes: string
+  payment_method: PaymentMethod
 }
 export interface Debt extends DebtInput {
   id: string
@@ -113,18 +114,42 @@ export interface DebtPayment {
   debt_id: string
   amount: number
   paid_on: string
+  payment_method: PaymentMethod
 }
 
 /** What somebody really had on a day. */
 export interface CountInput {
+  /** The three places added up. */
   amount: number
+  cash: number
+  bank: number
+  mobile_banking: number
   currency: string
   counted_on: string
 }
-export interface Count extends CountInput {
+export interface Count {
   id: string
+  amount: number
+  currency: string
+  counted_on: string
+  /** Counts from before places were kept apart hold only the total. */
+  cash: number | null
+  bank: number | null
+  mobile_banking: number | null
   /** What the entries since the count before do not explain. The first count has none. */
   difference: number | null
+}
+export type Places = Record<PaymentMethod, number>
+/** Money moved from one place to another. */
+export interface TransferInput {
+  amount: number
+  currency: string
+  moved_on: string
+  from_place: PaymentMethod
+  to_place: PaymentMethod
+}
+export interface Transfer extends TransferInput {
+  id: string
 }
 /** One month in the person's own currency. The parts are never below zero, except the difference. */
 export interface Month {
@@ -185,8 +210,16 @@ export function createMoneyApi(client: SupabaseClient) {
       ),
 
     months: (to_day: string) => all<Month>((from, to) => client.rpc('money_months', { to_day }).order('month').range(from, to)),
-    counts: () => all<Count>((from, to) => table('money_count_status').select('id, amount, currency, counted_on, difference').order('counted_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(from, to)),
+    counts: () => all<Count>((from, to) => table('money_count_status').select('id, amount, currency, counted_on, difference, cash, bank, mobile_banking').order('counted_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(from, to)),
     addCount: async (input: CountInput) => void check(await table('money_counts').insert(input)),
+    /** What there is in each place; nothing until they were counted apart. */
+    places: async (to_day: string) => {
+      const rows = check(await client.rpc('money_places', { to_day })) as { place: PaymentMethod; amount: number }[]
+      return rows.length ? (Object.fromEntries(rows.map(({ place, amount }) => [place, amount])) as Places) : undefined
+    },
+    transfers: (limit: number) => all<Transfer>((from, to) => table('money_transfers').select('id, amount, currency, moved_on, from_place, to_place').order('moved_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(from, to), limit),
+    addTransfer: async (input: TransferInput) => void check(await table('money_transfers').insert(input)),
+    removeTransfer: (id: string) => remove('money_transfers', id),
     removeCount: (id: string) => remove('money_counts', id),
 
     budgets: async (on_day: string) => check(await client.rpc('budget_status', { on_day })) as Budget[],
@@ -213,11 +246,11 @@ export function createMoneyApi(client: SupabaseClient) {
     /** Adds the transaction and moves on to the next date in one step. */
     recordRecurring: async (item: string, expected: string, paid_on: string) => void check(await client.rpc('record_recurring', { item, expected, paid_on })),
 
-    debts: () => all<Debt>((from, to) => table('debts').select('id, person, direction, amount, currency, started_on, due_on, notes').order('due_on').order('person').order('id').range(from, to)),
+    debts: () => all<Debt>((from, to) => table('debts').select('id, person, direction, amount, currency, started_on, due_on, notes, payment_method').order('due_on').order('person').order('id').range(from, to)),
     addDebt: async (input: DebtInput) => void check(await table('debts').insert(input)),
     updateDebt: async (id: string, input: DebtInput) => void check(await table('debts').update(input).eq('id', id)),
     removeDebt: (id: string) => remove('debts', id),
-    debtPayments: () => all<DebtPayment>((from, to) => table('debt_payments').select('id, debt_id, amount, paid_on').order('paid_on', { ascending: false }).order('id').range(from, to)),
+    debtPayments: () => all<DebtPayment>((from, to) => table('debt_payments').select('id, debt_id, amount, paid_on, payment_method').order('paid_on', { ascending: false }).order('id').range(from, to)),
     addDebtPayment: async (input: Omit<DebtPayment, 'id'>) => void check(await table('debt_payments').insert(input)),
     removeDebtPayment: (id: string) => remove('debt_payments', id),
   }

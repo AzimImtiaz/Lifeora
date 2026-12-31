@@ -27,6 +27,7 @@ export const ROWS: Record<string, (ids: Ids) => Record<string, unknown>> = {
   debts: () => ({ person: 'Friend', direction: 'i_owe', amount: 300, started_on: day }),
   debt_payments: (id) => ({ debt_id: id.debts, amount: 100, paid_on: day }),
   money_counts: () => ({ counted_on: day, amount: 5000 }),
+  money_transfers: () => ({ moved_on: day, amount: 100, from_place: 'cash', to_place: 'bank' }),
   exercises: () => ({ name: 'Bench press' }),
   workout_plans: () => ({ name: 'Push', weekdays: '{1,4}' }),
   workout_plan_exercises: (id) => ({ plan_id: id.workout_plans, exercise_id: id.exercises, sets: 3, reps: 8 }),
