@@ -57,4 +57,4 @@
 
 ## Automated checks
 
-812 of 812 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.
+942 of 942 tests pass, as do the type check, lint and build. `npm audit` finds no known vulnerabilities in the packages.

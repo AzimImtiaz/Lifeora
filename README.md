@@ -2,7 +2,7 @@
 
 Your Life. Your System.
 
-LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. Fitness, food, your own trackers and an Islamic section can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
+LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. An Islamic section comes with it, and fitness, food and your own trackers can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
 
 **[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
 
@@ -10,7 +10,7 @@ LIFEORA is one private place for study, money, tasks, tuition and anything else 
   <img src="docs/screenshots/1-dashboard.png" width="200" alt="Dashboard with today’s agenda" />
   <img src="docs/screenshots/2-money.png" width="200" alt="Money overview" />
   <img src="docs/screenshots/3-study.png" width="200" alt="Study overview" />
-  <img src="docs/screenshots/7-trackers.png" width="200" alt="Custom trackers" />
+  <img src="docs/screenshots/9-islamic.png" width="200" alt="Daily amal after each prayer" />
 </p>
 
 The pictures show sample data.
@@ -30,11 +30,11 @@ Google Play is not needed. The app looks for a new version once a day when it is
 | Dashboard | Today's agenda, figures of every module, due bills and trackers, recent activity |
 | Planner | Goals and dates for a week, month, quarter or year |
 | Study | Subjects, chapters, planner, timer, exams, assignments, analytics |
-| Money | Income, expenses, recurring payments and subscriptions, budgets, savings, debts, reports |
+| Money | Income, expenses, every month from zero, savings in cash, bank and mobile banking, bills, budgets, debts, reports |
 | Tasks | Projects, milestones, subtasks, files, board, calendar, reminders, reports |
 | Fitness (off until turned on) | Plans, workouts, sets, body measurements, photos, goals, reports |
 | Food (off until turned on) | Diary, meal plans, foods, water, daily targets, reports |
-| Tuition | Students, classes, attendance, fees, payments, reports |
+| Tuition (can be turned off) | Students, classes, attendance, fees, payments, reports |
 | Trackers (off until turned on) | Your own trackers with your own fields, goals and analytics |
 | Islamic (can be turned off) | The five prayers with their times, extra prayers, daily amal with zikr, duas, Quran reading, fasting, reports |
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
@@ -111,7 +111,7 @@ The published APK contains the project URL and publishable key of the official L
 
 3. In `web/`, run `npm run check:live`.
 
-`supabase/migrations/` holds the whole schema as 19 files that run in order. Never edit a migration that has been applied; add a new one. Details, security rules and Google Drive setup: [supabase/README.md](supabase/README.md).
+`supabase/migrations/` holds the whole schema as 26 files that run in order. Never edit a migration that has been applied; add a new one. Details, security rules and Google Drive setup: [supabase/README.md](supabase/README.md).
 
 The optional AI Assistant (Gemini, ChatGPT, Claude or DeepSeek) has its own server function and works for accounts the project's owner allows, and for anybody with a key of their own: [docs/ai.md](docs/ai.md).
 
