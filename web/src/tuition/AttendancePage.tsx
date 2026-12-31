@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
+import { DayStrip, lastOf } from '../components/DayStrip'
 import { RemoteView } from '../components/RemoteView'
 import { Card } from '../components/ui'
 import { addDays, formatDate, isDateKey } from '../lib/format'
@@ -21,24 +22,11 @@ export function AttendancePage() {
       return { students, schedules }
     }, [api]),
   )
-  // The last seven days, or the week that ends on an older or later day.
-  const last = day <= today && day > addDays(today, -7) ? today : day
+  const last = lastOf(day, today)
   const marked = useRemote(useCallback(() => api.daysMarked(addDays(last, -6), last), [api, last]))
-  const week = [6, 5, 4, 3, 2, 1, 0].map((back) => addDays(last, -back))
   return (
     <div className="stack">
-      <div className="day-strip" role="group" aria-label="Day">
-        {week.map((date) => {
-          const has = marked.data?.has(date)
-          return (
-            <button key={date} type="button" aria-pressed={date === day} aria-label={`${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${has ? ', has entries' : ''}`} onClick={() => go(date)}>
-              <span>{date === today ? 'Today' : formatDate(date, { weekday: 'short' })}</span>
-              <strong>{Number(date.slice(8))}</strong>
-              <i className={has ? 'on' : undefined} />
-            </button>
-          )
-        })}
-      </div>
+      <DayStrip day={day} today={today} marked={marked.data} onChange={go} />
       <div className="toolbar">
         <label>
           Another day

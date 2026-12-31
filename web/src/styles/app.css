@@ -2690,3 +2690,93 @@ input[readonly] {
 .alert.update a {
   padding: 10px 0;
 }
+/* Islamic */
+.prayers li.current strong {
+  color: var(--accent);
+}
+.card h3 + .segments {
+  margin-top: 8px;
+}
+.prayer-now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.prayer-now p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.prayer-now strong {
+  font-size: calc(24px * var(--text-scale));
+  line-height: 1.25;
+}
+@media (max-width: 600px) {
+  .records.prayers li {
+    flex-wrap: nowrap;
+  }
+  .records.prayers li > div:first-child {
+    flex: 1 1 0;
+  }
+  .prayers .segments button {
+    padding: 0 9px;
+  }
+}
+.arabic {
+  margin: 0;
+  font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', 'Geeza Pro', serif;
+  font-size: calc(26px * var(--text-scale));
+  line-height: 2;
+  letter-spacing: 0;
+}
+.dua {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding-bottom: 18px;
+}
+.dua p {
+  margin: 0;
+}
+.dua .arabic {
+  width: 100%;
+}
+.tasbih {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-top: 18px;
+  text-align: center;
+}
+.tasbih p {
+  margin: 0;
+}
+.tasbih-button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: min(260px, 70vw);
+  aspect-ratio: 1;
+  border: 10px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--raised), var(--raised)) padding-box,
+    conic-gradient(var(--accent) var(--part), var(--line) 0) border-box;
+  color: var(--ink);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tasbih-button:active {
+  background:
+    linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
+    conic-gradient(var(--accent) var(--part), var(--line) 0) border-box;
+}
+.tasbih-button strong {
+  font-size: calc(64px * var(--text-scale));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.tasbih-button span {
+  color: var(--muted);
+}

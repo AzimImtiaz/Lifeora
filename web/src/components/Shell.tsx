@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowUpRight, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, Menu, MoonStar, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { AppearanceProvider } from '../appearance/AppearanceProvider'
@@ -19,7 +19,7 @@ import { CLASSIC_LINK } from './ui'
 const SIDEBAR_KEY = 'syntra-sidebar'
 const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
 /** These live only in the account, so they appear once accounts are set up. */
-const IN_ACCOUNT: Partial<Record<SectionName, LucideIcon>> = { planner: CalendarRange, tuition: GraduationCap, trackers: ClipboardList }
+const IN_ACCOUNT: Partial<Record<SectionName, LucideIcon>> = { planner: CalendarRange, tuition: GraduationCap, trackers: ClipboardList, islamic: MoonStar }
 
 function useSectionLinks() {
   const { order } = useOrder()

@@ -4,7 +4,7 @@ import { useAuth } from '../auth/context'
 import { FoldCard } from '../components/Phone'
 import { moveSection, resetOrder, SECTIONS, useOrder, type SectionName } from '../sections'
 
-const IN_ACCOUNT: SectionName[] = ['planner', 'tuition', 'trackers']
+const IN_ACCOUNT: SectionName[] = ['planner', 'tuition', 'trackers', 'islamic']
 
 /** The person's own order for the menu, the bottom bar and the dashboard. */
 export function SectionOrder() {

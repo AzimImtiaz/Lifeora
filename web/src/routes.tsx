@@ -25,10 +25,11 @@ const fitness = () => import('./fitness/pages')
 const food = () => import('./food/pages')
 const tasks = () => import('./tasks/pages')
 const tuition = () => import('./tuition/pages')
+const islamic = () => import('./islamic/pages')
 const trackers = () => import('./trackers/pages')
 
 /** Fetches the rest while the app is idle, so that pages open at once and also without a connection. */
-export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, waiting, reminder, lock, ai, search, planner, study, money, fitness, food, tasks, tuition, trackers].map((load) => load()))
+export const preloadPages = () => Promise.allSettled([home, accounts, settings, backup, waiting, reminder, lock, ai, search, planner, study, money, fitness, food, tasks, tuition, trackers, islamic].map((load) => load()))
 
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) => ({ lazy: async () => ({ Component: (await load())[name] }) })
 
@@ -160,6 +161,17 @@ export const routes: RouteObject[] = [
                   { path: 'settings/ai-keys', ...page(aiKeys, 'OwnKeysPage') },
                   // Its address before there was a chat.
                   { path: 'settings/ai-test', element: <Navigate to="/assistant" replace /> },
+                  {
+                    path: 'islamic',
+                    ...page(islamic, 'IslamicLayout'),
+                    children: [
+                      { index: true, ...page(islamic, 'PrayersPage') },
+                      { path: 'tasbih', ...page(islamic, 'TasbihPage') },
+                      { path: 'duas', ...page(islamic, 'DuasPage') },
+                      { path: 'amal', ...page(islamic, 'AmalPage') },
+                      { path: 'report', ...page(islamic, 'ReportPage') },
+                    ],
+                  },
                   {
                     path: 'tuition',
                     ...page(tuition, 'TuitionLayout'),

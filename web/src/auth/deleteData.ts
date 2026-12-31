@@ -3,6 +3,7 @@ import { forgetOwnKeys } from '../ai/ownKeys'
 import { turnOffAutomatic } from '../backup/automatic'
 import { clearDraft } from '../fitness/draft'
 import { forgetSaved } from '../lib/saved'
+import { writeKept } from '../islamic/tasbih'
 import { clearWaiting } from '../lib/waiting'
 import { isNative } from '../native'
 import { offlineOf } from '../offline/offline'
@@ -20,6 +21,7 @@ export async function deleteAllData(client: SupabaseClient, userId: string, emai
   forgetSaved(client)
   await offlineOf(client)?.forgetAll(userId, true)
   clearWaiting(userId)
+  writeKept(userId, {})
   await forgetOwnKeys(userId).catch(() => undefined)
   clearDraft()
   await removeFiles(client, MISSING, 'Your entries are deleted, but some files are not yet. Try again in a moment to delete them too.')

@@ -10,6 +10,7 @@ import { useClassicData } from '../data/useClassicData'
 import { TargetMeter } from '../food/food-ui'
 import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue } from '../food/shared'
 import { formatTotals, sum } from '../lib/amounts'
+import { PrayerCard } from '../islamic/PrayerCard'
 import { addDays, formatDate, formatMinutes, formatMoney, formatNumber } from '../lib/format'
 import { daysBetween, rangeOf } from '../lib/period'
 import { useAction } from '../lib/useAction'
@@ -207,6 +208,8 @@ function Cards({ api, client, userId, today }: { api: DashboardApi; client: Supa
         {(data) => <TrackersCard data={data} today={today} />}
       </Section>
     ),
+    // A section that is off is not in the order, so its card is never shown and asks nothing.
+    islamic: <PrayerCard client={client} userId={userId} fold={isFolded('islamic')} />,
   }
   return (
     <>

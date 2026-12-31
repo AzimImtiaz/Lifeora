@@ -2,7 +2,7 @@
 
 Your Life. Your System.
 
-LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. Fitness, food and your own trackers can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
+LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. Fitness, food, your own trackers and an Islamic section can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
 
 **[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
 
@@ -36,6 +36,7 @@ Google Play is not needed. The app looks for a new version once a day when it is
 | Food (off until turned on) | Diary, meal plans, foods, water, daily targets, reports |
 | Tuition | Students, classes, attendance, fees, payments, reports |
 | Trackers (off until turned on) | Your own trackers with your own fields, goals and analytics |
+| Islamic (off until turned on) | The five prayers with their times, extra prayers, duas, tasbih, daily amal, Quran reading, fasting, reports |
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
 | Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |

@@ -6,6 +6,7 @@ export const OPTIONAL = {
   fitness: { label: 'Fitness', summary: 'Workouts, plans and body measurements' },
   food: { label: 'Food', summary: 'Meals, calories and water' },
   trackers: { label: 'Trackers', summary: 'Your own trackers with your own fields' },
+  islamic: { label: 'Islamic', summary: 'Prayers with their times, duas, tasbih and daily amal' },
 }
 export type OptionalSection = keyof typeof OPTIONAL
 const NAMES = Object.keys(OPTIONAL) as OptionalSection[]
@@ -13,7 +14,7 @@ const NAMES = Object.keys(OPTIONAL) as OptionalSection[]
 /** Kept on this device: the names of the sections that are on, with commas between them. */
 const KEY = 'lifeora-sections'
 /** The sections in the order in which they come before anybody has changed it. The first three are also in the bar at the bottom of a phone. */
-export const SECTIONS = { study: 'Study', money: 'Money', tasks: 'Tasks', planner: 'Planner', fitness: 'Fitness', food: 'Food', tuition: 'Tuition', trackers: 'Trackers' }
+export const SECTIONS = { study: 'Study', money: 'Money', tasks: 'Tasks', planner: 'Planner', fitness: 'Fitness', food: 'Food', tuition: 'Tuition', trackers: 'Trackers', islamic: 'Islamic' }
 export type SectionName = keyof typeof SECTIONS
 const DEFAULT = Object.keys(SECTIONS) as SectionName[]
 const ORDER_KEY = 'lifeora-order'

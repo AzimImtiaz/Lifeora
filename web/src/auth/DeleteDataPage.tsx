@@ -38,7 +38,7 @@ function Page({ client, user }: { client: SupabaseClient; user: User }) {
           <>
             <Card title="This will be deleted">
               <ul className="plain-list">
-                <li>All entries of Study, Tasks, Money, Fitness, Food, Tuition and Trackers, with projects, budgets, goals, plans and history</li>
+                <li>All entries of Study, Tasks, Money, Fitness, Food, Tuition, Trackers and Islamic, with projects, budgets, goals, plans and history</li>
                 <li>All photos and files you added, with your profile photo and background picture</li>
                 <li>Your look, saved themes, reminder rules for tasks and water sizes</li>
                 <li>What this device remembers of them</li>

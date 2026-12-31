@@ -24,7 +24,7 @@ export function Privacy() {
         <Part title="What is stored">
           <ul>
             <li>Your email address, a protected form of your password, and your name and profile photo if you add them.</li>
-            <li>What you enter: study, tasks, projects, money, debts, tuition, food, water, workouts, body measurements and your own trackers.</li>
+            <li>What you enter: study, tasks, projects, money, debts, tuition, food, water, workouts, body measurements, your own trackers, and prayers, tasbih, Quran reading and fasts if you use the Islamic section.</li>
             <li>Photos and files you add. LIFEORA removes details such as the location from photos before they are uploaded; other files are stored as they are.</li>
             <li>Your settings and saved looks.</li>
             <li>If your account has AI: how many requests you made, when, how long they were and whether they worked. LIFEORA does not store your questions or the answers.</li>

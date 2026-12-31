@@ -7,7 +7,7 @@ export interface Table {
   /** Columns that may exist only once for a user. Such an entry counts as the same one, even if its id differs. */
   once?: string[]
 }
-export const AREAS = { study: 'Study', tuition: 'Tuition', money: 'Money', fitness: 'Fitness', food: 'Food', tasks: 'Tasks', goals: 'Goals', other: 'Other entries' }
+export const AREAS = { study: 'Study', tuition: 'Tuition', money: 'Money', fitness: 'Fitness', food: 'Food', tasks: 'Tasks', goals: 'Goals', islamic: 'Islamic', other: 'Other entries' }
 export type Area = keyof typeof AREAS
 
 const out = 'leave out'
@@ -66,6 +66,12 @@ export const TABLES: Table[] = [
   { name: 'goals', area: 'goals', refs: { tracker_id: ['trackers', out], tracker_field_id: ['tracker_fields', out], exercise_id: ['exercises', out] } },
   { name: 'goal_progress', area: 'goals', refs: { goal_id: ['goals', out] } },
   { name: 'dashboard_widgets', area: 'other' },
+  { name: 'prayers', area: 'islamic', once: ['prayed_on', 'prayer'] },
+  { name: 'tasbih_counts', area: 'islamic', once: ['counted_on', 'dhikr'] },
+  { name: 'amal', area: 'islamic', once: ['name'] },
+  { name: 'amal_logs', area: 'islamic', refs: { amal_id: ['amal', out] }, once: ['amal_id', 'done_on'] },
+  { name: 'quran_readings', area: 'islamic' },
+  { name: 'fasts', area: 'islamic', once: ['fasted_on'] },
 ]
 /** A running timer is only useful at that moment, and AI use is counted by the server, so neither is part of a backup. */
 export const NOT_SAVED = ['study_timers', 'ai_usage']

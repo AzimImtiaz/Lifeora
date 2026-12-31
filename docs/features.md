@@ -8,6 +8,20 @@ One page with four views: week, month, quarter and year. Each has its own goals,
 
 A goal is a row in the existing `goals` table (`module` general, `metric` plan_week, plan_month, plan_quarter or plan_year), so backup, restore, offline use and deletion cover it without a database change.
 
+## Islamic
+
+Off until it is turned on under Settings > More sections. The code is in `web/src/islamic`.
+
+- **Prayers:** the five prayers of a day, each with one tap for jamaat, alone or qaza; the same tap again takes it back. Extra prayers have one button each. Until Fajr the page is still about the day before, so Isha after midnight lands on the right day.
+- **Times:** calculated on the device from the position of the sun (`times.ts`), so they need no connection, no location permission and no other service. The place is one of the 64 districts of Bangladesh or another city, and stays on the device. The tests compare the times with published ones: at most one minute apart, and two for Asr. A mosque can use slightly other times.
+- **Islamic date:** the Umm al-Qura calendar of the device, one day later for places in Bangladesh. The sighting of the moon decides, so it can be set.
+- **Duas:** the Arabic text follows the named hadith collection, and the Quran text is the simple text of tanzil.net, unchanged. The meanings are our own words. When a dua is added, compare it with its source letter by letter.
+- **Tasbih:** the total of the day is saved shortly after the last tap. Until then it is kept on the device, so closing the app loses nothing.
+- **Daily amal:** a list of the person's own, Quran pages with the place where the reading stopped, and fasts.
+- **Report:** a week, month or year. Days before the first mark and the day that is still running are not counted as missed.
+
+It sends no call to prayer and has no compass for the Qibla.
+
 ## Fitness, food and trackers are optional
 
 They are off until they are turned on in Settings, "More sections". A section that is off is left out of the menu, dashboard, search and reminders on that device. Nothing is deleted. The choice is kept on the device (`src/sections.ts`).
