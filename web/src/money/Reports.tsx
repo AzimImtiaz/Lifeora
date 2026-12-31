@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import { FoldCard } from '../components/Phone'
 import { BarChart } from '../components/BarChart'
 import { RemoteView } from '../components/RemoteView'
-import { Segments } from '../components/Tabs'
+import { Segments, SubTabs } from '../components/Tabs'
 import { BackLink, Card, Meter } from '../components/ui'
 import { PAYMENT_METHODS, sum } from '../lib/amounts'
 import { downloadFile, toCsv } from '../lib/csv'
@@ -11,7 +11,7 @@ import { formatDate, formatMoney } from '../lib/format'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import type { EntryType, Settings, Total } from './api'
-import { useMoney } from './MoneyLayout'
+import { REPORTS, useMoney } from './MoneyLayout'
 import { groupTotals } from './shared'
 import { PERIODS, bucketsOf, rangeOf, titleOf, type Period } from '../lib/period'
 
@@ -50,6 +50,7 @@ function PeriodReport({ settings }: { settings: Settings }) {
   return (
     <div className="stack">
       <BackLink to="/money">Overview</BackLink>
+      <SubTabs label="Reports" tabs={REPORTS} />
       <div className="toolbar">
         <Segments label="Period" options={PERIODS} value={period} onChange={setPeriod} />
         {currencies.length > 1 && (

@@ -1,6 +1,6 @@
 import { sum } from '../lib/amounts'
 import { addDays, formatDate } from '../lib/format'
-import type { Debt, DebtPayment, Total } from './api'
+import type { Debt, DebtPayment, Month, Total } from './api'
 
 export type OpenDebt = Debt & { payments: DebtPayment[]; left: number }
 export const withPayments = (debts: Debt[], payments: DebtPayment[]): OpenDebt[] => {
@@ -10,6 +10,9 @@ export const withPayments = (debts: Debt[], payments: DebtPayment[]): OpenDebt[]
     return { ...debt, payments: own, left: sum([debt.amount, ...own.map((payment) => -payment.amount)]) }
   })
 }
+
+/** What a month changed by itself, without what a count found. */
+export const netOf = (month: Month) => sum([month.income, -month.expense, month.borrowed, -month.paid_back, -month.lent, month.returned])
 
 export function dueLabel(day: string, today: string) {
   if (day === today) return 'Due today'

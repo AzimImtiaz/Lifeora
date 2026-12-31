@@ -1,0 +1,204 @@
+import { ChevronDown, Download } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { ConfirmButton } from '../components/Modal'
+import { RemoteView } from '../components/RemoteView'
+import { SubTabs } from '../components/Tabs'
+import { BackLink, Card } from '../components/ui'
+import { formatMonth, sum } from '../lib/amounts'
+import { downloadFile, toCsv } from '../lib/csv'
+import { formatDate, formatMoney } from '../lib/format'
+import { rangeOf } from '../lib/period'
+import { useRemote } from '../lib/useRemote'
+import { useToday } from '../lib/useToday'
+import type { Count, Month } from './api'
+import { CountButton, differenceOf } from './CountButton'
+import { REPORTS, useMoney } from './MoneyLayout'
+import { groupTotals, netOf } from './shared'
+
+const signed = (amount: number, currency: string) => `${amount > 0 ? '+' : ''}${formatMoney(amount, currency)}`
+
+/** Every month in one line: what it changed, and what there was at its end. */
+export function Months() {
+  const { api } = useMoney()
+  const today = useToday()
+  const remote = useRemote(
+    useCallback(async () => {
+      const [settings, months, counts] = await Promise.all([api.settings(), api.months(today), api.counts()])
+      return { currency: settings.currency, months: months.toReversed(), counts: counts.filter((count) => count.currency === settings.currency) }
+    }, [api, today]),
+  )
+  return (
+    <div className="stack">
+      <BackLink to="/money">Overview</BackLink>
+      <SubTabs label="Reports" tabs={REPORTS} />
+      <RemoteView remote={remote}>
+        {({ currency, months, counts }) => {
+          const now = months[0]?.closing ?? null
+          return (
+            <>
+              <Card title="Money you have" className="month-card">
+                {now === null ? (
+                  <p className="card-line">Say once how much you have now. From then on it follows from your entries and loans.</p>
+                ) : (
+                  <p className="left-over">
+                    <span>By your entries</span>
+                    <strong>{formatMoney(now, currency)}</strong>
+                  </p>
+                )}
+                <CountButton label={now === null ? 'Enter it' : 'Count my money'} className={now === null ? 'button primary' : 'button'} expected={now} currency={currency} today={today} onChange={remote.reload} />
+              </Card>
+              {months.length > 0 && (
+                <Card
+                  title="Month by month"
+                  aside={
+                    <button className="small-button" type="button" aria-label="Export months as CSV" onClick={() => exportMonths(months, currency)}>
+                      <Download aria-hidden="true" />
+                      Export
+                    </button>
+                  }
+                >
+                  <div className="months">
+                    {months.map((month) => (
+                      <MonthLine key={month.month} month={month} currency={currency} counts={counts.filter((count) => count.counted_on.startsWith(month.month.slice(0, 7)))} onChange={remote.reload} />
+                    ))}
+                  </div>
+                </Card>
+              )}
+            </>
+          )
+        }}
+      </RemoteView>
+    </div>
+  )
+}
+
+function MonthLine({ month, currency, counts, onChange }: { month: Month; currency: string; counts: Count[]; onChange: () => void }) {
+  const [open, setOpen] = useState(false)
+  const net = netOf(month)
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        <span>
+          <strong>{formatMonth(month.month)}</strong>
+          <span className="muted">{signed(net, currency)}</span>
+          {month.difference !== 0 && <span className={month.difference < 0 ? 'late' : 'muted'}>{differenceOf(month.difference, currency)}</span>}
+        </span>
+        {month.closing !== null && <strong className="month-state">{formatMoney(month.closing, currency)}</strong>}
+        <ChevronDown aria-hidden="true" />
+      </summary>
+      {open && <MonthDetails month={month} currency={currency} counts={counts} onChange={onChange} />}
+    </details>
+  )
+}
+
+function MonthDetails({ month, currency, counts, onChange }: { month: Month; currency: string; counts: Count[]; onChange: () => void }) {
+  const { api } = useMoney()
+  const today = useToday()
+  const remote = useRemote(
+    useCallback(async () => {
+      const { to } = rangeOf('month', month.month, 0)
+      return api.totals(month.month, to < today ? to : today, true)
+    }, [api, month.month, today]),
+  )
+  const show = (amount: number) => formatMoney(amount, currency)
+  const saved = month.income > 0 ? Math.round((sum([month.income, -month.expense]) / month.income) * 100) : undefined
+  return (
+    <RemoteView remote={remote}>
+      {(totals) => {
+        const parts = (type: 'income' | 'expense') =>
+          groupTotals(
+            totals.filter((row) => row.type === type && row.currency === currency),
+            (row) => row.category_name ?? 'No category',
+          )
+        const others = [...new Set(totals.map((row) => row.currency))].filter((code) => code !== currency).sort()
+        // Loans and differences only take a line when there are any.
+        const lines: [string, string, { name: string; amount: number }[]?][] = [
+          ...(month.closing === null ? [] : [['At the start', show(sum([month.closing, -netOf(month), -month.difference]))] as [string, string]]),
+          ['Income', signed(month.income, currency), parts('income')],
+          ['Expenses', signed(-month.expense, currency), parts('expense')],
+          ...(
+            [
+              ['Loans given', -month.lent],
+              ['Loans returned to me', month.returned],
+              ['Borrowed', month.borrowed],
+              ['Paid back', -month.paid_back],
+              [month.difference < 0 ? 'Missing' : 'More than expected', month.difference],
+            ] as [string, number][]
+          )
+            .filter(([, amount]) => amount !== 0)
+            .map(([label, amount]): [string, string] => [label, signed(amount, currency)]),
+          ...(month.closing === null ? [] : [[month.month.slice(0, 7) === today.slice(0, 7) ? 'Now' : 'At the end', show(month.closing)] as [string, string]]),
+        ]
+        return (
+          <div className="month-sum">
+            <dl>
+              {lines.map(([label, value, inside]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                  {inside?.map((part) => (
+                    <dd key={part.name} className="inside">
+                      <span>{part.name}</span>
+                      <span>{show(part.amount)}</span>
+                    </dd>
+                  ))}
+                </div>
+              ))}
+            </dl>
+            {saved !== undefined && <p className="muted">{saved >= 0 ? `${saved}% of the income was not spent.` : 'More was spent than came in.'}</p>}
+            {others.length > 0 && <p className="muted">{`Entries in ${others.join(', ')} are not counted here.`}</p>}
+            {counts.length > 0 && (
+              <ul className="records">
+                {counts.map((count) => (
+                  <li key={count.id}>
+                    <div>
+                      <strong>{`Counted ${show(count.amount)}`}</strong>
+                      <span>{[formatDate(count.counted_on), count.difference !== null && differenceOf(count.difference, currency)].filter(Boolean).join(', ')}</span>
+                    </div>
+                    <ConfirmButton
+                      className="small-button"
+                      label="Delete"
+                      ariaLabel={`Delete count: ${show(count.amount)}, ${formatDate(count.counted_on)}`}
+                      title="Delete count"
+                      message="This count will be deleted. Your entries stay as they are."
+                      onConfirm={async () => {
+                        await api.removeCount(count.id)
+                        onChange()
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      }}
+    </RemoteView>
+  )
+}
+
+function exportMonths(months: Month[], currency: string) {
+  downloadFile(
+    'lifeora-month-by-month.csv',
+    toCsv([
+      ['Month', 'At the start', 'Income', 'Expenses', 'Loans given', 'Loans returned', 'Borrowed', 'Paid back', 'Difference when counted', 'Change', 'At the end', 'Currency'],
+      ...months
+        .toReversed()
+        .map((month) => [
+          month.month.slice(0, 7),
+          month.closing === null ? '' : sum([month.closing, -netOf(month), -month.difference]),
+          month.income,
+          month.expense,
+          month.lent,
+          month.returned,
+          month.borrowed,
+          month.paid_back,
+          month.difference,
+          netOf(month),
+          month.closing ?? '',
+          currency,
+        ]),
+    ]),
+    'text/csv',
+  )
+}

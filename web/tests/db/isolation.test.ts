@@ -4,7 +4,7 @@ import { ALICE, BOB, createDatabase, type Database } from './database'
 import { day, ROWS, type Ids } from './rows'
 
 const TABLES = Object.keys(ROWS)
-const VIEWS = ['chapter_progress', 'class_counts', 'daily_metrics', 'exam_status', 'exercise_history', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tracker_status', 'tuition_due_status', 'tuition_income']
+const VIEWS = ['chapter_progress', 'class_counts', 'daily_metrics', 'exam_status', 'exercise_history', 'money_count_status', 'money_flow', 'money_history', 'monthly_money', 'nutrition_days', 'planned_meal_status', 'savings_status', 'student_balances', 'study_history', 'tracker_status', 'tuition_due_status', 'tuition_income']
 
 let database: Database
 const alice: Ids = { user: ALICE }

@@ -19,6 +19,7 @@ const NAMES: Record<string, string> = {
   subscriptions: 'Recurring payment',
   transactions: 'Money entry',
   savings_goals: 'Savings goal',
+  money_counts: 'Counted money',
   savings_entries: 'Savings entry',
   debts: 'Loan',
   debt_payments: 'Loan payment',

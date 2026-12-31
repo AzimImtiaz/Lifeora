@@ -67,6 +67,7 @@ export const routes: RouteObject[] = [
             ...page(money, 'MoneyLayout'),
             children: [
               { index: true, ...page(money, 'MoneyOverview') },
+              { path: 'months', ...page(money, 'Months') },
               { path: 'reports', ...page(money, 'Reports') },
               { path: 'transactions', ...page(money, 'Transactions') },
               { path: 'recurring', ...page(money, 'Recurring') },

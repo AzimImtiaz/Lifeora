@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { TriangleAlert, Wallet } from 'lucide-react'
 import { useCallback } from 'react'
 import { Link } from 'react-router'
 import { useAsked } from '../components/Phone'
@@ -9,7 +9,8 @@ import { formatMoney } from '../lib/format'
 import { rangeOf } from '../lib/period'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
-import type { Budget, EntryType, Total } from './api'
+import type { Budget, EntryType, Month, Total } from './api'
+import { CountButton } from './CountButton'
 import { AddEntryButton, EntryList } from './EntryList'
 import { useMoney } from './MoneyLayout'
 import { groupTotals } from './shared'
@@ -25,7 +26,7 @@ export function MoneyOverview() {
     useCallback(async () => {
       const now = rangeOf('month', today, 0)
       const before = rangeOf('month', today, 0, -1)
-      const [settings, categories, totals, previous, latest, budgets] = await Promise.all([
+      const [settings, categories, totals, previous, latest, budgets, months] = await Promise.all([
         api.settings(),
         api.categories(),
         api.totals(now.from, now.to, true),
@@ -34,13 +35,14 @@ export function MoneyOverview() {
         api.entries({}, LATEST + 1),
         // The page is useful without the warnings.
         api.budgets(today).catch((): Budget[] => []),
+        api.months(today).catch((): undefined => undefined),
       ])
-      return { settings, categories, totals, previous, latest, budgets }
+      return { settings, categories, totals, previous, latest, budgets, months }
     }, [api, today]),
   )
   return (
     <RemoteView remote={remote}>
-      {({ settings, categories, totals, previous, latest, budgets }) => {
+      {({ settings, categories, totals, previous, latest, budgets, months }) => {
         const used = new Set(totals.map((row) => row.currency))
         const currency = used.size && !used.has(settings.currency) ? ([...used].sort()[0] ?? settings.currency) : settings.currency
         const amountOf = (rows: Total[], type: EntryType, of = currency) => sum(rows.filter((row) => row.type === type && row.currency === of).map((row) => row.total))
@@ -56,6 +58,7 @@ export function MoneyOverview() {
         return (
           <div className="stack">
             <BudgetWarning budgets={budgets} />
+            {months && <MoneyNow months={months} currency={settings.currency} onChange={remote.reload} />}
             <Card title={formatMonth(today)} className="month-card">
               <p className="left-over">
                 <span>{income >= expenses ? 'Left this month' : 'Spent more than came in'}</span>
@@ -86,6 +89,22 @@ export function MoneyOverview() {
         )
       }}
     </RemoteView>
+  )
+}
+
+/** What there is in all, in one line that leads to the months. */
+function MoneyNow({ months, currency, onChange }: { months: Month[]; currency: string; onChange: () => void }) {
+  const today = useToday()
+  const now = months.at(-1)?.closing ?? null
+  return (
+    <div className="alert money-now">
+      <Wallet aria-hidden="true" />
+      <span>
+        <span>{now === null ? 'How much money do you have?' : 'Money you have'}</span>
+        {now !== null && <strong>{formatMoney(now, currency)}</strong>}
+      </span>
+      {now === null ? <CountButton label="Enter it" className="small-button" expected={null} currency={currency} today={today} onChange={onChange} /> : <Link to="/money/months">Month by month</Link>}
+    </div>
   )
 }
 

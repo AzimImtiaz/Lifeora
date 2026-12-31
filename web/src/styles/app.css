@@ -3035,3 +3035,40 @@ input[readonly] {
     flex: 1 1 0;
   }
 }
+
+/* Money: what there is, and month by month */
+.money-now > span > span {
+  display: block;
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale));
+}
+.money-now strong {
+  font-size: calc(20px * var(--text-scale));
+}
+.month-sum {
+  padding-bottom: 14px;
+}
+.month-sum dl {
+  margin: 0 0 10px;
+}
+.month-sum dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 7px 0;
+}
+.month-sum dd {
+  margin: 0;
+  font-weight: calc(600 + var(--weight-shift));
+}
+.month-sum dd.inside {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline-start: 14px;
+  color: var(--muted);
+  font-size: calc(14px * var(--text-scale));
+  font-weight: calc(400 + var(--weight-shift));
+}

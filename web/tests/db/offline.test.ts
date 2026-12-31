@@ -145,8 +145,13 @@ it('answers reports, searches and calls that write several things', async () => 
   check(await client.from('transactions').insert({ type: 'expense', amount: 120, currency: 'BDT', occurred_on: '2026-12-28', notes: 'Rickshaw' }))
   const totals = check(await client.rpc('money_totals', { from_day: '2026-12-01', to_day: '2026-12-31', by_month: true })) as { total: number }[]
   expect(totals).toMatchObject([{ total: 120 }])
+  check(await client.from('money_counts').insert({ amount: 5000, currency: 'BDT', counted_on: '2026-12-28' }))
+  check(await client.from('transactions').insert({ type: 'expense', amount: 80, currency: 'BDT', occurred_on: '2026-12-28', notes: 'Tea' }))
+  const now = async () => check(await client.rpc('money_months', { to_day: '2026-12-31' })) as { closing: number }[]
+  expect(await now()).toMatchObject([{ closing: 4920 }])
   expect(JSON.stringify(check(await client.rpc('search_everything', { words: 'rickshaw' })))).toContain('Rickshaw')
   await back(offline)
+  expect(await now()).toMatchObject([{ closing: 4920 }])
   expect(await row('select weight_kg::float from public.workout_sets order by position')).toEqual([{ weight_kg: 60 }, { weight_kg: 70 }])
   expect((await fitness.workouts()).map((workout) => workout.id)).toEqual([id])
 })

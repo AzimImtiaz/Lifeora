@@ -86,7 +86,7 @@ export function Debts() {
                 </div>
               </FoldCard>
             )}
-            <p className="muted">Debts are tracked separately and do not change your income or expenses.</p>
+            <p className="muted">What you lend, borrow or pay back changes the money you have, but not your income or expenses. Do not add it as an entry too.</p>
           </div>
         )
       }}

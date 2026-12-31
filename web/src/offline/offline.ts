@@ -29,7 +29,7 @@ const NOTHING: OfflineState = { wanted: false, copying: false, local: false, sen
 const FLAG = 'lifeora-offline:'
 /** These work only with the account itself. */
 const ONLINE_ONLY = ['restore_backup', 'delete_my_data', 'delete_my_account', 'my_files']
-const ONLY_READ = ['money_totals', 'budget_status', 'study_totals', 'search_everything']
+const ONLY_READ = ['money_totals', 'money_months', 'budget_status', 'study_totals', 'search_everything']
 /** With a copy at hand, nobody has to wait longer for a dying connection. */
 const PATIENCE = 8000
 /** Renewing a sign-in is one small request, but the library tries for half a minute. */

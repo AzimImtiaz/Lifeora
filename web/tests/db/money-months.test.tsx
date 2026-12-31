@@ -1,0 +1,145 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { card, closeApps, dialog, openApp, press, submit, visit, PASSWORD } from './app'
+import { createTestServer, type TestServer } from './server'
+
+const AMINA = 'amina@example.test'
+let server: TestServer
+let amina: string
+let rafi: string
+let saved: Blob[]
+
+beforeAll(async () => {
+  server = await createTestServer()
+  amina = await server.addUser(AMINA, PASSWORD, 'Amina')
+  rafi = await server.addUser('rafi@example.test', PASSWORD, 'Rafi')
+}, 30_000)
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 27, 9) })
+  await server.database.db.exec('delete from public.transactions; delete from public.money_categories; delete from public.debts; delete from public.money_counts; delete from public.savings_goals')
+  saved = []
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: (blob: Blob) => (saved.push(blob), 'blob:x'), revokeObjectURL: () => undefined }))
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+})
+afterEach(async () => {
+  vi.useRealTimers()
+  await closeApps()
+})
+
+const add = (table: string, values: Record<string, unknown>, user = amina) => server.database.insert(user, table, values)
+const entry = (type: 'income' | 'expense', amount: number, occurred_on: string, values: Record<string, unknown> = {}, user = amina) => add('transactions', { type, amount, occurred_on, ...values }, user)
+const count = (amount: number, counted_on: string, values: Record<string, unknown> = {}, user = amina) => add('money_counts', { amount, counted_on, ...values }, user)
+const sql = (text: string, user = amina) => server.database.as(user, async (tx) => (await tx.query<Record<string, unknown>>(text)).rows)
+const closing = async (to = '2026-12-31') =>
+  Object.fromEntries((await sql(`select to_char(month, 'MM') as m, closing::float, difference::float from public.money_months('${to}')`)).map((row) => [row.m, [row.closing, row.difference]]))
+
+it('follows entries and loans from the first count, backwards and forwards', async () => {
+  await entry('income', 6000, '2026-01-10')
+  await entry('expense', 7800, '2026-01-20')
+  expect(await closing()).toEqual({ '01': [null, 0] })
+  await count(90200, '2026-01-31')
+  await entry('income', 15500, '2026-02-10')
+  await entry('expense', 1000, '2026-02-11')
+  expect(await closing()).toEqual({ '01': [90200, 0], '02': [104700, 0] })
+  // Lending takes money away and getting it back returns it. Borrowing is the other way round.
+  const lent = await add('debts', { person: 'Omar', direction: 'owed_to_me', amount: 500, started_on: '2026-03-01' })
+  await add('debt_payments', { debt_id: lent, amount: 200, paid_on: '2026-04-01' })
+  const owed = await add('debts', { person: 'Karim', direction: 'i_owe', amount: 1000, started_on: '2026-05-01' })
+  await add('debt_payments', { debt_id: owed, amount: 400, paid_on: '2026-06-01' })
+  expect(await closing()).toMatchObject({ '03': [104200, 0], '04': [104400, 0], '05': [105400, 0], '06': [105000, 0] })
+  // An old entry that is added later changes what there was before the count, not what there is now.
+  await entry('expense', 1000, '2026-01-05')
+  expect(await closing()).toMatchObject({ '01': [90200, 0], '06': [105000, 0] })
+  // Money put aside for a goal is still there.
+  const goal = await add('savings_goals', { name: 'Laptop', target: 5000 })
+  await add('savings_entries', { savings_goal_id: goal, amount: 700, saved_on: '2026-06-02' })
+  expect(await closing()).toMatchObject({ '06': [105000, 0] })
+})
+
+it('finds what is missing in the month it was noticed, until the entry turns up', async () => {
+  await count(82000, '2026-11-01')
+  await entry('expense', 2000, '2026-11-10')
+  await count(60000, '2026-11-30')
+  await entry('income', 1000, '2026-12-05')
+  expect(await closing()).toEqual({ '11': [60000, -20000], '12': [61000, 0] })
+  await entry('expense', 20000, '2026-11-15')
+  expect(await closing()).toEqual({ '11': [60000, 0], '12': [61000, 0] })
+  // More than one count on a day: each is compared with the one before it.
+  await count(61500, '2026-12-05', { created_at: '2030-01-01T10:00:00Z' })
+  await count(61400, '2026-12-05', { created_at: '2030-01-01T11:00:00Z' })
+  expect((await sql('select difference::float from public.money_count_status order by counted_on, created_at')).map((row) => row.difference)).toEqual([null, 0, 500, -100])
+  expect(await closing()).toMatchObject({ '12': [61400, 400] })
+  // What is written down after a count on the same day comes after it.
+  await entry('expense', 400, '2026-12-05', { created_at: '2030-01-01T12:00:00Z' })
+  expect(await closing()).toMatchObject({ '12': [61000, 400] })
+  // Nothing from later days, other currencies or other people.
+  await entry('expense', 9, '2026-12-30')
+  await entry('expense', 9, '2026-12-05', { currency: 'USD' })
+  await count(9, '2026-12-05', { currency: 'USD' })
+  await entry('expense', 9, '2026-12-05', {}, rafi)
+  await count(9, '2026-12-06', {}, rafi)
+  expect(await closing('2026-12-27')).toMatchObject({ '12': [61000, 400] })
+  await expect(count(-1, '2026-12-05')).rejects.toThrow(/check constraint/)
+})
+
+it('asks once, shows it on the overview, and says what is missing at the next count', async () => {
+  const mother = await add('money_categories', { name: 'To mother', type: 'expense' })
+  await entry('income', 20400, '2026-12-01')
+  await entry('expense', 2400, '2026-12-02', { category_id: mother })
+  await add('debts', { person: 'Nadia', direction: 'owed_to_me', amount: 1000, started_on: '2026-12-03' })
+  const user = userEvent.setup()
+  await openApp(server, '/money', AMINA)
+  await screen.findByText('How much money do you have?')
+  await press('Enter it')
+  await press('Save', await dialog('Money you have'))
+  await screen.findByText('Enter an amount, with at most 2 decimals.')
+  await submit('Money you have', { 'Amount in BDT': '90000' }, 'Save')
+  const line = (await screen.findByText('Money you have')).closest('div') as HTMLElement
+  expect(line).toHaveTextContent('৳90,000')
+
+  await user.click(within(line).getByRole('link', { name: 'Month by month' }))
+  const months = await card('Month by month')
+  expect(within(months).getByText('December 2026').closest('summary')).toHaveTextContent('December 2026+৳17,000৳90,000')
+  await user.click(within(months).getByText('December 2026'))
+  await within(months).findByText('To mother')
+  const text = months.querySelector('dl')?.textContent
+  expect(text).toBe('At the start৳73,000Income+৳20,400No category৳20,400Expenses-৳2,400To mother৳2,400Loans given-৳1,000Now৳90,000')
+  within(months).getByText('88% of the income was not spent.')
+
+  // The clock of the test stands still, also in the database.
+  vi.setSystemTime(new Date(2026, 11, 27, 10))
+  await press('Count my money')
+  const box = await dialog('Count my money')
+  within(box).getByText('By your entries it should be ৳90,000.')
+  await user.type(within(box).getByLabelText('Amount in BDT'), '75000')
+  within(box).getByText('৳15,000 missing.')
+  await press('Save', box)
+  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('৳15,000 missing৳75,000'))
+  await press('Export months as CSV')
+  expect((await saved[0]?.text())?.replaceAll('"', '')).toContain('2026-12,73000,20400,2400,1000,0,0,0,-15000,17000,75000,BDT')
+
+  // A count made by mistake can be taken away.
+  const list = await card('Month by month')
+  if (!within(list).queryByText('Counted ৳75,000')) await user.click(within(list).getByText('December 2026'))
+  await user.click(await within(list).findByRole('button', { name: 'Delete count: ৳75,000, 27 Dec 2026' }))
+  await press('Delete count', await dialog('Delete count'))
+  await waitFor(() => expect(screen.getByText('December 2026').closest('summary')).toHaveTextContent('December 2026+৳17,000৳90,000'))
+  expect(await sql('select amount::float from public.money_counts')).toEqual([{ amount: 90000 }])
+})
+
+it('takes a count of an earlier day, and none of a day that has not come', async () => {
+  const { router } = await openApp(server, '/money/months', AMINA)
+  await press('Enter it')
+  const box = await dialog('Money you have')
+  await userEvent.type(within(box).getByLabelText('Amount in BDT'), '0')
+  await userEvent.clear(within(box).getByLabelText('Counted on'))
+  await userEvent.type(within(box).getByLabelText('Counted on'), '2026-12-28')
+  await press('Save', box)
+  await screen.findByText('This day has not come yet.')
+  await submit('Money you have', { 'Counted on': '2026-01-01' }, 'Save')
+  await waitFor(async () => expect(await sql('select counted_on::text as day, amount::float from public.money_counts')).toEqual([{ day: '2026-01-01', amount: 0 }]))
+  await screen.findByText('January 2026')
+  await visit(router, '/money/reports')
+  expect(within(screen.getByRole('navigation', { name: 'Reports' })).getByRole('link', { name: 'Charts' })).toHaveClass('active')
+})

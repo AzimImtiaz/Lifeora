@@ -73,6 +73,7 @@ export const TABLES: Table[] = [
   { name: 'quran_readings', area: 'islamic' },
   { name: 'fasts', area: 'islamic', once: ['fasted_on'] },
   { name: 'prayer_amal', area: 'islamic', once: ['done_on', 'prayer'] },
+  { name: 'money_counts', area: 'money' },
 ]
 /** A running timer is only useful at that moment, and AI use is counted by the server, so neither is part of a backup. */
 export const NOT_SAVED = ['study_timers', 'ai_usage']

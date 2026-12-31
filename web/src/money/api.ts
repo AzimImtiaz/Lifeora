@@ -115,6 +115,31 @@ export interface DebtPayment {
   paid_on: string
 }
 
+/** What somebody really had on a day. */
+export interface CountInput {
+  amount: number
+  currency: string
+  counted_on: string
+}
+export interface Count extends CountInput {
+  id: string
+  /** What the entries since the count before do not explain. The first count has none. */
+  difference: number | null
+}
+/** One month in the person's own currency. The parts are never below zero, except the difference. */
+export interface Month {
+  month: string
+  income: number
+  expense: number
+  borrowed: number
+  paid_back: number
+  lent: number
+  returned: number
+  difference: number
+  /** What there was at its end; unknown until money was counted once. */
+  closing: number | null
+}
+
 const SAME_CATEGORY = 'You already have a category with this name.'
 const SAME_BUDGET = 'You already have this budget. Edit it instead.'
 
@@ -158,6 +183,11 @@ export function createMoneyApi(client: SupabaseClient) {
           .order('payment_method')
           .range(from, to),
       ),
+
+    months: (to_day: string) => all<Month>((from, to) => client.rpc('money_months', { to_day }).order('month').range(from, to)),
+    counts: () => all<Count>((from, to) => table('money_count_status').select('id, amount, currency, counted_on, difference').order('counted_on', { ascending: false }).order('created_at', { ascending: false }).order('id').range(from, to)),
+    addCount: async (input: CountInput) => void check(await table('money_counts').insert(input)),
+    removeCount: (id: string) => remove('money_counts', id),
 
     budgets: async (on_day: string) => check(await client.rpc('budget_status', { on_day })) as Budget[],
     addBudget: async (input: BudgetInput) => void check(await table('budgets').insert(input), SAME_BUDGET),

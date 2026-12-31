@@ -24,11 +24,13 @@ It sends no call to prayer and has no compass for the Qibla.
 
 ## Money
 
-Four tabs hold all pages: Overview (with Reports), Entries (with Categories, under "Search and filter" on a phone), Bills and debts, and Budgets and savings. The addresses of the pages are the same as before.
+Four tabs hold all pages: Overview (with Month by month and Charts), Entries (with Categories, under "Search and filter" on a phone), Bills and debts, and Budgets and savings. The addresses of the pages are the same as before.
 
 - **Overview:** what is left this month, one button for an expense and one for income, the latest entries and where the money went. A budget that is nearly used up or over its limit gives one line here, and nowhere else.
 - **Adding:** the amount, one tap on a category, save. The date is today and the payment method is cash until somebody opens that line.
 - **Entries** stand under their day. A day has a total when it has more than one entry and all of them are on the screen.
+- **Money you have:** counted once by hand (`money_counts`). From then on it follows from income, expenses and loans in the person's own currency; savings goals do not change it. Counting again shows what is missing or extra, in the month it was noticed. An old entry that is added later explains the difference and it goes away.
+- **Month by month:** one line for each month with its change and what there was at its end. Opened, it shows the start, income and expenses by category, loans and differences. What is written down on the day of a count, after it, belongs after it.
 
 ## Study
 
