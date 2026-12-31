@@ -2535,7 +2535,7 @@ input[readonly] {
   color: var(--ink);
   font-size: calc(18px * var(--text-scale));
 }
-/* The whole card opens the student; the buttons lie above it. */
+/* The whole card opens the student; the payment button lies above it. */
 .student-top a::after {
   position: absolute;
   inset: 0;
@@ -2577,26 +2577,10 @@ input[readonly] {
   color: var(--danger);
   font-weight: calc(600 + var(--weight-shift));
 }
-.student-actions {
+.student-top > .pay {
   position: relative;
   z-index: 1;
-  display: flex;
-  gap: 8px;
-}
-.student-actions > :first-child {
-  flex: 1;
-}
-.student-today svg {
-  opacity: 0.45;
-}
-.student-today[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  opacity: 1;
-}
-.student-today[aria-pressed='true'] svg {
-  color: var(--accent);
-  opacity: 1;
+  flex: none;
 }
 /* Tuition: attendance in months of a number of classes. */
 .months details {

@@ -7,7 +7,6 @@ import { EmptyState } from '../components/ui'
 import { useRemote } from '../lib/useRemote'
 import { useToday } from '../lib/useToday'
 import { StudentForm } from './forms'
-import { everyoneOn } from './shared'
 import { StudentCard } from './StudentCard'
 import { useTuition } from './TuitionLayout'
 
@@ -19,13 +18,13 @@ export function Students() {
   const [show, setShow] = useState('active')
   const remote = useRemote(
     useCallback(async () => {
-      const [students, balances, counts, currency, schedules, marked] = await Promise.all([api.students(), api.balances(), api.classCounts(), api.defaultCurrency(), api.schedules(), api.attendanceOn(today)])
-      return { students, currency, classes: everyoneOn(today, students, schedules, marked), counts: new Map(counts.map((count) => [count.student_id, count])), balances: new Map(balances.map((b) => [b.student_id, b.outstanding])) }
-    }, [api, today]),
+      const [students, balances, counts, currency] = await Promise.all([api.students(), api.balances(), api.classCounts(), api.defaultCurrency()])
+      return { students, currency, counts: new Map(counts.map((count) => [count.student_id, count])), balances: new Map(balances.map((b) => [b.student_id, b.outstanding])) }
+    }, [api]),
   )
   return (
     <RemoteView remote={remote}>
-      {({ students, balances, counts, currency, classes }) => {
+      {({ students, balances, counts, currency }) => {
         const term = search.trim().toLowerCase()
         const found = students.filter(
           (s) => (show === 'all' || s.active === (show === 'active')) && [s.name, s.subject, s.phone, s.guardian_name, s.guardian_phone].some((text) => text?.toLowerCase().includes(term) ?? false),
@@ -71,7 +70,6 @@ export function Students() {
                     student={student}
                     count={counts.get(student.id)}
                     owed={balances.get(student.id) ?? 0}
-                    classes={classes.filter((row) => row.student.id === student.id)}
                     today={today}
                     onChange={remote.reload}
                   />
