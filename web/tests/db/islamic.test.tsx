@@ -151,6 +151,8 @@ it('keeps a list of daily amal, with Quran and fasting', async () => {
 })
 
 it('ticks what was read after each prayer, for the prayer whose time it is', async () => {
+  // Four in the afternoon in Dhaka, wherever the tests run.
+  vi.setSystemTime(Date.UTC(2026, 11, 31, 10))
   saveTimeSettings({ place: 'Dhaka', method: 'karachi', asr: 'hanafi', hijri: -1 })
   const saved = () => rows('select done_on::text as day, prayer, done from public.prayer_amal order by done_on, prayer')
   await openApp(server, '/islamic/amal', AMINA)

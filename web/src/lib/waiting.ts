@@ -85,11 +85,23 @@ export async function addOrWait(client: SupabaseClient, table: WaitingTable, inp
 }
 
 let sending: Promise<number> | undefined
+let again = false
 
 /** Sends what waits, oldest first. Returns how many arrived. */
 export function sendWaiting(client: SupabaseClient, userId: string): Promise<number> {
-  sending ??= send(client, userId).finally(() => (sending = undefined))
+  // The connection may have returned during an attempt that is about to fail, so another one follows.
+  again = !!sending
+  sending ??= sendAll(client, userId).finally(() => (sending = undefined))
   return sending
+}
+
+async function sendAll(client: SupabaseClient, userId: string) {
+  let arrived = await send(client, userId)
+  while (again) {
+    again = false
+    arrived += await send(client, userId)
+  }
+  return arrived
 }
 
 async function send(client: SupabaseClient, userId: string) {

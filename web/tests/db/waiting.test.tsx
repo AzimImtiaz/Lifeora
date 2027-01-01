@@ -85,7 +85,26 @@ it('works in the usual forms, and shows the entry on an open page once it has ar
   await press('Save task', box)
   expect(await screen.findByText('1 entry waits on this device for a connection.')).toBeInTheDocument()
   connect()
-  expect(await screen.findByText('Call the lab')).toBeInTheDocument()
+  // What the page could not load while offline is tried again a second later.
+  expect(await screen.findByText('Call the lab', {}, { timeout: 5000 })).toBeInTheDocument()
+})
+
+it('sends at once when the connection returns during an attempt that is failing', async () => {
+  const { client } = await openApp(server, '/settings', AMINA)
+  offline(true)
+  await act(() => addOrWait(client, 'tasks', TASK))
+  offline(false)
+  let fail = () => {}
+  vi.spyOn(server, 'handle').mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(new TypeError('Failed to fetch')))))
+  await act(async () => {
+    const failing = sendWaiting(client, amina)
+    await vi.waitFor(() => expect(server.handle).toHaveBeenCalled())
+    const next = sendWaiting(client, amina)
+    fail()
+    await Promise.all([failing, next])
+  })
+  await waitFor(() => expect(readWaiting(amina)).toEqual([]))
+  expect(await rows('select title from public.tasks')).toEqual([{ title: 'Written offline' }])
 })
 
 it('does not save twice when only the answer was lost', async () => {
