@@ -36,4 +36,4 @@ npm run dev
 
 ## Hosting
 
-The app uses normal addresses such as `/study`, so the host must send unknown paths to `index.html`. `public/_redirects` and `public/_headers` do this on hosts that read them; elsewhere, copy the same rules. There is no public website: LIFEORA is distributed as an Android app.
+The app uses normal addresses such as `/study`, so the host must send unknown paths to `index.html`. `public/_redirects` and `public/_headers` do this on hosts that read them; elsewhere, copy the same rules. The public website is https://lifeora-app.github.io. Its finished files are in the repository `Lifeora-App/lifeora-app.github.io`. To update it: `npm run build`, copy `web/dist/` there without `_headers` and `_redirects`, copy `index.html` to `404.html` (GitHub Pages shows that file for unknown paths), keep the empty file `.nojekyll`, and push. GitHub Pages cannot send the headers in `_headers`; the content security policy is in the page itself and still applies. Its addresses for sign-in links are in `supabase/config.toml`.

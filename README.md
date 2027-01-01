@@ -6,6 +6,8 @@ LIFEORA is one private place for study, money, tasks, tuition and anything else 
 
 **[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
 
+**[Open LIFEORA in a browser](https://lifeora-app.github.io)** (same account, same entries)
+
 <p>
   <img src="docs/screenshots/1-dashboard.png" width="200" alt="Dashboard with today’s agenda" />
   <img src="docs/screenshots/2-money.png" width="200" alt="Money overview" />

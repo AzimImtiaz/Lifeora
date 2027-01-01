@@ -35,7 +35,7 @@
 
 1. **Live project:** finish the checks above.
 2. **Email:** done with a Gmail account, as described in [email.md](email.md). It sends a limited number a day; for many users, connect a service with your own domain.
-3. **Distribution:** as an APK on GitHub. There is no public website.
+3. **Distribution:** as an APK on GitHub, and as a website at https://lifeora-app.github.io (GitHub Pages).
 4. **Security headers:** the content policy is part of the build. Other headers matter only for a website.
 5. **Android:** the signed release starts on a phone with Android 15; app links and the back button work. Still to try there: backup and restore.
 6. **Privacy policy:** it is in the app at `/privacy`. Set `VITE_CONTACT_EMAIL` to name a private contact, and have it checked for your country.
