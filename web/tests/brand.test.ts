@@ -9,7 +9,7 @@ const sources = readdirSync(resolve(web, 'src'), { recursive: true, encoding: 'u
   .filter((file) => /\.(ts|tsx|css)$/.test(file) && !/\.test\.tsx?$/.test(file))
   .map((file) => `src/${file}`)
 /** Never shown. Renaming them would lose what is already saved in a browser. */
-const INTERNAL = ['syntra-theme', 'syntra-sidebar', 'syntra-workout-draft', 'syntra-task-notifications', 'syntra-task-notified', 'syntra-tasks-changed', 'syntra-tasks', 'syntra-classic']
+const INTERNAL = ['syntra-theme', 'syntra-sidebar', 'syntra-workout-draft', 'syntra-task-notifications', 'syntra-task-notified', 'syntra-tasks-changed', 'syntra-tasks']
 
 it('shows the former name nowhere, and keeps every storage key', () => {
   const found = new Set<string>()

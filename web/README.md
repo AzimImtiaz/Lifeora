@@ -1,6 +1,6 @@
 # LIFEORA web app
 
-The new LIFEORA interface: React, TypeScript and Vite. It is being built one module at a time beside the original single-file app (the "classic app") in the repository root, which keeps working unchanged.
+The LIFEORA app: React, TypeScript and Vite. The same code is the website and, inside Capacitor, the Android app.
 
 ## Run it
 
@@ -13,15 +13,14 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the app, with the classic app at `/classic/` |
-| `npm test` | Runs all tests, including tests of the classic app |
+| `npm run dev` | Starts the app |
+| `npm test` | Runs all tests |
 | `npm run typecheck` / `npm run lint` | Checks types / code quality |
-| `npm run build` | Builds `dist/`, including the classic app in `dist/classic/` |
+| `npm run build` | Builds `dist/` |
 
 ## How it fits together
 
-- **Data:** for now the new app only *reads* what the classic app saves in the browser (`lifeos-data-v1`). It never writes to it. Both must be served from the same address to share data. `src/data/classic.ts` validates everything it reads.
-- **Accounts:** `src/auth/` has sign-up, sign-in, password reset and the profile page. They appear only when `.env.local` names a Supabase project; see `supabase/README.md`. **Study** (`src/study/`), **Money** (`src/money/`), **Tasks** (`src/tasks/`), **Fitness** (`src/fitness/`), **Food** (`src/food/`) and **Tuition** (`src/tuition/`) and **Trackers** (`src/trackers/`) store their data there. The **Dashboard** (`src/dashboard/`) reads all of them: today's plans in order of time, a card for each module, recent activity and the last 7 days. Each card loads and fails on its own. Without an account it shows classic entries, which stay at `/dashboard/classic` after signing in. `tests/db/` runs these screens against the real migrations.
+- **Accounts:** `src/auth/` has sign-up, sign-in, password reset and the profile page. They appear only when `.env.local` names a Supabase project; see `supabase/README.md`. **Study** (`src/study/`), **Money** (`src/money/`), **Tasks** (`src/tasks/`), **Fitness** (`src/fitness/`), **Food** (`src/food/`) and **Tuition** (`src/tuition/`) and **Trackers** (`src/trackers/`) store their data there. The **Dashboard** (`src/dashboard/`) reads all of them: today's plans in order of time, a card for each module, recent activity and the last 7 days. Each card loads and fails on its own. Without an account, every module leads to the sign-in page. `tests/db/` runs these screens against the real migrations.
 - **Personalization:** `src/appearance/` has the options and their defaults (`preferences.ts`), the step that turns them into CSS variables and keeps text readable (`engine.ts`), saving (`store.ts`, `AppearanceProvider.tsx`) and the studio's parts. The page is `/settings/personalization`. Styles use the variables in `src/styles/tokens.css`, so new screens follow the user's look without extra work: use `--card`, `--accent`, `--radius-button`, `--t-hover` and so on instead of fixed values. The look is stored in the user's profile and also in this browser, where `index.html` applies it before the first paint.
 - **Backup and restore:** `src/backup/`, at `/settings/backup`. One engine makes, encrypts, checks and restores every backup: `format.ts` (the encrypted file), `tables.ts` (what a backup holds), `plan.ts` (what a restore would add) and `api.ts`. A destination only moves the finished file: `device.ts` and `drive.ts`. The file is encrypted in the browser with a password that is never stored or sent. A restore adds what is missing in one database step and never changes or deletes an entry. Google Drive appears only with `VITE_GOOGLE_CLIENT_ID`; see `supabase/README.md`.
 - **Live project:** `npm run check:live` checks a real Supabase project; see `supabase/README.md`. What is left before a public launch is in `docs/production-readiness.md`.
@@ -30,9 +29,8 @@ npm run dev
 - **Loading:** `src/routes.tsx` loads each module when it is first opened, and the rest while the app is idle.
 - **Security:** the build adds a content security policy to `index.html` (see `vite.config.ts`). A new outside address must be allowed there.
 - **Android:** `src/native.ts` has everything that differs in the Android app; see `docs/android.md`.
-- **Modules:** `src/modules.ts` is the single list behind the navigation, routes and history pages.
+- **Modules:** `src/modules.ts` is the single list behind the navigation and the activity list.
 - **Design:** `src/styles/tokens.css` holds every colour. Dark is the default; light overrides the same names. Icons come from Lucide. A test keeps emojis out.
-- **Classic app:** the plugin in `vite.config.ts` serves and copies it from the repository root, so there is only one copy to maintain.
 
 ## Hosting
 

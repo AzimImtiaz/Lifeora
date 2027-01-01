@@ -8,7 +8,6 @@ import { Modal } from '../components/Modal'
 import { BackLink, Card, PageHeader } from '../components/ui'
 import { formatNumber } from '../lib/format'
 import { attempt } from '../lib/useRemote'
-import { isNative } from '../native'
 import { useAuth } from './context'
 import { deleteAllData } from './deleteData'
 
@@ -49,7 +48,6 @@ function Page({ client, user }: { client: SupabaseClient; user: User }) {
                 <li>Your account: email address, password, name, currency, time zone and first day of the week</li>
                 <li>Backups you saved on your devices or in Google Drive</li>
                 <li>The number of AI requests you made, without any words</li>
-                {!isNative() && <li>Entries of the classic app, which are only in this browser</li>}
               </ul>
               <p className="muted spaced">
                 To remove the account as well, use <Link to="/account">Delete my account</Link> instead.

@@ -6,7 +6,6 @@ import { backupDue, readReminder } from '../backup/reminder'
 import { FoldCard, usePhone } from '../components/Phone'
 import { Loading, RemoteView } from '../components/RemoteView'
 import { Card, Failure, Figures, Meter, PageHeader, RecordList } from '../components/ui'
-import { useClassicData } from '../data/useClassicData'
 import { TargetMeter } from '../food/food-ui'
 import { NUTRIENT_KEYS, TARGETS, TARGET_KEYS, count, formatValue } from '../food/shared'
 import { formatTotals, sum } from '../lib/amounts'
@@ -35,7 +34,6 @@ const DailyBackup = lazy(() => import('../backup/DailyBackup'))
 export function AccountDashboard({ client, userId }: { client: SupabaseClient; userId: string }) {
   const api = useMemo(() => createDashboardApi(client, userId), [client, userId])
   const today = useToday()
-  const classic = useClassicData()
   const [remind] = useState(() => backupDue(readReminder(userId)))
   return (
     <>
@@ -55,11 +53,6 @@ export function AccountDashboard({ client, userId }: { client: SupabaseClient; u
         </Suspense>
       )}
       <Cards api={api} client={client} userId={userId} today={today} />
-      {classic.status === 'ready' && (
-        <p className="after-list">
-          Entries from the classic app are kept separately. <Link to="/dashboard/classic">View them</Link>
-        </p>
-      )}
     </>
   )
 }

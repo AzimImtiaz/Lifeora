@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react'
 import { Navigate, redirect, type RouteObject } from 'react-router'
 import { AccountsReady, RequireSignedOut, RequireSignIn } from './auth/guards'
-import { ClassicEntries } from './components/AccountModule'
 import { Opening } from './components/Opening'
 import { Shell } from './components/Shell'
 import { NotFound } from './pages/NotFound'
@@ -45,8 +44,6 @@ export const routes: RouteObject[] = [
         errorElement: <PageError />,
         children: [
           { index: true, ...page(home, 'Dashboard') },
-          { path: 'dashboard/classic', ...page(home, 'ClassicDashboard') },
-          // With an account every module is fully editable; without one it lists the classic app's entries.
           {
             path: 'study',
             ...page(study, 'StudyLayout'),
@@ -61,7 +58,6 @@ export const routes: RouteObject[] = [
               { path: 'analytics', ...page(study, 'Analytics') },
             ],
           },
-          { path: 'study/classic', element: <ClassicEntries id="study" /> },
           {
             path: 'money',
             ...page(money, 'MoneyLayout'),
@@ -77,7 +73,6 @@ export const routes: RouteObject[] = [
               { path: 'categories', ...page(money, 'Categories') },
             ],
           },
-          { path: 'money/classic', element: <ClassicEntries id="money" /> },
           {
             path: 'fitness',
             ...page(fitness, 'FitnessLayout'),
@@ -97,7 +92,6 @@ export const routes: RouteObject[] = [
               { path: 'reports', ...page(fitness, 'FitnessReports') },
             ],
           },
-          { path: 'fitness/classic', element: <ClassicEntries id="fitness" /> },
           {
             path: 'food',
             ...page(food, 'FoodLayout'),
@@ -113,7 +107,6 @@ export const routes: RouteObject[] = [
               { path: 'reports', ...page(food, 'FoodReports') },
             ],
           },
-          { path: 'food/classic', element: <ClassicEntries id="food" /> },
           {
             path: 'tasks',
             ...page(tasks, 'TasksLayout'),
@@ -128,7 +121,6 @@ export const routes: RouteObject[] = [
               { path: 'reminders', ...page(tasks, 'RemindersPage') },
             ],
           },
-          { path: 'tasks/classic', element: <ClassicEntries id="tasks" /> },
           { path: 'settings/personalization', ...page(settings, 'Personalization') },
           { path: 'settings', ...page(settings, 'Settings') },
           { path: 'privacy', ...page(settings, 'Privacy') },

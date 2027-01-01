@@ -355,7 +355,7 @@ describe('reminders', () => {
   })
 })
 
-describe('privacy, failures and the classic app', () => {
+describe('privacy and failures', () => {
   it('shows nothing of one person to another', async () => {
     const project = await add('projects', { name: 'Private project' })
     const task = await add('tasks', { title: 'Private', due_on: TODAY, project_id: project })
@@ -398,17 +398,12 @@ describe('privacy, failures and the classic app', () => {
     expect(await screen.findByRole('link', { name: 'Typed' })).toBeVisible()
   })
 
-  it('keeps classic tasks viewable, and asks visitors to sign in for the rest', async () => {
-    localStorage.setItem('lifeos-data-v1', JSON.stringify({ tasks: [{ title: 'Classic task' }] }))
-    const first = await openApp(server, '/tasks')
-    expect(await screen.findByText('Classic task')).toBeVisible()
-    first.unmount()
-    const second = await openApp(server, '/tasks', AMINA)
-    await userEvent.click(await screen.findByRole('link', { name: 'View them' }))
-    expect(await screen.findByText('Classic task')).toBeVisible()
-    second.unmount()
-    await closeApps()
-    const { router } = await openApp(server, '/tasks/board')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  it('asks visitors to sign in, on every page', async () => {
+    for (const path of ['/tasks', '/tasks/board']) {
+      const { router, unmount } = await openApp(server, path)
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+      expect(router.state.location.state).toEqual({ from: path })
+      unmount()
+    }
   })
 })

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { Timer as TimerIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo } from 'react'
 import { Link, Outlet, useLocation, useOutletContext } from 'react-router'
-import { AccountModule, ClassicNote } from '../components/AccountModule'
+import { AccountModule } from '../components/AccountModule'
 import { RemoteView } from '../components/RemoteView'
 import { Tabs } from '../components/Tabs'
 import { PageHeader } from '../components/ui'
@@ -26,7 +26,7 @@ export const STUDY_TIME = [
 
 export function StudyLayout() {
   return (
-    <AccountModule id="study" invitation="to plan sessions, use the timer and track subjects here.">
+    <AccountModule>
       {(client) => <Study client={client} />}
     </AccountModule>
   )
@@ -75,7 +75,6 @@ function Study({ client }: { client: SupabaseClient }) {
       <Tabs label="Study" tabs={TABS} />
       {timer.data && pathname !== '/study/timer' && <RunningTimer timer={timer.data} />}
       <RemoteView remote={both}>{(data) => <Outlet context={{ api, ...data, refreshLibrary: library.reload, refreshTimer } satisfies StudyContext} />}</RemoteView>
-      <ClassicNote id="study" />
     </>
   )
 }

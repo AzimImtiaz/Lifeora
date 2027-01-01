@@ -1,11 +1,10 @@
-import { ArrowUpRight, CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, Menu, MoonStar, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
+import { CalendarRange, ClipboardList, GraduationCap, LayoutDashboard, Menu, MoonStar, PanelLeftClose, PanelLeftOpen, Search, Settings, Sparkles, UserRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigation } from 'react-router'
 import { AppearanceProvider } from '../appearance/AppearanceProvider'
 import { useAuth } from '../auth/context'
 import { readStorage, writeStorage } from '../lib/storage'
 import { MODULES } from '../modules'
-import { isNative } from '../native'
 import { SECTIONS, useOrder, type SectionName } from '../sections'
 import { useAssistant } from '../ai/useAssistant'
 import { useAutomaticBackup } from '../backup/useAutomaticBackup'
@@ -14,7 +13,6 @@ import { useTaskReminders } from '../tasks/reminders'
 import { UpdateBar } from '../updates/UpdateBar'
 import { WaitingBar } from '../waiting/WaitingBar'
 import { Logo, Wordmark } from './Logo'
-import { CLASSIC_LINK } from './ui'
 
 const SIDEBAR_KEY = 'syntra-sidebar'
 const DASHBOARD = { to: '/', label: 'Dashboard', icon: LayoutDashboard }
@@ -60,14 +58,6 @@ function NavLinks({ taskCount, assistant }: { taskCount: number; assistant: bool
       {status === 'signedIn' && <NavItem to="/account" label="Account" icon={UserRound} />}
       {status === 'signedOut' && <NavItem to="/login" label="Sign in" icon={UserRound} />}
       <NavItem to="/settings" label="Settings" icon={Settings} />
-      {!isNative() && (
-        <a {...CLASSIC_LINK} title="Classic app">
-          <ArrowUpRight aria-hidden="true" />
-          <span className="nav-label">
-            Classic app<span className="sr-only"> (opens in a new tab)</span>
-          </span>
-        </a>
-      )}
     </>
   )
 }

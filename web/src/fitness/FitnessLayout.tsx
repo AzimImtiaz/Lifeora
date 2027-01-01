@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useMemo } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
 import { useAuth } from '../auth/context'
-import { AccountModule, ClassicNote } from '../components/AccountModule'
+import { AccountModule } from '../components/AccountModule'
 import { RemoteView } from '../components/RemoteView'
 import { Tabs } from '../components/Tabs'
 import { PageHeader } from '../components/ui'
@@ -23,7 +23,7 @@ const TABS = [
 export function FitnessLayout() {
   const auth = useAuth()
   return (
-    <AccountModule id="fitness" invitation="to plan workouts and record sets, measurements and goals here.">
+    <AccountModule>
       {(client) => <Fitness client={client} userId={auth.status === 'signedIn' ? auth.user.id : ''} />}
     </AccountModule>
   )
@@ -53,7 +53,6 @@ function Fitness({ client, userId }: { client: SupabaseClient; userId: string })
       <PageHeader title="Fitness" summary="Workouts, body progress and goals." />
       <Tabs label="Fitness" tabs={TABS} />
       <RemoteView remote={remote}>{(data) => <Outlet context={{ api, userId, data, refresh: remote.reload, pending: remote.pending ?? false } satisfies FitnessContext} />}</RemoteView>
-      <ClassicNote id="fitness" />
     </>
   )
 }

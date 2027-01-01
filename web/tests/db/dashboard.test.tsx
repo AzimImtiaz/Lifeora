@@ -1,7 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
-import { CLASSIC_KEY } from '../../src/data/classic'
 import { card, closeApps, openApp, press, PASSWORD } from './app'
 import { createTestServer, type TestServer } from './server'
 
@@ -181,17 +179,8 @@ it('keeps the other modules when one cannot be read, and tries only that one aga
   expect(screen.queryByText(/may be incomplete/)).not.toBeInTheDocument()
 })
 
-it('keeps entries from the classic app viewable on their own page', async () => {
-  localStorage.setItem(CLASSIC_KEY, JSON.stringify({ tasks: [{ title: 'Classic chore' }] }))
-  await openApp(server, '/', AMINA)
-  await screen.findByText('No activity yet.')
-  expect(screen.queryByText('Classic chore')).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('link', { name: 'View them' }))
-  expect(await screen.findByText('Classic chore')).toBeVisible()
-})
-
 it('offers visitors a way to sign in', async () => {
   await openApp(server, '/')
-  expect(await screen.findByRole('heading', { name: 'Nothing recorded yet' })).toBeVisible()
-  expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login')
+  expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/signup')
 })

@@ -192,7 +192,7 @@ function CreateCard({ api, made, setMade }: { api: BackupApi; made?: Made; setMa
     )
   return (
     <Card title="Make a backup">
-      <p className="muted">It holds all entries of your account, your files and photos, your settings and your look. {!isNative() && 'Entries of the classic app are not in it; they have their own download in Settings.'}</p>
+      <p className="muted">It holds all entries of your account, your files and photos, your settings and your look.</p>
       <Form
         submitLabel="Make backup"
         validate={passwordErrors}

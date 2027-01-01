@@ -344,11 +344,12 @@ describe('privacy', () => {
     expect(document.body).not.toHaveTextContent(/Secret|Hidden|over the/)
   })
 
-  it('keeps the classic list for visitors, and asks for sign-in on the rest', async () => {
-    const first = await openApp(server, '/money')
-    expect(await screen.findByRole('link', { name: /Add or edit in classic app/ })).toBeVisible()
-    first.unmount()
-    const { router } = await openApp(server, '/money/budgets')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  it('asks visitors to sign in, on every page', async () => {
+    for (const path of ['/money', '/money/budgets']) {
+      const { router, unmount } = await openApp(server, path)
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+      expect(router.state.location.state).toEqual({ from: path })
+      unmount()
+    }
   })
 })

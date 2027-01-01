@@ -68,7 +68,7 @@ describe('the backup file', () => {
   it('explains files it cannot use', async () => {
     await expect(inspect(new Blob([]))).rejects.toThrow('This is not a LIFEORA backup file.')
     await expect(inspect(new Blob(['%PDF-1.7 something else']))).rejects.toThrow('This is not a LIFEORA backup file.')
-    await expect(inspect(new Blob(['{"tasks": []}']))).rejects.toThrow(/classic app/)
+    await expect(inspect(new Blob(['{"tasks": []}']))).rejects.toThrow(/not an encrypted LIFEORA backup/)
     const later = await bytesOf(await make())
     later[19] = 2
     await expect(inspect(new Blob([later]))).rejects.toThrow(/newer version/)

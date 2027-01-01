@@ -21,8 +21,8 @@ function run(command, args, cwd) {
   if (status) exit(status)
 }
 run('npm', ['run', 'build'], web)
-// Only a website has entries of the classic app, and only a web host reads these two files.
-for (const name of ['classic', '_headers', '_redirects']) rmSync(resolve(web, 'dist', name), { recursive: true, force: true })
+// Only a web host reads these two files.
+for (const name of ['_headers', '_redirects']) rmSync(resolve(web, 'dist', name), { recursive: true, force: true })
 run('npx', ['--no-install', 'cap', 'sync', 'android'], web)
 run(windows ? '.\\gradlew.bat' : './gradlew', [...(release ? ['bundleRelease', 'assembleRelease'] : ['assembleDebug']), '--console=plain'], resolve(web, 'android'))
 

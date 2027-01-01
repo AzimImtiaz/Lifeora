@@ -478,7 +478,7 @@ describe('overview and analytics', () => {
   })
 })
 
-describe('privacy, failures and the classic app', () => {
+describe('privacy and failures', () => {
   it('shows nothing of one person to another', async () => {
     const { subject } = await course()
     await add('study_sessions', { subject_id: subject, studied_on: TODAY, minutes: 90, notes: 'Private' })
@@ -520,15 +520,12 @@ describe('privacy, failures and the classic app', () => {
     expect(await screen.findByText('Nothing here yet')).toBeVisible()
   })
 
-  it('keeps classic entries viewable, and asks visitors to sign in for the rest', async () => {
-    const first = await openApp(server, '/study')
-    expect(await screen.findByRole('link', { name: /Add or edit in classic app/ })).toBeVisible()
-    first.unmount()
-    const second = await openApp(server, '/study/classic', AMINA)
-    expect(await screen.findByText('No study entries yet')).toBeVisible()
-    second.unmount()
-    await closeApps()
-    const { router } = await openApp(server, '/study/planner')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  it('asks visitors to sign in, on every page', async () => {
+    for (const path of ['/study', '/study/planner']) {
+      const { router, unmount } = await openApp(server, path)
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+      expect(router.state.location.state).toEqual({ from: path })
+      unmount()
+    }
   })
 })

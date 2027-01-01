@@ -144,7 +144,6 @@ This does not replace backups of the Supabase database by whoever runs it.
 - Google Drive backup is off, in the Android app and on the website. The code for browsers has been tested only against an imitation.
 - Working without a connection has been tried on one phone; daily reminder, app lock and automatic backup have not been checked in full on a real phone: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
 - The first start needs a connection, to sign in and to make the copy. The AI Assistant always needs one.
-- Entries of the classic app cannot be imported into an account yet.
 - The AI Assistant needs a key of your own, unless the owner chose your account. Its chat has worked with the real Gemini and ChatGPT; Claude, DeepSeek and own keys have been tested only with imitations.
 - The interface is in English only.
 
@@ -155,7 +154,6 @@ The full list with test results: [docs/production-readiness.md](docs/production-
 - `web/`: the app, its tests and the Android project. See [web/README.md](web/README.md).
 - `supabase/`: schema, security rules and sign-in settings.
 - `docs/`: guides and pictures.
-- `index.html`, `sw.js`, `README.txt`: the original single-file app ("classic app"), served at `/classic/` on the website.
 
 ## License
 

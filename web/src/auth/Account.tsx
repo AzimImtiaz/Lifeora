@@ -8,7 +8,6 @@ import { formatDate, localDay } from '../lib/format'
 import { remember } from '../lib/saved'
 import { deleteAccount } from './deleteAccount'
 import { attempt } from '../lib/useRemote'
-import { isNative } from '../native'
 import { useOffline } from '../offline/offline'
 import { useWaiting } from '../waiting/useWaiting'
 import { useAuth } from './context'
@@ -100,9 +99,6 @@ function AccountPage({ client, user }: { client: SupabaseClient; user: User }) {
             {() => <DeleteForm client={client} email={user.email ?? ''} />}
           </ModalButton>
         </Card>
-        {!isNative() && <Card title="Entries on this device">
-          <p className="muted">Entries from the classic app are not linked to your account yet. They stay in this browser after you sign out.</p>
-        </Card>}
       </div>
     </>
   )

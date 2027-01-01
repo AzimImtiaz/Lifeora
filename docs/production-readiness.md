@@ -46,7 +46,7 @@
 - **Sign-up abuse:** the app has no CAPTCHA. Review the rate limits in Supabase.
 - **Error reports:** nothing tells you when a user meets an error.
 - **Other browsers:** only Chrome and the Android app were tested. Try Safari on an iPhone and Firefox.
-- **Not built:** import of classic entries, and backups while the app is closed.
+- **Not built:** backups while the app is closed.
 
 ## Already in place
 

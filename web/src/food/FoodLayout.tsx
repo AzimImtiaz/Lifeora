@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useMemo } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
 import { useAuth } from '../auth/context'
-import { AccountModule, ClassicNote } from '../components/AccountModule'
+import { AccountModule } from '../components/AccountModule'
 import { RemoteView } from '../components/RemoteView'
 import { Tabs } from '../components/Tabs'
 import { PageHeader } from '../components/ui'
@@ -23,7 +23,7 @@ const TABS = [
 export function FoodLayout() {
   const auth = useAuth()
   return (
-    <AccountModule id="food" invitation="to keep a food diary, plan meals and track water here.">
+    <AccountModule>
       {(client) => <Food client={client} userId={auth.status === 'signedIn' ? auth.user.id : ''} />}
     </AccountModule>
   )
@@ -56,7 +56,6 @@ function Food({ client, userId }: { client: SupabaseClient; userId: string }) {
       <PageHeader title="Food" summary="Meals, nutrition and water." />
       <Tabs label="Food" tabs={TABS} />
       <RemoteView remote={remote}>{(data) => <Outlet context={{ api, data, refresh: remote.reload } satisfies FoodContext} />}</RemoteView>
-      <ClassicNote id="food" />
     </>
   )
 }

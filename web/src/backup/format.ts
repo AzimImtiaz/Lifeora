@@ -143,7 +143,7 @@ export async function inspect(blob: Blob): Promise<Locked> {
   const long = async (from: number) => new DataView((await read(from, from + 4)).buffer).getUint32(0)
   const first = new Uint8Array(await blob.slice(0, MAGIC.length).arrayBuffer())
   if (!equal(first, MAGIC as Bytes)) {
-    if (/^\s*\{/.test(new TextDecoder().decode(first))) throw new UserError('This is not an encrypted LIFEORA backup. If it holds classic entries, import it in the Review tab of the classic app.')
+    if (/^\s*\{/.test(new TextDecoder().decode(first))) throw new UserError('This is not an encrypted LIFEORA backup.')
     throw new UserError('This is not a LIFEORA backup file.')
   }
   const version = await long(16)

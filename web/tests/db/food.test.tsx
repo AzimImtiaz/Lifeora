@@ -343,7 +343,7 @@ describe('water, goals and reports', () => {
   })
 })
 
-describe('privacy, failures and the classic app', () => {
+describe('privacy and failures', () => {
   it('shows nothing of one person to another', async () => {
     await add('foods', { name: 'Private food', favorite: true })
     await add('meals', { name: 'Private entry', eaten_on: TODAY, meal_type: 'lunch', calories: 9 })
@@ -374,17 +374,12 @@ describe('privacy, failures and the classic app', () => {
     expect(await screen.findByRole('heading', { name: 'Daily total' })).toBeVisible()
   })
 
-  it('keeps classic meals viewable, and asks visitors to sign in for the rest', async () => {
-    localStorage.setItem('lifeos-data-v1', JSON.stringify({ entries: [{ date: '2026-12-20', meals: [{ id: 'm', foodNotes: 'Classic lunch', calories: 500 }] }] }))
-    const first = await openApp(server, '/food')
-    expect(await screen.findByText(/Classic lunch/)).toBeVisible()
-    first.unmount()
-    const second = await openApp(server, '/food', AMINA)
-    await userEvent.click(await screen.findByRole('link', { name: 'View them' }))
-    expect(await screen.findByText(/Classic lunch/)).toBeVisible()
-    second.unmount()
-    await closeApps()
-    const { router } = await openApp(server, '/food/planner')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  it('asks visitors to sign in, on every page', async () => {
+    for (const path of ['/food', '/food/planner']) {
+      const { router, unmount } = await openApp(server, path)
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+      expect(router.state.location.state).toEqual({ from: path })
+      unmount()
+    }
   })
 })

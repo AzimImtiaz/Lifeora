@@ -1,16 +1,9 @@
-import { ArrowLeft, ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { LogRecord } from '../modules'
 import { BRAND } from '../lib/brand'
 import { formatDate } from '../lib/format'
-import { isNative } from '../native'
-
-/**
- * One named tab, so two copies are not left open. The fragment stops the browser from reloading
- * a tab that is already open, which would lose anything half-typed there.
- */
-export const CLASSIC_LINK = { href: `${import.meta.env.BASE_URL}classic/index.html#open`, target: 'syntra-classic' }
 
 export function PageHeader({ title, summary, action }: { title: string; summary: string; action?: ReactNode }) {
   return (
@@ -75,18 +68,6 @@ export function RecordList({ records, icons }: { records: (LogRecord & { icon?: 
         </li>
       ))}
     </ul>
-  )
-}
-
-export function ClassicLink({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
-  // The classic app keeps its entries in the browser, so the Android app has none of them.
-  if (isNative()) return null
-  return (
-    <a className={primary ? 'button primary' : 'button'} {...CLASSIC_LINK}>
-      {children}
-      <ArrowUpRight aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
-    </a>
   )
 }
 

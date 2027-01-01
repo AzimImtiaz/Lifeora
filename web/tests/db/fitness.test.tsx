@@ -415,7 +415,7 @@ describe('body, goals and reports', () => {
   })
 })
 
-describe('privacy, failures and the classic app', () => {
+describe('privacy and failures', () => {
   it('shows nothing of one person to another', async () => {
     const exercise = await add('exercises', { name: 'Private lift' })
     const workout = await train(TODAY, exercise, [[40, 8]], 60, 'Private workout')
@@ -452,17 +452,12 @@ describe('privacy, failures and the classic app', () => {
     expect(await screen.findByRole('heading', { name: 'Walk' })).toBeVisible()
   })
 
-  it('keeps classic workouts viewable, and asks visitors to sign in for the rest', async () => {
-    localStorage.setItem('lifeos-data-v1', JSON.stringify({ entries: [{ date: '2026-12-20', gymDone: true, workoutType: 'Classic push' }] }))
-    const first = await openApp(server, '/fitness')
-    expect(await screen.findByText('Classic push')).toBeVisible()
-    first.unmount()
-    const second = await openApp(server, '/fitness', AMINA)
-    await userEvent.click(await screen.findByRole('link', { name: 'View them' }))
-    expect(await screen.findByText('Classic push')).toBeVisible()
-    second.unmount()
-    await closeApps()
-    const { router } = await openApp(server, '/fitness/plans')
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+  it('asks visitors to sign in, on every page', async () => {
+    for (const path of ['/fitness', '/fitness/plans']) {
+      const { router, unmount } = await openApp(server, path)
+      await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+      expect(router.state.location.state).toEqual({ from: path })
+      unmount()
+    }
   })
 })

@@ -1,4 +1,4 @@
-import { Archive, Bell, ChevronRight, CircleUserRound, Download, FileText, Fingerprint, KeyRound, ListChecks, Palette, Sparkles, Trash2, UserX, type LucideIcon, CloudOff } from 'lucide-react'
+import { Archive, Bell, ChevronRight, CircleUserRound, FileText, Fingerprint, KeyRound, ListChecks, Palette, Sparkles, Trash2, UserX, type LucideIcon, CloudOff } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useCallback, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -11,15 +11,11 @@ import { readAutomatic } from '../backup/automatic'
 import { readReminder } from '../backup/reminder'
 import { FoldCard } from '../components/Phone'
 import { Card, Failure, PageHeader } from '../components/ui'
-import { CLASSIC_KEY } from '../data/classic'
 import { Wordmark } from '../components/Logo'
-import { useClassicData } from '../data/useClassicData'
 import { TAGLINE } from '../lib/brand'
 import { isNative } from '../native'
 import { useOffline } from '../offline/offline'
-import { downloadFile } from '../lib/csv'
-import { dateKey, formatDate, localDay } from '../lib/format'
-import { readStorage } from '../lib/storage'
+import { formatDate, localDay } from '../lib/format'
 import { useAction } from '../lib/useAction'
 import { useRemote } from '../lib/useRemote'
 import { readLock } from '../lock/settings'
@@ -29,12 +25,6 @@ import { UpdateCard } from '../updates/UpdateCard'
 import { OPTIONAL, showSection, useSections, type OptionalSection } from '../sections'
 
 const THEMES = { dark: 'Dark', light: 'Light', system: 'Match device' }
-
-function downloadBackup() {
-  const saved = readStorage(CLASSIC_KEY)
-  if (!saved) return
-  downloadFile(`lifeora-backup-${dateKey(new Date())}.json`, saved, 'application/json')
-}
 
 /** One line that opens a page of its own. */
 function Row({ to, icon: Icon, label, children }: { to: string; icon: LucideIcon; label: string; children: ReactNode }) {
@@ -63,7 +53,6 @@ export function Settings() {
   const { failure, run } = useAction()
   const auth = useAuth()
   const userId = auth.status === 'signedIn' ? auth.user.id : null
-  const hasData = useClassicData().status !== 'empty'
   const offline = useOffline()
   const shown = useSections()
   const reminder = userId ? readReminders(userId) : null
@@ -173,16 +162,6 @@ export function Settings() {
           </ul>
         </Card>
         {auth.status === 'signedIn' && <AssistantCard key={auth.user.id} client={auth.client} userId={auth.user.id} />}
-        {!isNative() && (
-          <Card title="Classic entries">
-            <p className="muted">Entries from the classic app are saved in this browser only. Download a copy regularly; you can import it from the Review tab of the classic app.</p>
-            <button className="button" type="button" onClick={downloadBackup} disabled={!hasData}>
-              <Download aria-hidden="true" />
-              Download backup
-            </button>
-            {!hasData && <p className="muted">There is nothing to back up yet.</p>}
-          </Card>
-        )}
         <UpdateCard />
       </div>
       <footer className="brand-footer">

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useMemo } from 'react'
 import { Outlet, useOutletContext } from 'react-router'
-import { AccountModule, ClassicNote } from '../components/AccountModule'
+import { AccountModule } from '../components/AccountModule'
 import { Tabs } from '../components/Tabs'
 import { PageHeader } from '../components/ui'
 import { createMoneyApi, type MoneyApi } from './api'
@@ -28,7 +28,7 @@ export const BUDGETS_AND_SAVINGS = [
 
 export function MoneyLayout() {
   return (
-    <AccountModule id="money" invitation="to add entries here, set budgets and see reports.">
+    <AccountModule>
       {(client) => <Money client={client} />}
     </AccountModule>
   )
@@ -46,7 +46,6 @@ function Money({ client }: { client: SupabaseClient }) {
       <PageHeader title="Money" summary="Income, expenses, budgets, savings and debts." />
       <Tabs label="Money" tabs={TABS} />
       <Outlet context={context} />
-      <ClassicNote id="money" />
     </>
   )
 }

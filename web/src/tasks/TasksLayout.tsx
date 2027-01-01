@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { BellRing } from 'lucide-react'
 import { Link, Outlet, useOutletContext } from 'react-router'
 import { useAuth } from '../auth/context'
-import { AccountModule, ClassicNote } from '../components/AccountModule'
+import { AccountModule } from '../components/AccountModule'
 import { RemoteView } from '../components/RemoteView'
 import { Tabs } from '../components/Tabs'
 import { PageHeader } from '../components/ui'
@@ -25,7 +25,7 @@ const TABS = [
 export function TasksLayout() {
   const auth = useAuth()
   return (
-    <AccountModule id="tasks" invitation="to add tasks, plan projects and get reminders here.">
+    <AccountModule>
       {(client) => <Tasks client={client} userId={auth.status === 'signedIn' ? auth.user.id : ''} />}
     </AccountModule>
   )
@@ -70,7 +70,6 @@ function Tasks({ client, userId }: { client: SupabaseClient; userId: string }) {
           </>
         )}
       </RemoteView>
-      <ClassicNote id="tasks" />
     </>
   )
 }

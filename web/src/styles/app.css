@@ -371,25 +371,6 @@ h2 {
 .dashboard .summary dd {
   font-size: calc(20px * var(--text-scale));
 }
-.today:not(.calendar-day) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 40px;
-}
-.score {
-  display: grid;
-}
-.score-value {
-  font-size: calc(64px * var(--text-scale));
-  font-weight: calc(600 + var(--weight-shift));
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
-.meters {
-  display: grid;
-  gap: 16px;
-}
 .meter-head {
   display: flex;
   flex-wrap: wrap;
@@ -640,10 +621,6 @@ h2 {
   }
   .dashboard .wide {
     grid-column: auto;
-  }
-  .today:not(.calendar-day) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
   }
   .bottom-bar {
     position: fixed;
