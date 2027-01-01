@@ -2,11 +2,11 @@
 
 Your Life. Your System.
 
-LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. An Islamic section comes with it, and fitness, food and your own trackers can be turned on in Settings. It is an Android app that also runs in a browser, and each account can reach only its own data.
+LIFEORA is one private place for study, money, tasks, tuition and anything else you want to track, with one planner for the week, month, quarter and year. An Islamic section comes with it, and fitness, food and your own trackers can be turned on in Settings. It is an Android app and a website with the same account, and each account can reach only its own data.
 
 **[Download the Android app](https://github.com/AzimImtiaz/Lifeora/releases/latest)** (`LIFEORA-release.apk`, Android 8 or newer)
 
-**[Open LIFEORA in a browser](https://lifeora-app.github.io)** (same account, same entries)
+**[Open LIFEORA in your browser](https://lifeora-app.github.io)** (https://lifeora-app.github.io, nothing to install)
 
 <p>
   <img src="docs/screenshots/1-dashboard.png" width="200" alt="Dashboard with today’s agenda" />
@@ -16,6 +16,12 @@ LIFEORA is one private place for study, money, tasks, tuition and anything else 
 </p>
 
 The pictures show sample data.
+
+## Use it in a browser
+
+Open **https://lifeora-app.github.io** on a computer, an iPhone or any other device, and sign in or create an account. Your entries are the same as in the Android app.
+
+The website needs a connection. The daily reminder, app lock, automatic backup and work without a connection are in the Android app only.
 
 ## Install on Android
 
@@ -40,7 +46,7 @@ Google Play is not needed. The app looks for a new version once a day when it is
 | Trackers (off until turned on) | Your own trackers with your own fields, goals and analytics |
 | Islamic (can be turned off) | The five prayers with their times, extra prayers, daily amal with zikr, duas, Quran reading, fasting, reports |
 | Personalization | Dark, light and AMOLED looks, fonts, colors, backgrounds, motion |
-| Backup and restore | Encrypted copies on a device or in Google Drive, automatic ones on Android, history, and a readable export |
+| Backup and restore | Encrypted copies on a device, automatic ones on Android, history, and a readable export |
 | Daily reminder and app lock | On Android: one notification a day, and a lock with the phone's fingerprint or PIN |
 | AI Assistant | A chat for study plans, tasks and time that can suggest entries to add, with a key of your own from Google (has a free plan), OpenAI, Anthropic or DeepSeek |
 | Without a connection | The Android app works from an encrypted copy, and sends changes later: [docs/offline.md](docs/offline.md) |
@@ -92,7 +98,7 @@ Copy `web/.env.example` to `web/.env.local` and fill it in. Git ignores that fil
 | `VITE_SUPABASE_URL` | Yes | Project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | Publishable key |
 | `VITE_CONTACT_EMAIL` | No | Address shown in the privacy policy; without it, the policy names this project |
-| `VITE_GOOGLE_CLIENT_ID` | No | Google Drive backups on the website |
+| `VITE_GOOGLE_CLIENT_ID` | No | Google Drive backups in a browser, for your own copy |
 
 All four end up inside the app and are public. **Never put a secret key, `service_role` key or database password there.** The build stops if it finds a secret key.
 
@@ -126,7 +132,7 @@ The optional AI Assistant (Gemini, ChatGPT, Claude or DeepSeek) has its own serv
 In the app: **Settings > Backup and restore**.
 
 - **Encrypted backup:** holds all entries, settings and files. It is encrypted on the device (AES-256-GCM, key from your password with PBKDF2). **A forgotten password cannot be recovered.**
-- **Where:** a download in the browser, **Documents/LIFEORA** on Android, or Google Drive on the website.
+- **Where:** a download in the browser, or **Documents/LIFEORA** on Android.
 - **Restore:** the file is checked, then a preview shows what would be added. A restore only adds what is missing. It never deletes or overwrites entries, and refuses backups of another account.
 - **Readable export:** JSON without encryption, for other programs.
 
@@ -135,7 +141,7 @@ This does not replace backups of the Supabase database by whoever runs it.
 ## Limitations and status
 
 - **A limited number of sign-ups.** Emails with codes come from a Gmail account, which sends only so many a day: [docs/email.md](docs/email.md).
-- Google Drive backup is not available in the Android app. In the browser version it has been tested only against an imitation.
+- Google Drive backup is off, in the Android app and on the website. The code for browsers has been tested only against an imitation.
 - Working without a connection has been tried on one phone; daily reminder, app lock and automatic backup have not been checked in full on a real phone: [docs/features.md](docs/features.md). Automatic backups are made when the app is opened, not while it is closed.
 - The first start needs a connection, to sign in and to make the copy. The AI Assistant always needs one.
 - Entries of the classic app cannot be imported into an account yet.
