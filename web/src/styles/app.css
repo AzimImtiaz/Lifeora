@@ -2839,6 +2839,13 @@ input[readonly] {
   padding: 10px 0;
 }
 /* Islamic */
+/* The same room for every name: where it is too narrow, the buttons of all five go below. */
+.prayers li {
+  flex-wrap: wrap;
+}
+.prayers li > div:first-child {
+  flex: 1 0 5.5rem;
+}
 .prayers li.current strong {
   color: var(--accent);
 }
